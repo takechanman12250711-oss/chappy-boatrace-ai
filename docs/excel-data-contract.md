@@ -163,3 +163,13 @@ prototypeの表と母数は次のとおり。
 原本collectionのうち `predictions` / `verificationPredictions` / `shadowV2Predictions` は保存snapshotの列を写す。shadowはcanonical/legacy ledger/CSV適格母数から外し、研究計算・封印解除・本番採用は行わない。`runs` など他配列は `ignoredCollections` に除外件数を残す。run履歴の全時点や未知の券形式を含む全区分・全履歴の完全exportではない。
 
 `node --test scripts/export-excel-csv.test.cjs` は合成fixtureだけで、Git固定blob、archive破損/虚偽meta/複数member上限、canonical優先と時刻逆転、pending/void/返還/重複/異なる公式URL、nullable、元券区分と参考券、CSV式/引用符、出力・原本保護、code/data ref分離を検査する。実データ1日での実行結果・対象head・入力blob・CSV件数/hash・独立監査は、[同じIssue #1503](https://github.com/takechanman12250711-oss/chappy-boatrace-ai/issues/1503) と該当PRの作業記録を正本にする。実装・fixture成功・保存原本による実行・Windows更新・既存クラウド接続をそれぞれ分けて判定する。
+
+## P1接続：既存ActionsからCSVまたは停止診断を保存
+
+`Build boat data site` の既存08:23/11:43 JST・既存push/手動起動に、独立した読み取り専用 `excel-csv` jobを接続する。新しいschedule/workflowは作らず、従来の収集job・公開・保存原本は変更しない。`github.sha` をcode/dataの固定入力として、必要な8コードfileと対象日の5pathだけを取得する。`scripts/build-excel-csv-artifact.cjs` が**実行時に選んだJST前日の1日**を記録し、別日へfallbackせず、既存エクスポータを使う。遅延起動で選択日が変わる可能性があるため、予定cron時刻だけで対象日を判断せず `status.json` の `targetDate` / `selectedAtUtc` / `sourceRef` を確認する。
+
+まず固定treeの5pathの存在とblobを調べ、metadataだけを取得・構造検査する。申告 `sourceBytes` が既存256MiB上限を超える場合は、gzipを取得・展開せず `status=blocked` / `reason=source_bytes_limit` / `csvGenerated=false` とする。metadataの申告hash/bytesと、実際に読取り照合済みのbytes/hashは分離し、未取得入力を検証済みにしない。欠測archiveや原本検査失敗も同様に停止し、上限緩和・間引き・前々日への差し替え・再収集は行わない。
+
+成功時のartifactは5CSVと `status.json` / `SHA256SUMS` / `README.txt` だけ。statusには元exporterのcode/data SHA・各表hash・母数・診断に加え、wrapper自身の実bytes hash/blobとcode HEAD一致、取得済み入力、run ID/attempt、選択/完了時刻を保存する。別の原本stagingや`.git`、環境変数・認証値を含めず、生成物allowlistだけを90日保存する。失敗時も小さい停止診断3fileだけを保存するが、jobは終了コード1で失敗のままにする。**upload成功はCSV生成成功ではない**。`status=complete` / `csvGenerated=true` と5CSVのhashを確認してから取込対象にする。同日2回や手動起動のartifactは別の固定snapshotであり、母数を合算しない。
+
+GitHubのActionsから該当runの `excel-csv-<run_id>-<attempt>` をダウンロードし、`SHA256SUMS` とmanifestを照合してから、検査済みCSVだけを既存Windows共通フォルダへ置く。90日artifactは長期原本バックアップではなく、PC停止中のGitHub生成とPC上ファイルの自動同期は別である。Windows実パス、Power Queryの実機更新、無人ダウンロード/配達は未接続・未確認。合成fixtureとPR CI、main反映、予定時刻の実データ出力を区別し、実run結果は同じIssue #1503へ記録する。
