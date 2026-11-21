@@ -225,4 +225,8 @@ function main(argv = process.argv.slice(2)) {
   const result = exportLedger(options); process.stdout.write(JSON.stringify(result)+'\n'); return result;
 }
 if (require.main === module) { try { main(); } catch (error) { console.error('EXCEL_RESEARCH_LEDGER_FAILED: '+(error.ledgerReason || 'io_or_export_failure')); process.exitCode=1; } }
-module.exports = {VERSION,SOURCE_REPOSITORY,SOURCE_PATHS,CODE_PATHS,HEADERS,MANIFEST_HEADERS,SOURCE_BYTES,MAX_ROWS,OUTPUT_BYTES,projectLedger,exportLedger,main};
+// Shared bounded, read-only I/O for the separate saved weekly-comment export.
+// Exporting these helpers does not change this report projection's contract.
+const OFFLINE_IO = Object.freeze({inside, own, object, check, exists, noLinks, hasGitAncestor,
+  regularBytes, git, sourceEntry, timestamp, jsonValue, parsedJson});
+module.exports = {VERSION,SOURCE_REPOSITORY,SOURCE_PATHS,CODE_PATHS,HEADERS,MANIFEST_HEADERS,SOURCE_BYTES,MAX_ROWS,OUTPUT_BYTES,projectLedger,exportLedger,main,OFFLINE_IO};

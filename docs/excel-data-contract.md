@@ -294,3 +294,55 @@ CSVは既存writerのUTF-8 BOM・全cell引用・CRLF・式文字列escapeを使
 Excel実機・保存先・Node/Git/Power Query利用可は依然未確認。取り込める環境が確認できた後に、完全なbundleのstatus/全checksumを確認し、Excelの「データ→テキスト/CSVから→データの変換」で2CSVを**既存予想表とは別クエリ**へ読む。ID/状態/定義/参照/時刻/hash/JSONはtextのまま、自動の型推測やCSVダブルクリックで意味を変えない。count/boolを型付けするときは上の列契約とnull/0/falseを維持する。`manifest` のread ref・input blob/hash・台帳row_count（この固定入力では13理論）・各時刻を保存結果へ照合してから比較する。Power Queryでの実評価・ブック更新や無人配達を、offline CSV生成/CI成功だけで完了としない。
 
 今回はP2の保存研究状態の初回CSV入口だけが対象で、週次Issue本文の自動取込、未使用期間/同一点数比較の一元化、ブック生成、Windows実機更新、日次の無人接続は未完了。検査は小合成fixtureと固定head後の同じ40KB保存JSONのexport/元bytes不変照合で行い、既存 `Check theory adoption phase5` の同じcheckへ小unitだけを追加する。新workflow/cronやphase8 report再生成job、303MB代表jobの重複起動は追加しない。
+
+## P2保存週次台帳：Issue #1442の固定コメントを別CSVへ
+
+作業ID `staff-20261121T215630Z-excel-weekly-ledger`。[本人のP2依頼](https://github.com/takechanman12250711-oss/chappy-boatrace-ai/issues/1503#issuecomment-7056621365)と[前回の次件](https://github.com/takechanman12250711-oss/chappy-boatrace-ai/issues/1503#issuecomment-7068567084)に従い、保存済み週次JSONの初回CSV入口を加える。入力を確認したmainは `73af79c6708cad4f7b26f4b05e303b41eaf303a4`（2026-11-21T21:32:36Z）。先の13理論台帳、予想用5CSV/受取CLI/Power Queryは別契約のまま維持する。
+
+`scripts/export-excel-weekly-ledger.cjs` はNode 20以上と既存Git checkoutを使うoffline CLI。正規GitHub接続で既に取得した**単一のIssue comment API応答**を入力する。週次generator・過去成績・forward研究・EVの再実行、リンク先の取得、採用操作は行わない。Markdownの丸め済み表を解析せず、既存 `weekly-stats.cjs` が付けた `<details><summary>集計データ（JSON）</summary>` 内の単一compact JSONだけを使う。重複block/key、非対応形式、停止/エラー/未完了schema、不正型・時刻・同条件比較の不一致は新規出力dirを作る前に停止する。forwardの成功statusは既存builderの `collecting` / `checkpoint-reached` に限定し、未知statusを成功へ補完しない。reportの文言・参照・命令形は保存データであり、実行しない。
+
+```mermaid
+flowchart LR
+    A[正規GitHubで読んだIssue1442のAPI snapshot] --> B[外部指定ID・更新時刻・body SHAと照合]
+    B --> C[保存JSONの型・時刻・比較母数を検査]
+    C --> D[Chappy週/累計とforward A/Bの6行を別CSV投影]
+    D --> E[元envelope/body/JSONを保全・statusを最後に確定]
+    E --> F[完全bundle検査後にExcel別表へ取込・実機未確認]
+```
+
+今回確認した保存原本は[comment 6904533594](https://github.com/takechanman12250711-oss/chappy-boatrace-ai/issues/1442#issuecomment-6904533594)。`github-actions[bot]`、作成/更新 `2026-11-16T01:09:21Z`、body 4156 bytes、body SHA256 `b7ff4dfd30a21f1b7f361b94406d3778c309abeee38c34abafa30f6184c6a0b0`。2026-11-21T22:04:07Zに正規接続で再取得し、同じ更新時刻・bodyを確認した。report生成は11/16 `01:09:17.539Z`、Chappy入力ledger生成は11/14 `23:25:33.216Z`、forward生成は11/16 `01:09:04.587Z`。この時間差を最新・完全な先週入力の証明へ読み替えない。
+
+担当者は正規GitHubでrepo/Issue/ID/作者/更新時刻と実bodyを確認し、その場で得たbodyの**UTF-8実bytes SHA256**をCLIの外部期待値に固定する。API envelope、Markdown body、embedded JSONは別々のhashを持つ。入力file自身の再hashを、独立した取得・照合の代用にしない。CLIのURL/作者字段とhashの一致だけではGitHub認証・正規投稿・モデル実行の独立証明にならない。
+
+```powershell
+node scripts/export-excel-weekly-ledger.cjs `
+  --repository-root '<固定code HEADの既存Git checkout>' `
+  --read-ref '<資料を確認したmainの40桁SHA>' `
+  --source-comment '<正規接続で取得した単一comment API JSONの実path>' `
+  --comment-id '6904533594' `
+  --comment-updated-at '2026-11-16T01:09:21Z' `
+  --expected-body-sha256 'b7ff4dfd30a21f1b7f361b94406d3778c309abeee38c34abafa30f6184c6a0b0' `
+  --retrieved-at '2026-11-21T22:04:07Z' `
+  --output '<Git・入力fileと重複しない新規専用dir>'
+```
+
+これは上の**同じ取得snapshot**の書式例であり、次のコメントへIDやhashだけを流用しない。再取得した場合はその取得時刻・更新時刻・bodyの期待値を一緒に固定する。CLIは取得しておらず、`retrieved-at`は担当者が記録した取得完了観測時刻。実export時刻はsystem clock、fixture注入はmodule testだけに限りstatusで区別する。read commit時刻と取得/export時刻はUTC `Z`、保存report内のISO時刻は元のtimezone表記を保持する。`read_ref`と実行code HEADはreport生成commit/runではなく、今回のcodeと資料の参照である。生成commit/runは週次JSONの契約に記録されていないためnullのまま出す。別途の正規Actionsログ照合はIssue/PRの証拠として分け、artifact内部と同一と推定しない。
+
+CSVの列は [`HEADERS`](../scripts/export-excel-weekly-ledger.cjs) が正本。6行はChappy `week` / `cumulative` と、保存 `holdPickupForward.summary` の `main` / `formation` × `baseline` / `data`。他サービスの `boatraceEv`、placement/variety等の非展開項目は元JSONに保持するだけで集計・比較し直さない。
+
+| 列群 | 値・単位・欠測の扱い |
+| --- | --- |
+| source / 時刻 / hash / `row_id` | 固定commentと資料read ref、生成・入力・更新・取得・export時刻を分離。`freshness_status=saved-snapshot-not-live` |
+| `period_*` | Chappy週のfrom/toとforward独自のfrom/toを別に保持。累計の開始日は未記録なのでnull。builderの `00000000` sentinelを実日付として出さない |
+| `races` / `hits` / `tickets` | 保存済み非負整数。Chappy ticket数は保存されていないためnull、金額÷100で補作しない |
+| `model_stake_yen` / `model_return_yen` / `saved_model_profit_yen` | 保存モデルの円。Chappyのstake/return/profit、forwardのcost/returnedをそのまま投影。未記録profitはnull、差引計算しない。`accounting_basis=model-simulation-not-actual-purchase` |
+| `saved_hit_rate_pct` / `saved_roi_pct` | 保存された百分率。nullと0を分け、分母から再計算・丸め直しをしない |
+| `comparison_*` | 同じraces/tickets/costの保存A/Bに限る。ROI差と95%区間は**percentage points**、JSONの `{low,high}` を保持。各armで同じ比較値が繰り返されるので合計しない |
+| pending/refund / candidate / generation / adoption | 週次契約に無いpending件数・返還額・候補ID・生成commit/runはnull。過去checkpointを現在の採用状態や13理論の候補へ結び付けない |
+| `saved_row_json` / `missing_evidence_json` | 未知の追加field、明示null・0・falseと元fieldの存在を保持。未確認を0や成功へ補完しない |
+
+出力は `source-comment.json` / `source-comment.md` / `saved-report.json` / `weekly-ledger.csv` / `manifest.csv` / `README.txt` / `SHA256SUMS` / `status.json` の**専用8file**。envelope/bodyの実bytesは入力と同一、`saved-report.json` はnative JSON値を保持する整形copy。CSVは既存writerのBOM/全cell引用/CRLF/式文字列guardを使う。`manifest.csv`には元snapshot・出力CSVと10個の実行依存codeのhash/bytes/blobを記録する。source上限1MiB、bundle上限8MiB。Gitの公開origin、固定read commit、実行中codeとHEADの全依存blobを照合する。
+
+出力dirはGit外の未作成専用場所を排他確保し、元file・既存dir/fileを上書きしない。link/junction・hardlink入力、入力/Git領域との重複を拒否する。全bytes検査後に `wx` で保存し、complete statusを最後に書く。中断時の部分dirは未完成として保持し、強制削除・再送やfallbackは行わない。これは敵対processや停電への永続性・改ざん防止保証ではない。
+
+完全なstatusと全checksumを担当者が照合できた場合だけ、`weekly-ledger.csv` と `manifest.csv` をExcelの「データ→テキスト/CSVから→データの変換」で**別クエリ**へ取り込む。ID/期間/hash/ISO時刻/JSONはtext、数値は上表のnullable型を明示し、空欄を0や外れへ変えない。既存 `receive-excel-csv.cjs` / `ChappyBatch.pq`、予想用8file、13理論の5fileへ混在させない。Windows・Excel実refresh・無人配送は未確認。今回の範囲は保存snapshotの初回offline入口までで、既存週次Actions/収集/定期設定は変更しない。
