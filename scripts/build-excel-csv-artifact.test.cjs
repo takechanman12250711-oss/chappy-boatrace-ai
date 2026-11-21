@@ -68,6 +68,14 @@ test('a complete fixed snapshot produces only five CSVs and verifiable derived r
   assert.ok(!fs.readFileSync(path.join(f.output, 'status.json'), 'utf8').includes(f.root));
   assert.match(fs.readFileSync(path.join(f.output, 'races.csv'), 'utf8'), /pending/);
 });
+test('CLI logs the exact packaged status SHA256 as an external receipt anchor', t => {
+  const f = fixture(t);
+  const output = execFileSync(process.execPath, [path.join(__dirname,'build-excel-csv-artifact.cjs'),'--repository-root',f.repositoryRoot,'--source-ref',f.sourceRef,'--output',f.output,'--now',f.now,'--run-id',f.runId,'--run-attempt',f.runAttempt], {encoding:'utf8'});
+  const logged = JSON.parse(output);
+  assert.equal(logged.status,'complete'); assert.equal(logged.csvGenerated,true);
+  assert.equal(logged.statusSha256,exporter.sha256(fs.readFileSync(path.join(f.output,'status.json'))));
+  assert.doesNotMatch(output,/unrelated-private|fixture@example|repo\/|artifact-test-/);
+});
 test('data ref remains fixed when HEAD and working-tree results have changed', t => {
   const f = fixture(t), sourceRef = f.sourceRef, resultFile = path.join(f.repositoryRoot, f.paths.results);
   fs.writeFileSync(resultFile, JSON.stringify({date: DATE, races: []})); const nextHead = f.commit(); fs.writeFileSync(resultFile, 'uncommitted invalid JSON');

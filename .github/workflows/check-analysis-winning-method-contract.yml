@@ -10,6 +10,9 @@ on:
       - 'scripts/export-excel-csv.test.cjs'
       - 'scripts/build-excel-csv-artifact.cjs'
       - 'scripts/build-excel-csv-artifact.test.cjs'
+      - 'scripts/receive-excel-csv.cjs'
+      - 'scripts/receive-excel-csv.test.cjs'
+      - 'docs/excel/ChappyBatch.pq'
       - '.github/workflows/build-boat-data-site.yml'
       - 'tests/analysis-winning-method-contract.test.cjs'
       - '.github/workflows/check-analysis-winning-method-contract.yml'
@@ -24,6 +27,9 @@ on:
       - 'scripts/export-excel-csv.test.cjs'
       - 'scripts/build-excel-csv-artifact.cjs'
       - 'scripts/build-excel-csv-artifact.test.cjs'
+      - 'scripts/receive-excel-csv.cjs'
+      - 'scripts/receive-excel-csv.test.cjs'
+      - 'docs/excel/ChappyBatch.pq'
       - '.github/workflows/build-boat-data-site.yml'
       - 'tests/analysis-winning-method-contract.test.cjs'
       - '.github/workflows/check-analysis-winning-method-contract.yml'
@@ -52,6 +58,11 @@ jobs:
           node --check scripts/build-excel-csv-artifact.cjs
           node --check scripts/build-excel-csv-artifact.test.cjs
           node --test scripts/build-excel-csv-artifact.test.cjs
+      - name: Validate offline CSV receipt and Power Query schema contract
+        run: |
+          node --check scripts/receive-excel-csv.cjs
+          node --check scripts/receive-excel-csv.test.cjs
+          node --test scripts/receive-excel-csv.test.cjs
       - run: node tests/analysis-winning-method-contract.test.cjs
       - run: node scripts/check-charter.js
       - run: git diff --exit-code
@@ -73,6 +84,7 @@ jobs:
           sparse-checkout: |
             /scripts/test-excel-csv-resource.cjs
             /scripts/build-excel-csv-artifact.cjs
+            /scripts/receive-excel-csv.cjs
             /scripts/export-excel-csv.cjs
             /scripts/excel-csv-stream-source.cjs
             /scripts/daily-prediction-source-archive.js

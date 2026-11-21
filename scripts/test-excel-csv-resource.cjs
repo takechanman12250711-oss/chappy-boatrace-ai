@@ -7,6 +7,7 @@ const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypt
 const {execFileSync,spawn}=require('node:child_process');
 const artifact=require('./build-excel-csv-artifact.cjs');
 const exporter=require('./export-excel-csv.cjs');
+const receiver=require('./receive-excel-csv.cjs');
 const SOURCE_REF='908405f9bdfe681cb725236263ef4005113ab06f',DATE='20261121';
 // Fixture selection time fixes the historical input day; export timestamps use the actual clock.
 const NOW='2026-11-21T17:00:15.000Z';
@@ -47,13 +48,21 @@ async function main(){
     check(report.export.sourceRef===SOURCE_REF&&report.export.exporterCodeSha===head&&report.wrapperCode.codeCommit===head,'code_or_input_ref_mismatch');
     const stats=report.export.streamResource,totalRecords=Object.values(report.export.diagnostics.snapshotCounts).reduce((a,b)=>a+b,0);
     check(stats.sourceBytes===302837291&&stats.auditedRecords===totalRecords&&totalRecords>0,'record_semantics_audit_missing');
-    const parentRss=process.resourceUsage().maxRSS,elapsedMillis=Number(process.hrtime.bigint()-started)/1e6;
-    check(parentRss<=768*1024&&stats.maxRssKiB<=768*1024&&elapsedMillis<=180000,'representative_resource_budget_exceeded');
     for(const [name,expected]of Object.entries(report.export.files)){const bytes=fs.readFileSync(path.join(output,name));check(bytes.length===expected.bytes&&exporter.sha256(bytes)===expected.sha256,'output_fingerprint_mismatch');}
     check(fs.readdirSync(output).length===8,'artifact_allowlist_mismatch');
+    // Reuse these exact generated buffers. No second archive read/decompression.
+    const statusSha256=exporter.sha256(fs.readFileSync(path.join(output,'status.json')));
+    const received=receiver.receiveBatch({inputDir:output,root:path.join(root,'excel-csv-received'),statusSha256,sourceRef:SOURCE_REF,codeRef:head,date:DATE,runId:report.run.id,runAttempt:report.run.attempt});
+    check(received.status==='received'&&received.statusSha256===statusSha256,'receiver_not_published');
+    for(const[name,expected]of Object.entries(report.export.files)){const bytes=fs.readFileSync(path.join(root,'excel-csv-received','batches',statusSha256,name));check(bytes.length===expected.bytes&&exporter.sha256(bytes)===expected.sha256,'received_csv_fingerprint_mismatch');}
+    const current=JSON.parse(fs.readFileSync(path.join(root,'excel-csv-received','current.json')));
+    check(current.batchId===statusSha256&&current.sourceRef===SOURCE_REF&&current.codeRef===head&&current.run.id===process.env.GITHUB_RUN_ID&&current.run.attempt===process.env.GITHUB_RUN_ATTEMPT,'received_pointer_identity_mismatch');
+    const parentRss=process.resourceUsage().maxRSS,elapsedMillis=Number(process.hrtime.bigint()-started)/1e6;
+    check(parentRss<=768*1024&&stats.maxRssKiB<=768*1024&&elapsedMillis<=180000,'representative_resource_budget_exceeded');
     Object.assign(verification,{status:'passed',csvGenerated:true,sourceFingerprints:before,sourceUnchanged:true,workingTreeUnchanged:true,
       rows:report.export.rows,diagnostics:report.export.diagnostics,streamResource:stats,parentMaxRssKiB:parentRss,elapsedMillis,
-      outputFiles:report.export.files,totalBytes:report.export.totalBytes,metadata:report.metadata,wrapperCode:report.wrapperCode,exporterCodeSha:report.export.exporterCodeSha,exportedAt:report.export.exportedAt});
+      outputFiles:report.export.files,totalBytes:report.export.totalBytes,metadata:report.metadata,wrapperCode:report.wrapperCode,exporterCodeSha:report.export.exporterCodeSha,exportedAt:report.export.exportedAt,
+      statusSha256,receiver:{status:received.status,batchId:received.batchId,receivedAtUtc:received.receivedAtUtc,rows:received.rows,filesUnchanged:true,pointerIdentityVerified:true,windowsExcelRefresh:'not_verified'}});
   }catch(error){verification.reason=/^[a-z_]+$/.test(error.message)?error.message:'representative_verification_failed';process.exitCode=1;}
   verification.completedAt=new Date().toISOString();fs.writeFileSync(receipt,JSON.stringify(verification,null,2)+'\n',{flag:'wx'});process.stdout.write(JSON.stringify(verification)+'\n');
 }

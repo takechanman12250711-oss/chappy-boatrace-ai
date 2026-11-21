@@ -23,7 +23,7 @@ flowchart LR
     F --> G[件数・欠測・原本SHAを照合]
 ```
 
-上図のCSV以降は次工程の設計であり、接続済み・自動更新済みの記録ではない。
+CSVの生成・受取用CLIとPower Query入口の実装状況は末尾のP1各節を参照。Windows上の受取・Excel更新・自動配達の成功は、この図や実装の存在だけでは証明しない。
 
 ## 実保存先・形式・周期・保持
 
@@ -185,3 +185,64 @@ PR #1510の停止診断で、固定 `908405f9bdfe681cb725236263ef4005113ab06f` �
 同期export APIからは、heap512MiB・180秒・stdout64MiBのprivate childでstream処理し、全圧縮/復元fingerprint・構文・resource検査の完了後だけ親へ投影を返す。private IPCはnode:v8 binaryで、JSON再serializeによるInfinity→nullや-0の消失を防ぐ。childの失敗/timeout/上限/partial出力からCSVを公開せず、allowlist理由コードだけを停止診断へ渡す。入力原本やprivate IPCはartifactへ入れない。manifestに追加のhelper code provenanceとstream-resource監査行を記録するが、既存4データCSVの列・順序・母数・会計定義は変えない。
 
 既存 `Check analysis winning method contract` のPR検査に、固定ref/20261121だけを扱う読み取り専用代表jobを追加する。新workflow/cronは作らず、main pushではこの代表jobを重複実行しない。PRコードと入力refを分け、全入力blob/圧縮bytes/hash前後不変、各選択recordについて原record対投影の既存createTables結果等価、親/子RSS各768MiB以下・全工程180秒以内、出力hashと原本無変更を検査する。Workでは合成fixtureだけを使い、303MB原本は既存Actions側で1回検査する。代表jobの結果・run/artifact・実測メモリは同じIssue/PRの作業記録を正本とし、実行前からCSV生成成功・定時配布・Windows更新成功とは報告しない。
+
+## P1受取：外部SHAで固定した1batchとPower Query初回入口
+
+作業ID `staff-20261121T180333Z-excel-receive`。前工程の[PR #1511](https://github.com/takechanman12250711-oss/chappy-boatrace-ai/pull/1511)と[Issue #1503の引継ぎ](https://github.com/takechanman12250711-oss/chappy-boatrace-ai/issues/1503#issuecomment-7066192858)を継ぎ、CSVの再計算ではなく、検査済み成果物の受取と型を保持する初回取込入口を用意する。入力mainは `911aca29721233e686ef36f6482dec04cd45dc88`（2026-11-21T17:58:13Z）。この節のファイルは実装であり、PR/main反映状態・実runは同じIssue/PRの記録で確認する。
+
+今回の正規接続確認では、Remote Desktop Commanderの接続端末は0件、既存Excelセッションも0件だった。Windows実パス、空き容量、Node、Excel版・Power Query、実機の初回更新は未確認。新しい接続・常駐agent・認証・タスクスケジューラ・有料サービスを作らず、本人に初期操作を依頼する段階には進めていない。
+
+```mermaid
+flowchart LR
+    A[同じ固定runの公式Jobログのstatus SHA] --> C[offline受取CLI]
+    B[同runの展開済8file] --> C
+    C -->|全検査成功| D[専用root内の固定batch]
+    D --> E[managed current.jsonをatomic切替]
+    E --> F[Rootと期待SHAを固定したPower Query入口]
+    F --> G[5表と出典・件数のreceipt表]
+```
+
+### 受取元と信頼する値
+
+`scripts/receive-excel-csv.cjs` はNode 20以上の標準ライブラリだけで動く独立CLI。Git cloneやexporter依存ファイル、ネットワーク、ZIP parserは使わない。実WindowsにNodeがあることは未確認で、勝手に導入しない。実行ファイル自体はレビュー・main反映済みの**固定commit**から取得する。Windows共通管理フォルダの論理区分を維持し、たとえばコードは `04_AI社員`、受取rootは `02_Excel分析` 内の新しい専用子フォルダに置く。これは実在PCの絶対パスや接続設定ではない。
+
+受取前に担当者が正規GitHub上で同じrun/attempt・headとJob成功を確認し、そのJobの `Build fixed-snapshot CSV artifact` のJSON stdoutから `statusSha256` を取得する。producerは完成した `status.json` の実bytes SHA256をstdoutへ出す。代表検査jobでは検証JSONにも同じanchorを保存する。受取対象の日付、入力 `sourceRef`、実行コードcommit、run ID/attemptも正規runと照合する。**ダウンロードしたstatus自身や同梱SHA256SUMSから期待SHAを作って代用しない**。既存の古いrunに外部anchorがない場合は、このCLI用の検査条件が不足している。upload成功、artifact名や最新という表示だけで成功・鮮度を判断しない。
+
+通常producerの同じrunのartifactを既存経路で取得し、OSの既存機能で新しい一時フォルダへ展開する。入力は `boats.csv` / `coverage.csv` / `manifest.csv` / `races.csv` / `tickets.csv` / `status.json` / `SHA256SUMS` / `README.txt` の8fileだけ。代表PR artifactは検証JSONを加えた9fileなので、その原本を保持したまま別フォルダに上記8fileだけを準備する必要があり、そのまま渡せば追加fileとして停止する。他runとの混在、停止診断だけのartifact、追加file、欠落fileは受理しない。ZIP取得・展開・自動配送そのものはこのCLIの機能に含まれず、今回Windowsで実行していない。
+
+次は確認済みの実パス・値へ置き換えるPowerShellの書式例。placeholderを成功したrunや実在パスと扱わない。rootの親は既存ディレクトリ、root自体は初回は未作成の専用場所を指定する。
+
+```powershell
+node '<固定commitから取得したreceive-excel-csv.cjs>' `
+  --input-dir '<同runの展開済8fileフォルダ>' `
+  --root '<既存02_Excel分析フォルダ内の新しい受取専用root>' `
+  --status-sha256 '<正規Jobログで確認した64桁SHA256>' `
+  --source-ref '<そのrunの入力40桁SHA>' `
+  --code-ref '<そのrunで検査したコード40桁SHA>' `
+  --date '<そのrunのtargetDate:YYYYMMDD>' `
+  --run-id '<正規run ID>' --run-attempt '<正規attempt>'
+```
+
+CLIは外部status SHAを最初に検査し、complete/CSV生成済み・固定repo/ref/date/run・committed wrapper/exporter・入力検査申告・exact5CSVの実hash/bytes・既存header順・quoted CSV/BOM/CRLF・全行数・型・式文字列guard・manifest出典を照合する。数値の負のST、小数の不正艇番やcourseを丸めず保持し、元券の安全化apostropheは削除しない。入力原本を再取得・再照合する機能ではなく、外部anchorへ束縛されたproducerの検査結果を受け取る。元予想や結果の再生成・再精算・新しい成績判定は行わない。
+
+成功後の配置は `.chappy-excel-root.json`、`batches/<statusSHA>/` 内の元8fileと `receipt.json`、および `current.json`。検査した同一Bufferをそのまま保存し、入力pathからの再copyやCSV書換えはしない。batch IDはstatus SHA全64桁。同日別runも別snapshotとして保持し、合算しない。`current` は**最後に明示的に受理したbatch**であり、最新日や全結果確定の保証ではない。producer選択・生成・完了時刻、原本更新時刻、receiver受取時刻は別々に記録する。
+
+既存rootは正しい管理markerと許可されたエントリがある場合だけ受理し、一般のユーザーフォルダやCSVを上書きしない。input/rootの親子重複、Git checkout内、symlink/junctionとhardlink入力を拒否する。専用lockで並行receiverを停止し、元の `current.json` をunlinkせずrenameで切り替える。初期と最終のmanaged marker/pointerを再照合し、途中変更なら停止する。ただしこれは敵対する別プロセスや停電を完全排除するOSの改ざん防止・永続性保証ではない。権限はWindowsで実検証していない。
+
+同一batchを再度指定してもファイルや受取時刻を作り直さず、既にcurrentなら `already_current`。Windows側file lock等でpointer切替が失敗した場合も旧pointerを保持し、完成済batchは削除しない。原因解消後の同じ明示入力は固定batchを再検査して使う。途中停止の `.receive.lock` は勝手に解除せず、担当・実行終了を確認して原因を記録する。`--force`、自動再試行、別日fallbackはない。
+
+### Power Queryの初回入口と確認
+
+実機のExcel版・Power Query利用可・受取rootの読み取り・Nodeでの受取成功を担当者が確認できた後にだけ、[`docs/excel/ChappyBatch.pq`](excel/ChappyBatch.pq) を空のクエリの詳細エディターへ入れ、クエリ名を `ChappyBatch` とする。先頭の `Root` と `ExpectedStatusSha256` を、実rootと同じ正規JobログのSHAに設定する。これはまだ実機で行っていない手順である。Power Queryのプライバシー/資格情報を勝手に変更・緩和せず、ローカルfile読み取りが既存設定で許可されなければ不足条件として停止する。
+
+`ChappyBatch` は5tableとreceipt tableのrecordを返す。各表を読み込む空クエリは `= ChappyBatch[coverage]`、`= ChappyBatch[races]`、`= ChappyBatch[tickets]`、`= ChappyBatch[boats]`、`= ChappyBatch[manifest]`、`= ChappyBatch[receipt]`。自動追加の「変更された型」stepを使わず、この入口の型指定を維持する。date、場コード `01`、race key、ID、艇番raw、元券・normalized券、hash、世代、ISO時刻はtext。空欄はnull、実測0は0。index/count/race_noだけ整数、払戻・boat_no・course・ST等はnullable number、boolはtrue/falseだけで0/1へcoercionしない。券alias、参考、shadow、canonicalを合算しない。
+
+Excelは複数参照クエリのキャッシュ共有を保証しないため、各評価が同じ明示SHAのbatchだけを読む。評価中にcurrentが変われば不一致で停止し、別batchへ自動追随しない。**次batchは外部検査後にExpectedStatusSha256を明示更新する操作が現時点では必要**。日々の自動配達・信頼anchor引継ぎ・無人refreshは未接続の残件で、今回の手動初回入口をその完成と説明しない。
+
+一部のrefreshが失敗すると、Excelの既存tableやcacheに旧batchの値が残る場合がある。6tableすべての更新完了とreceiptの固定batch照合が揃うまで、ブック全体の更新成功や表同士の比較を確定しない。
+
+MはUTF-8 CSVを1batchから読み、header順・row数・実bytes長・status/receipt/pointerの出典を照合する。標準Power Queryに存在しないSHA256 APIを追加せず、Mのrefresh時に内容hashを再計算しない。receiver検査後の同サイズのローカル改変を検出する暗号保証はない。batchを手編集せず、改変の疑いがあれば受取CLIの再検査を通す。
+
+初回refresh後、receipt表のbatch/status SHA・入力/コードSHA・対象日/run/attempt・原本source SHA・5表のrowsと時刻を正規runの保存結果と照合する。manifestのinput blobと原本時刻・欠測診断も見る。Power Query previewだけの表示行数やrefresh日時を原本の件数・鮮度に置き換えない。欠測やpending/voidを外れ・0円へ変換せず、`model-input-not-actual-purchase` は実購入損益ではない。今回、実購入・精算の追加確認や変更は行っていない。
+
+合成fixtureではproducer→受取CLIの実行、standalone配布、固定hash・型・改変拒否・既存file保護・排他・pointer途中変更をLinuxで検査する。Mは既存schema/type対応の静的検査と独立parserの構文検査であり、Excel builtinの利用可・実機評価・Windows rename/file lock成功を証明しない。既存代表PR jobは既に生成した同じ5CSVをreceiverへ渡し、原本の2回目の展開をせずhash/bytes不変とrun/pointerを照合する。次は、既存の実機接続が使える時にWindows版/実root/Node/Power Queryを確認し、この固定batchで6table初回refreshの件数・原本SHAを照合する1件を引き継ぐ。
