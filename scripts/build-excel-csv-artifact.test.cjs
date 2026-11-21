@@ -10,7 +10,7 @@ const artifact = require('./build-excel-csv-artifact.cjs');
 const exporter = require('./export-excel-csv.cjs');
 const archive = require('./daily-prediction-source-archive');
 const DATE = '20261120', NOW = '2026-11-21T01:00:00.000Z';
-const CODE = ['scripts/build-excel-csv-artifact.cjs', 'scripts/export-excel-csv.cjs', 'scripts/daily-prediction-source-archive.js',
+const CODE = ['scripts/build-excel-csv-artifact.cjs', 'scripts/export-excel-csv.cjs','scripts/excel-csv-stream-source.cjs', 'scripts/daily-prediction-source-archive.js',
   'scripts/analysis-input-contract.js', 'scripts/build-continuous-performance-ledger.cjs', 'scripts/report-input-projection.cjs',
   'scripts/final-ticket-candidate-evaluator.cjs', 'js/prediction-calibration.js'];
 function fixture(t, {omit = [], changeMetadata = () => {}, wrapperTracked = true} = {}) {
@@ -103,7 +103,7 @@ test('missing requested-day archive never falls back to another saved date', t =
 });
 test('export validation failure publishes diagnostic-only status with no partial CSV', t => {
   const f = fixture(t, {changeMetadata: meta => { meta.sourceSha256 = '0'.repeat(64); }}), report = artifact.buildArtifact(f);
-  assert.equal(report.status, 'blocked'); assert.equal(report.reason, 'source_or_export_validation_failed'); assert.equal(report.export, null); assert.equal(report.csvGenerated, false); checkPackage(f, report);
+  assert.equal(report.status, 'blocked'); assert.equal(report.reason, 'stream_source_fingerprint_mismatch'); assert.equal(report.export, null); assert.equal(report.csvGenerated, false); checkPackage(f, report);
 });
 test('working-tree wrapper is distinguished from committed exporter dependencies', t => {
   const f = fixture(t, {wrapperTracked: false}), report = artifact.buildArtifact(f);

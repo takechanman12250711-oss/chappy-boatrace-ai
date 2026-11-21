@@ -5,7 +5,8 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
-const zlib = require('node:zlib');
+const v8 = require('node:v8');
+const streamContract = require('./excel-csv-stream-source.cjs');
 const { execFileSync } = require('node:child_process');
 const archiveContract = require('./daily-prediction-source-archive');
 const input = require('./analysis-input-contract');
@@ -13,9 +14,9 @@ const { practicalTickets, generationOf } = require('./build-continuous-performan
 
 const SOURCE_REPOSITORY = 'takechanman12250711-oss/chappy-boatrace-ai';
 const VERSION = 'excel-csv-contract-v1-prototype';
-const LIMITS = Object.freeze({ sourceBytes: 256 * 1024 * 1024, archiveBytes: 32 * 1024 * 1024,
+const LIMITS = Object.freeze({ sourceBytes: 1024 * 1024 * 1024, archiveBytes: 32 * 1024 * 1024,
   jsonBytes: 8 * 1024 * 1024, metadataBytes: 16 * 1024, snapshots: 5000, rows: 100000,
-  outputBytes: 64 * 1024 * 1024, cellBytes: 64 * 1024 });
+  outputBytes: 64 * 1024 * 1024, cellBytes: 64 * 1024, recordBytes: 16 * 1024 * 1024, projectionBytes: 64 * 1024 * 1024, rootValueBytes: 16 * 1024, keyBytes: 64 * 1024, numberChars: 1024, depth: 128 });
 const TABLES = {
   coverage: ['date','jcd','race_no','race_key','schedule_status','schedule_source','schedule_generated_at','snapshot_count','eligible_snapshot_count','canonical_snapshot_id','canonical_exclusion','before_saved','result_status','result_validation_status','result_reason','missing_reason'],
   races: ['snapshot_id','race_key','date','jcd','race_no','source_collection','source_position','canonical','pre_deadline_eligible','exclusion_reason','generation_key','selected_at','source_fetched_at','deadline_at','official_source','result_status','result_validation_status','result_reason','official_trifecta','payout_yen_per_100','result_checked_at','result_url','legacy_ledger_basis_eligible','csv_analysis_eligible','ledger_ticket_count','accounting_kind','source_ref','prediction_source_sha256'],
@@ -59,7 +60,14 @@ function sourcePaths(date) {
   return { archive: `data/predictions/source-archives/${date}.json.gz`, metadata: `data/predictions/source-archives/${date}.meta.json`,
     results: `data/results/${date}.json`, schedule: `data/site/days/${date}.json`, before: `data/site/before/${date}.json` };
 }
-function readSources({ repositoryRoot, inputRoot, sourceRef, date, limits = LIMITS }) {
+function normalizeLimits(options = {}) {
+  if (!options || typeof options!=='object' || Array.isArray(options) || Object.keys(options).some(key=>!Object.prototype.hasOwnProperty.call(LIMITS,key))) throw new Error('invalid export limits');
+  const limits={...LIMITS,...options};
+  for(const [key,value] of Object.entries(limits)) if(!Number.isSafeInteger(value)||value<1||value>LIMITS[key])throw new Error('invalid export limits');
+  return limits;
+}
+function readSources({ repositoryRoot, inputRoot, sourceRef, date, limits = LIMITS, auditRecords = false }) {
+  limits=normalizeLimits(limits);
   if (!/^[a-f0-9]{40}$/.test(sourceRef)) throw new Error('source-ref must be an immutable 40-hex commit');
   const origin=git(repositoryRoot,['remote','get-url','origin']).trim().replace(/\.git$/,'');
   if (![ 'https://github.com/'+SOURCE_REPOSITORY, 'git@github.com:'+SOURCE_REPOSITORY ].includes(origin)) throw new Error('repository origin is not the configured public source repository');
@@ -83,19 +91,26 @@ function readSources({ repositoryRoot, inputRoot, sourceRef, date, limits = LIMI
   if (metadata.sourceBytes > limits.sourceBytes || metadata.archiveBytes > limits.archiveBytes) throw new Error('archive metadata size limit');
   const compressed = files.archive.buffer;
   if (compressed.length !== metadata.archiveBytes || archiveContract.sha256(compressed) !== metadata.archiveSha256) throw new Error('archive fingerprint mismatch');
-  // The existing reader has no expansion cap. Reuse its exported validation rules,
-  // with one bounded decompression, including concatenated gzip members.
-  const raw = zlib.gunzipSync(compressed,{ maxOutputLength: limits.sourceBytes });
-  if (raw.length !== metadata.sourceBytes || archiveContract.sha256(raw) !== metadata.sourceSha256) throw new Error('restored source fingerprint mismatch');
-  const predictions = archiveContract.parsePredictionJson(raw,paths.archive);
-  if (predictions.date && predictions.date !== date) throw new Error('prediction date mismatch');
+  // Isolate bounded streaming JSON validation/projection from the parent. Binary
+  // v8 IPC preserves native JSON.parse Infinity/-0 and own-property semantics.
+  let compact;
+  try { compact = execFileSync(process.execPath, ['--max-old-space-size=512', path.join(__dirname,'excel-csv-stream-source.cjs'),
+    path.join(root,paths.archive), JSON.stringify({...metadata,date}), JSON.stringify(Object.fromEntries(Object.keys(streamContract.DEFAULTS).map(key=>[key,limits[key]]))), auditRecords ? 'audit' : ''],
+    {maxBuffer: limits.projectionBytes + 1, timeout: 180000, killSignal: 'SIGKILL', stdio: ['ignore','pipe','pipe']});
+  } catch(error) {
+    const message=String(error.stderr||'').trim();
+    const reason=/^stream_[a-z_]+$/.test(message)?message:(error.signal||error.code==='ENOBUFS'?'stream_child_resource_limit':'stream_child_validation_failed');
+    const safe=new Error(reason);safe.artifactReason=reason;throw safe;
+  }
+  if (compact.length > limits.projectionBytes) { const error=new Error('stream_serialized_projection_bytes_limit');error.artifactReason=error.message;throw error; }
+  const streamed = v8.deserialize(compact), predictions = streamed.predictions;
   for (const kind of ['results','schedule','before']) {
     if (!files[kind].absent) {
       files[kind].parsed = JSON.parse(files[kind].buffer.toString('utf8'));
       if (files[kind].parsed.date !== date) throw new Error(`${kind} date mismatch`);
     }
   }
-  return { files, metadata, predictions };
+  return { files, metadata, predictions, ignoredCollections: streamed.ignoredCollections, streamResource: streamed.resource };
 }
 function needsEscape(value) { return typeof value === 'string' && /^[\s\u0000-\u001f]*[=+@-]|^[\t\r\n]/.test(value); }
 function csvCell(value) {
@@ -133,7 +148,8 @@ function resultView(result, duplicate = false, deadline = '') {
   if (!ticket || payout === null || payout < 0) return { ...base,status:'review_required',reason:'finished-result-incomplete' };
   return { ...base,status:'finished',reason:'',ticket,payout };
 }
-function createTables({ sourceRef, date, files, metadata, predictions, limits = LIMITS }) {
+function createTables({ sourceRef, date, files, metadata, predictions, limits = LIMITS, ignoredCollections = {} }) {
+  limits=normalizeLimits(limits);
   const tables = { coverage: [], races: [], tickets: [], boats: [] }, schedule = new Map(), results = new Map(), resultDuplicates = new Set(), before = new Set();
   const diagnostics = { snapshotCounts:{}, excludedReasons:{}, duplicatePredictionKeys:0, duplicateResultKeys:0, duplicateScheduleKeys:0, invalidPredictionKeys:0, invalidPredictionPositions:[], invalidResultKeys:0, invalidScheduleKeys:0,invalidBeforeKeys:[],invalidBoatRows:0,duplicateBoatRows:0, canonicalCount:0, canonicalEligibleCount:0, legacyLedgerBasisCount:0,csvAnalysisEligibleCount:0,missingFields:{}, ignoredCollections:{},ticketSources:'saved practical/practicalSelection/main/cover/flow/manshu/ticketRanks/candidate24/ticketSheets/reference expandedTickets; aliases retained separately',unexpandedSources:'formation strings/flowFormations and evaluatedScenarioCandidates are not expanded or reclassified'};
   const addMissing = field => { diagnostics.missingFields[field] = (diagnostics.missingFields[field] || 0) + 1; };
@@ -172,7 +188,7 @@ function createTables({ sourceRef, date, files, metadata, predictions, limits = 
       snapshots.push(snapshot); if (!byRace.has(key)) byRace.set(key,[]); byRace.get(key).push(snapshot);
     }
   }
-  for (const [key,value] of Object.entries(predictions)) if (Array.isArray(value) && !collections.includes(key)) diagnostics.ignoredCollections[key]=value.length;
+  diagnostics.ignoredCollections = Object.fromEntries([...Object.entries(predictions).filter(([key,value])=>Array.isArray(value)&&!collections.includes(key)).map(([key,value])=>[key,value.length]),...Object.entries(ignoredCollections)]);
   const canonical = new Map(input.mergePredictionSources(snapshots.filter(row=>row.collection==='predictions').map(row=>row.record),snapshots.filter(row=>row.collection==='verificationPredictions').map(row=>row.record)).map(row=>[input.raceKey(row),row]));
   diagnostics.canonicalCount=canonical.size;
   const selectedIds=new Map();
@@ -224,13 +240,13 @@ function createTables({ sourceRef, date, files, metadata, predictions, limits = 
 function codeProvenance(repositoryRoot) {
   const bytes=fs.readFileSync(__filename), fingerprint=sha256(bytes);
   const head=git(repositoryRoot,['rev-parse','HEAD']).trim();
-  const dependencies=['scripts/export-excel-csv.cjs','scripts/daily-prediction-source-archive.js','scripts/analysis-input-contract.js','scripts/build-continuous-performance-ledger.cjs','scripts/report-input-projection.cjs','scripts/final-ticket-candidate-evaluator.cjs','js/prediction-calibration.js'];
+  const dependencies=['scripts/export-excel-csv.cjs','scripts/excel-csv-stream-source.cjs','scripts/daily-prediction-source-archive.js','scripts/analysis-input-contract.js','scripts/build-continuous-performance-ledger.cjs','scripts/report-input-projection.cjs','scripts/final-ticket-candidate-evaluator.cjs','js/prediction-calibration.js'];
   const dependencyFiles=dependencies.map(file=>{const buffer=fs.readFileSync(path.join(__dirname,'..',file)),expected=sourceEntry(repositoryRoot,head,file);return{path:file,sha256:sha256(buffer),git_blob:gitBlob(buffer),matches_head:expected===gitBlob(buffer)};});
   const committed=dependencyFiles.every(row=>row.matches_head);
   return {sha:committed?head:'',status:committed?'committed-exporter-and-dependencies':'working-tree-code-or-dependency',fingerprint,dependencyFiles};
 }
 function exportBatch(options) {
-  const {repositoryRoot,inputRoot,sourceRef,date,output}=options, limits=options.limits || LIMITS;
+  const {repositoryRoot,inputRoot,sourceRef,date,output}=options, limits=normalizeLimits(options.limits);
   validDate(date);
   const repository=fs.realpathSync(repositoryRoot), source=fs.realpathSync(inputRoot), requested=path.resolve(output);
   const outputParent=fs.realpathSync(path.dirname(requested)),outputPath=path.join(outputParent,path.basename(requested));
@@ -238,7 +254,7 @@ function exportBatch(options) {
   if (inside(repository,outputParent) || inside(fs.realpathSync(path.join(__dirname,'..')),outputParent) || inside(source,outputParent) || exists(outputPath)) throw new Error('output must be a new directory outside repository and inputs');
   const exportedAt=options.exportedAt || new Date().toISOString();
   if (!validTimestamp(exportedAt)) throw new Error('invalid exported-at');
-  const loaded=readSources({repositoryRoot:repository,inputRoot:source,sourceRef,date,limits});
+  const loaded=readSources({repositoryRoot:repository,inputRoot:source,sourceRef,date,limits,auditRecords:options.auditRecords===true});
   const {tables,diagnostics}=createTables({sourceRef,date,...loaded,limits});
   const code=codeProvenance(repository), populationId=sha256(`${sourceRef}\0${date}\0${loaded.metadata.sourceSha256}`);
   const csvFiles={}, manifestRows=[], common={contract_version:VERSION,source_repo:SOURCE_REPOSITORY,source_ref:sourceRef,target_date:date,exported_at_utc:exportedAt,exporter_code_sha:code.sha,exporter_code_status:code.status,exporter_sha256:code.fingerprint,population_id:populationId};
@@ -249,6 +265,7 @@ function exportBatch(options) {
   }
   for (const [kind,file] of Object.entries(loaded.files)) manifestRows.push({...common,row_kind:'input',item_path:file.path,git_blob:file.blob,sha256:file.sha256 || '',bytes:file.bytes ?? null,generated_at:text(file.parsed?.generatedAt || file.parsed?.collectedAt || (kind==='metadata'?loaded.metadata.generatedAt:'')),details_json:JSON.stringify(file.absent?{source_absent_at_fixed_ref:true}:kind==='archive'?{sourceSha256:loaded.metadata.sourceSha256,sourceBytes:loaded.metadata.sourceBytes,sourceUpdatedAt:loaded.metadata.sourceUpdatedAt}:{})});
   for(const file of code.dependencyFiles)manifestRows.push({...common,row_kind:'code',item_path:file.path,git_blob:file.git_blob,sha256:file.sha256,details_json:JSON.stringify({matches_code_head:file.matches_head})});
+  manifestRows.push({...common,row_kind:'audit',item_path:'stream-resource',details_json:JSON.stringify(loaded.streamResource)});
   manifestRows.push({...common,row_kind:'audit',item_path:'diagnostics',details_json:JSON.stringify(diagnostics)});
   csvFiles['manifest.csv']=Buffer.from(csv(TABLES.manifest,manifestRows,limits.outputBytes-Object.values(csvFiles).reduce((n,b)=>n+b.length,0)));
   const bytes=Object.values(csvFiles).reduce((n,b)=>n+b.length,0);
@@ -261,13 +278,13 @@ function exportBatch(options) {
     if (exists(outputPath)) throw new Error('output appeared while exporting');
     fs.renameSync(stage,outputPath);stage=null;
   } finally { if (stage) fs.rmSync(stage,{recursive:true,force:true}); }
-  return {version:VERSION,date,sourceRef,output:outputPath,populationId,exportedAt,exporterCodeSha:code.sha,exporterCodeStatus:code.status,exporterSha256:code.fingerprint,rows:Object.fromEntries(Object.entries(tables).map(([k,v])=>[k,v.length])),diagnostics,totalBytes:bytes,files:Object.fromEntries(Object.entries(csvFiles).map(([name,b])=>[name,{sha256:sha256(b),bytes:b.length}])),manifestSelfHash:'returned here; intentionally not embedded in manifest.csv'};
+  return {version:VERSION,date,sourceRef,output:outputPath,populationId,exportedAt,exporterCodeSha:code.sha,exporterCodeStatus:code.status,exporterSha256:code.fingerprint,rows:Object.fromEntries(Object.entries(tables).map(([k,v])=>[k,v.length])),diagnostics,streamResource:loaded.streamResource,totalBytes:bytes,files:Object.fromEntries(Object.entries(csvFiles).map(([name,b])=>[name,{sha256:sha256(b),bytes:b.length}])),manifestSelfHash:'returned here; intentionally not embedded in manifest.csv'};
 }
 function main(argv=process.argv.slice(2)) {
-  const options={}, names={'--repository-root':'repositoryRoot','--input-root':'inputRoot','--source-ref':'sourceRef','--date':'date','--output':'output','--exported-at':'exportedAt'};
-  for (let index=0;index<argv.length;index++) { const key=names[argv[index]]; if (!key || options[key]!==undefined || !argv[index+1] || argv[index+1].startsWith('--')) throw new Error('invalid or duplicate argument'); options[key]=argv[++index]; }
+  const options={}, names={'--repository-root':'repositoryRoot','--input-root':'inputRoot','--source-ref':'sourceRef','--date':'date','--output':'output','--exported-at':'exportedAt','--audit-records':'auditRecords'};
+  for (let index=0;index<argv.length;index++) { const key=names[argv[index]]; if (!key || options[key]!==undefined || !argv[index+1] || argv[index+1].startsWith('--')) throw new Error('invalid or duplicate argument'); options[key]=argv[++index]; if(key==='auditRecords'){if(options[key]!=='true')throw new Error('audit-records must be true');options[key]=true;} }
   for (const key of ['repositoryRoot','inputRoot','sourceRef','date','output']) if (!options[key]) throw new Error(`required argument: ${key}`);
   process.stdout.write(JSON.stringify(exportBatch(options))+'\n');
 }
 if (require.main===module) { try { main(); } catch(error) { console.error('EXCEL_CSV_EXPORT_FAILED: '+error.message);process.exitCode=1; } }
-module.exports={SOURCE_REPOSITORY,VERSION,LIMITS,TABLES,validDate,csvCell,csv,readSources,resultView,createTables,exportBatch,main,sha256,gitBlob};
+module.exports={SOURCE_REPOSITORY,VERSION,LIMITS,normalizeLimits,TABLES,validDate,csvCell,csv,readSources,resultView,createTables,exportBatch,main,sha256,gitBlob};

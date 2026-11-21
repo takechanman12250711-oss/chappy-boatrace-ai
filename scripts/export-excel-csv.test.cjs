@@ -66,7 +66,7 @@ test('fixed Git bytes and both archive fingerprints are verified before export',
 });
 test('false metadata and concatenated gzip cannot exceed the actual expansion cap',t=>{
   const bomb=fixture(t,(d,c)=>{c.archive=Buffer.concat([zlib.gzipSync(Buffer.alloc(5000,65)),zlib.gzipSync(Buffer.alloc(5000,66))]);c.metadata={sourceBytes:10,sourceSha256:'f'.repeat(64)};});
-  assert.throws(()=>loaded({...bomb,limits:{...exporter.LIMITS,sourceBytes:1000}}),/larger than|maxOutputLength|length|size/i);assert.equal(fs.existsSync(bomb.output),false);
+  assert.throws(()=>loaded({...bomb,limits:{...exporter.LIMITS,sourceBytes:1000}}),/stream_source_bytes_limit/);assert.equal(fs.existsSync(bomb.output),false);
   const declared=fixture(t);assert.throws(()=>loaded({...declared,limits:{...exporter.LIMITS,sourceBytes:10}}),/metadata size limit/);
 });
 test('coverage keeps missing predictions and result states without inventing snapshots',t=>{
@@ -141,7 +141,7 @@ test('one complete atomic batch has verifiable CSV hashes and never rewrites sou
   const summary=exporter.exportBatch(f);assert.deepEqual(Object.keys(summary.files).sort(),['boats.csv','coverage.csv','manifest.csv','races.csv','tickets.csv']);
   const manifest=parseCsv(fs.readFileSync(path.join(f.output,'manifest.csv'),'utf8'));
   for(const row of manifest.filter(r=>r.row_kind==='output'))assert.equal(exporter.sha256(fs.readFileSync(path.join(f.output,row.item_path))),row.sha256);
-  assert.ok(!manifest.some(r=>r.row_kind==='output'&&r.item_path==='manifest.csv'));assert.equal(summary.exporterCodeSha,'');assert.match(summary.exporterCodeStatus,/working-tree/);assert.equal(manifest.filter(r=>r.row_kind==='code').length,7);
+  assert.ok(!manifest.some(r=>r.row_kind==='output'&&r.item_path==='manifest.csv'));assert.equal(summary.exporterCodeSha,'');assert.match(summary.exporterCodeStatus,/working-tree/);assert.equal(manifest.filter(r=>r.row_kind==='code').length,8);
   for(const p of Object.keys(f.files))assert.equal(exporter.sha256(fs.readFileSync(path.join(f.inputRoot,p))),before[p]);
   assert.throws(()=>exporter.exportBatch(f),/new directory/);assert.throws(()=>exporter.exportBatch({...f,output:path.join(f.repositoryRoot,'out')}),/outside/);assert.throws(()=>exporter.exportBatch({...f,output:path.join(f.inputRoot,'out')}),/outside/);
   assert.ok(fs.readdirSync(f.root).every(name=>!name.startsWith('.excel-csv-')));
@@ -151,7 +151,7 @@ test('symlinked source and broken output link are rejected',t=>{
   const clean=fixture(t);fs.symlinkSync(path.join(clean.root,'missing-target'),clean.output);assert.throws(()=>exporter.exportBatch(clean),/new directory/);
 });
 test('committed code provenance covers every used local dependency separately from data ref',t=>{
-  const f=fixture(t),files=['scripts/export-excel-csv.cjs','scripts/daily-prediction-source-archive.js','scripts/analysis-input-contract.js','scripts/build-continuous-performance-ledger.cjs','scripts/report-input-projection.cjs','scripts/final-ticket-candidate-evaluator.cjs','js/prediction-calibration.js'];
+  const f=fixture(t),files=['scripts/export-excel-csv.cjs','scripts/excel-csv-stream-source.cjs','scripts/daily-prediction-source-archive.js','scripts/analysis-input-contract.js','scripts/build-continuous-performance-ledger.cjs','scripts/report-input-projection.cjs','scripts/final-ticket-candidate-evaluator.cjs','js/prediction-calibration.js'];
   for(const file of files){const target=path.join(f.repositoryRoot,file);fs.mkdirSync(path.dirname(target),{recursive:true});fs.copyFileSync(path.join(__dirname,'..',file),target);}
   const git=args=>execFileSync('git',['-C',f.repositoryRoot,...args],{encoding:'utf8',stdio:['ignore','pipe','pipe']});
   const commit=()=>{git(['add','.']);git(['-c','user.name=CSV Fixture','-c','user.email=csv-fixture@example.test','-c','commit.gpgsign=false','-c','core.hooksPath=/dev/null','commit','-qm','synthetic code']);};
