@@ -3,12 +3,16 @@ on:
   pull_request:
     paths:
       - 'scripts/analysis-input-contract.js'
+      - 'scripts/export-excel-csv.cjs'
+      - 'scripts/export-excel-csv.test.cjs'
       - 'tests/analysis-winning-method-contract.test.cjs'
       - '.github/workflows/check-analysis-winning-method-contract.yml'
   push:
     branches: [main]
     paths:
       - 'scripts/analysis-input-contract.js'
+      - 'scripts/export-excel-csv.cjs'
+      - 'scripts/export-excel-csv.test.cjs'
       - 'tests/analysis-winning-method-contract.test.cjs'
       - '.github/workflows/check-analysis-winning-method-contract.yml'
 permissions:
@@ -21,6 +25,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+      - name: Validate offline Excel CSV export
+        run: |
+          node --check scripts/export-excel-csv.cjs
+          node --check scripts/export-excel-csv.test.cjs
+          node --test scripts/export-excel-csv.test.cjs
       - run: node tests/analysis-winning-method-contract.test.cjs
       - run: node scripts/check-charter.js
       - run: git diff --exit-code
