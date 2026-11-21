@@ -32,3 +32,8 @@ jobs:
           node --check scripts/export-excel-research-ledger.cjs
           node --check scripts/export-excel-research-ledger.test.cjs
           node --test scripts/export-excel-research-ledger.test.cjs
+      - name: Validate offline saved weekly ledger export
+        run: |
+          node --check scripts/export-excel-weekly-ledger.cjs
+          node --check scripts/export-excel-weekly-ledger.test.cjs
+          node --test scripts/export-excel-weekly-ledger.test.cjs
