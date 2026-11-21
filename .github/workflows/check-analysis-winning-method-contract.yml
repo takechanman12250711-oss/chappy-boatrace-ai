@@ -5,6 +5,9 @@ on:
       - 'scripts/analysis-input-contract.js'
       - 'scripts/export-excel-csv.cjs'
       - 'scripts/export-excel-csv.test.cjs'
+      - 'scripts/build-excel-csv-artifact.cjs'
+      - 'scripts/build-excel-csv-artifact.test.cjs'
+      - '.github/workflows/build-boat-data-site.yml'
       - 'tests/analysis-winning-method-contract.test.cjs'
       - '.github/workflows/check-analysis-winning-method-contract.yml'
   push:
@@ -13,6 +16,9 @@ on:
       - 'scripts/analysis-input-contract.js'
       - 'scripts/export-excel-csv.cjs'
       - 'scripts/export-excel-csv.test.cjs'
+      - 'scripts/build-excel-csv-artifact.cjs'
+      - 'scripts/build-excel-csv-artifact.test.cjs'
+      - '.github/workflows/build-boat-data-site.yml'
       - 'tests/analysis-winning-method-contract.test.cjs'
       - '.github/workflows/check-analysis-winning-method-contract.yml'
 permissions:
@@ -30,6 +36,11 @@ jobs:
           node --check scripts/export-excel-csv.cjs
           node --check scripts/export-excel-csv.test.cjs
           node --test scripts/export-excel-csv.test.cjs
+      - name: Validate fixed-snapshot CSV artifact packaging
+        run: |
+          node --check scripts/build-excel-csv-artifact.cjs
+          node --check scripts/build-excel-csv-artifact.test.cjs
+          node --test scripts/build-excel-csv-artifact.test.cjs
       - run: node tests/analysis-winning-method-contract.test.cjs
       - run: node scripts/check-charter.js
       - run: git diff --exit-code

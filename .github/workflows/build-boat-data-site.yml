@@ -46,3 +46,52 @@ jobs:
         run: |
           echo "::error::Today's race cards could not be collected"
           exit 1
+
+  excel-csv:
+    # Reuse these existing runs; no additional schedule, collection or publication.
+    # Independent from the writer job: a blocked CSV must not suppress its work.
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/build-excel-csv-artifact.cjs
+            /scripts/export-excel-csv.cjs
+            /scripts/daily-prediction-source-archive.js
+            /scripts/analysis-input-contract.js
+            /scripts/build-continuous-performance-ledger.cjs
+            /scripts/report-input-projection.cjs
+            /scripts/final-ticket-candidate-evaluator.cjs
+            /js/prediction-calibration.js
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Export previous JST day from the fixed public snapshot
+        id: excel
+        env:
+          SOURCE_REF: ${{ github.sha }}
+        run: >-
+          node --max-old-space-size=2048 scripts/build-excel-csv-artifact.cjs
+          --repository-root "$GITHUB_WORKSPACE"
+          --source-ref "$SOURCE_REF"
+          --output "$RUNNER_TEMP/chappy-excel-csv-artifact"
+          --run-id "$GITHUB_RUN_ID"
+          --run-attempt "$GITHUB_RUN_ATTEMPT"
+      - name: Save verified CSV or explicit blocked diagnostics
+        if: always() && steps.excel.outcome != 'skipped'
+        uses: actions/upload-artifact@v4
+        with:
+          name: excel-csv-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/chappy-excel-csv-artifact/*.csv
+            ${{ runner.temp }}/chappy-excel-csv-artifact/status.json
+            ${{ runner.temp }}/chappy-excel-csv-artifact/SHA256SUMS
+            ${{ runner.temp }}/chappy-excel-csv-artifact/README.txt
+          retention-days: 90
+          if-no-files-found: error
