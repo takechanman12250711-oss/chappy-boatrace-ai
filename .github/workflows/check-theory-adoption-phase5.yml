@@ -37,3 +37,8 @@ jobs:
           node --check scripts/export-excel-weekly-ledger.cjs
           node --check scripts/export-excel-weekly-ledger.test.cjs
           node --test scripts/export-excel-weekly-ledger.test.cjs
+      - name: Validate separate weekly receipt and query contract
+        run: |
+          node --check scripts/receive-excel-weekly-ledger.cjs
+          node --check scripts/receive-excel-weekly-ledger.test.cjs
+          node --test scripts/receive-excel-weekly-ledger.test.cjs

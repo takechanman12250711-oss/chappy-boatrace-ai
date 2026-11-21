@@ -346,3 +346,34 @@ CSVの列は [`HEADERS`](../scripts/export-excel-weekly-ledger.cjs) が正本。
 出力dirはGit外の未作成専用場所を排他確保し、元file・既存dir/fileを上書きしない。link/junction・hardlink入力、入力/Git領域との重複を拒否する。全bytes検査後に `wx` で保存し、complete statusを最後に書く。中断時の部分dirは未完成として保持し、強制削除・再送やfallbackは行わない。これは敵対processや停電への永続性・改ざん防止保証ではない。
 
 完全なstatusと全checksumを担当者が照合できた場合だけ、`weekly-ledger.csv` と `manifest.csv` をExcelの「データ→テキスト/CSVから→データの変換」で**別クエリ**へ取り込む。ID/期間/hash/ISO時刻/JSONはtext、数値は上表のnullable型を明示し、空欄を0や外れへ変えない。既存 `receive-excel-csv.cjs` / `ChappyBatch.pq`、予想用8file、13理論の5fileへ混在させない。Windows・Excel実refresh・無人配送は未確認。今回の範囲は保存snapshotの初回offline入口までで、既存週次Actions/収集/定期設定は変更しない。
+
+## P2週次専用の受取とPower Query入口
+
+作業ID `staff-20261121T230102Z-excel-weekly-query`。[本人P2依頼](https://github.com/takechanman12250711-oss/chappy-boatrace-ai/issues/1503#issuecomment-7056621365)と[前回の次件](https://github.com/takechanman12250711-oss/chappy-boatrace-ai/issues/1503#issuecomment-7069913335)に従い、既存週次8fileを別クエリへ渡す。開始mainは `5c5d20aec6a6d222406cf7dcf2cfebfc0f2ddba9`（2026-11-21T22:37:16Z）。週次generator/exporter、旧予想receiver/`ChappyBatch.pq`は変更せず、完成済みCSVを再生成しない。
+
+`scripts/receive-excel-weekly-ledger.cjs` はNode20以上・標準libraryで展開済み8fileを検査するoffline CLI。入力file自身の再hashだけを独立したpinへ置き換えず、正規取得/生成記録の `status SHA256`、read ref、producer code ref、comment ID/更新時刻/body SHA256を外部期待値として全て指定する。wrong family・余分/欠損file・上限超過・不正UTF8/JSON・hash/元snapshot/保存投影/manifestの不一致は出力前に停止する。既存の保存値を投影してCSV bytesと照合するだけで、成績・ROI・CIの再計算やリンク取得は行わない。外部pin・作者字段の整合だけでは正規GitHub認証や元モデル実行の証明にはならない。
+
+```powershell
+node scripts/receive-excel-weekly-ledger.cjs `
+  --repository-root '<固定receiver code HEADの既存checkout>' `
+  --input-dir '<検査対象の週次専用8file dir>' `
+  --output '<Git/元dir/旧receiver rootと重複しない未作成専用dir>' `
+  --status-sha256 '3885770cdcb9945fb67de8d98c5cf43161174bd37b51b84cde8bbb7ff38c3c5d' `
+  --read-ref '73af79c6708cad4f7b26f4b05e303b41eaf303a4' `
+  --code-ref 'd0ecd73c2636ec0287e174aa4031abf76d09d910' `
+  --comment-id '6904533594' `
+  --comment-updated-at '2026-11-16T01:09:21Z' `
+  --body-sha256 'b7ff4dfd30a21f1b7f361b94406d3778c309abeee38c34abafa30f6184c6a0b0'
+```
+
+上記は前回の同じ保存bundleにだけ対応する実pin例。別snapshotへ流用しない。source8file/7checksum/complete statusの6file記述、元envelope/body/JSON、6行×46列とmanifest14行（入力4/code10）を照合する。実行receiver/M/投影依存12fileも固定HEADのblobと照合する。元8fileの全bytesを未作成dirへ `wx` でcopyし、検証receiptを最後に保存する。既存fileを上書きせず、symlink/junction/hardlink、Git領域・元dirとの重複・旧予想受取root配下を拒否する。途中失敗dirは未完成として保持し、force/fallback・current pointer切替・予約解除はない。元bundle上限8MiB、受取receiptはこの上限に含まれない小さい派生metadataである。
+
+新dirの `receipt.json` は `chappy-weekly-receipt-v1`。元status/body/ref/各filehash、producer/source/受取時刻、6/14行、receiver code/M依存を持つ。受取時刻はsystem clockのUTC `Z`、module fixture注入は区別する。受取/Excel refresh時刻でreport/ledger/forwardの鮮度を更新しない。receiptの `complete` はoffline検査とcopy完了であり、実Excel・無人配送・実購入精算を意味しない。
+
+[`docs/excel/ChappyWeekly.pq`](excel/ChappyWeekly.pq) を、既存予想・13研究台帳とは別の空クエリ `ChappyWeekly` に貼る。`Root` は上の**検査済み専用dir**、`ExpectedStatusSha256` は同じ外部期待値にだけ差し替える。確認できていないWindows保存先やExcel版を決め打ちしない。返却recordの `weekly` / `manifest` / `receipt` を参照する別クエリ（例 `= ChappyWeekly[weekly]`）から表へ読み、二重にappend/集計しない。
+
+Mはreceipt/statusのversion・外部期待SHA・snapshot/ref/時刻/宣言hash・実bytes長・列順/件数を照合する。**M内でSHA256を再計算しない**。受取後に同じサイズでローカルfileを変更した場合など、暗号学的再検査はMの保証外なので、refresh前に元8fileを再検査して新しい専用dirへ受け取る。元/旧dirは保持し、同じ完成dirを上書きして再検査済みとしない。receipt fieldの自己申告だけを新しい信頼根拠へ昇格しない。
+
+週次46列のうち8列（races/hits/tickets/モデル金額/pending/refund）をnullable safe整数、5列（保存的中率/ROI/差/区間）をnullable number、残り33列はtextとする。`source_issue`/comment ID・期間キー/ISO時刻/hash/JSONは識別子としてtextのまま。manifest12列はbytes/row_countだけnullable整数。空欄nullと観測0・負の保存損益を区別し、75.9を0.759へ変換しない。ROI差と区間はpp、A/B各armに同じ比較値・母数が繰り返されるため合算しない。Chappy週と累計にも対象期間の重複があり、forwardは別会計なので、6行全体の賭け金・払戻・ROIを単純合算しない。JSON内false/0/nullや旧checkpointを現在採用・実購入へ読み替えない。
+
+検査は小合成fixture、既存実bundleの全bytes保持、独立parser/固定head監査、既存軽量Phase5 unitで行う。Microsoft `powerquery-parser` の構文検査とWindows ExcelでのM評価/ブックrefreshは別の検査であり、構文成功だけで組込関数・型・実更新が実証されたとはしない。新workflow/cron/有料service/大規模Work計算・Windows常駐agent・公開/認証/原本変更は追加しない。
