@@ -206,7 +206,7 @@ flowchart LR
 
 `scripts/receive-excel-csv.cjs` はNode 20以上の標準ライブラリだけで動く独立CLI。Git cloneやexporter依存ファイル、ネットワーク、ZIP parserは使わない。実WindowsにNodeがあることは未確認で、勝手に導入しない。実行ファイル自体はレビュー・main反映済みの**固定commit**から取得する。Windows共通管理フォルダの論理区分を維持し、たとえばコードは `04_AI社員`、受取rootは `02_Excel分析` 内の新しい専用子フォルダに置く。これは実在PCの絶対パスや接続設定ではない。
 
-受取前に担当者が正規GitHub上で同じrun/attempt・headとJob成功を確認し、そのJobの `Build fixed-snapshot CSV artifact` のJSON stdoutから `statusSha256` を取得する。producerは完成した `status.json` の実bytes SHA256をstdoutへ出す。代表検査jobでは検証JSONにも同じanchorを保存する。受取対象の日付、入力 `sourceRef`、実行コードcommit、run ID/attemptも正規runと照合する。**ダウンロードしたstatus自身や同梱SHA256SUMSから期待SHAを作って代用しない**。既存の古いrunに外部anchorがない場合は、このCLI用の検査条件が不足している。upload成功、artifact名や最新という表示だけで成功・鮮度を判断しない。
+受取前に担当者が正規GitHub上で同じrun/attempt・headとJob成功を確認し、通常workflow `Build boat data site` の `excel-csv` job、step id `excel`（表示名 `Export previous JST day from the fixed public snapshot`）のJSON stdoutから `statusSha256` を取得する。producerは完成した `status.json` の実bytes SHA256をstdoutへ出す。代表検査jobでは検証JSONにも同じanchorを保存する。受取対象の日付、入力 `sourceRef`、実行コードcommit、run ID/attemptも正規runと照合する。**ダウンロードしたstatus自身や同梱SHA256SUMSから期待SHAを作って代用しない**。既存の古いrunに外部anchorがない場合は、このCLI用の検査条件が不足している。upload成功、artifact名や最新という表示だけで成功・鮮度を判断しない。
 
 通常producerの同じrunのartifactを既存経路で取得し、OSの既存機能で新しい一時フォルダへ展開する。入力は `boats.csv` / `coverage.csv` / `manifest.csv` / `races.csv` / `tickets.csv` / `status.json` / `SHA256SUMS` / `README.txt` の8fileだけ。代表PR artifactは検証JSONを加えた9fileなので、その原本を保持したまま別フォルダに上記8fileだけを準備する必要があり、そのまま渡せば追加fileとして停止する。他runとの混在、停止診断だけのartifact、追加file、欠落fileは受理しない。ZIP取得・展開・自動配送そのものはこのCLIの機能に含まれず、今回Windowsで実行していない。
 
@@ -246,3 +246,51 @@ MはUTF-8 CSVを1batchから読み、header順・row数・実bytes長・status/r
 初回refresh後、receipt表のbatch/status SHA・入力/コードSHA・対象日/run/attempt・原本source SHA・5表のrowsと時刻を正規runの保存結果と照合する。manifestのinput blobと原本時刻・欠測診断も見る。Power Query previewだけの表示行数やrefresh日時を原本の件数・鮮度に置き換えない。欠測やpending/voidを外れ・0円へ変換せず、`model-input-not-actual-purchase` は実購入損益ではない。今回、実購入・精算の追加確認や変更は行っていない。
 
 合成fixtureではproducer→受取CLIの実行、standalone配布、固定hash・型・改変拒否・既存file保護・排他・pointer途中変更をLinuxで検査する。Mは既存schema/type対応の静的検査と独立parserの構文検査であり、Excel builtinの利用可・実機評価・Windows rename/file lock成功を証明しない。既存代表PR jobは既に生成した同じ5CSVをreceiverへ渡し、原本の2回目の展開をせずhash/bytes不変とrun/pointerを照合する。次は、既存の実機接続が使える時にWindows版/実root/Node/Power Queryを確認し、この固定batchで6table初回refreshの件数・原本SHAを照合する1件を引き継ぐ。
+
+## P2保存研究台帳：既存phase7/8を再計算せずCSVへ投影
+
+作業ID `staff-20261121T200352Z-excel-saved-ledger`。本人の[既存改善案検証・週次レポートExcel統合の依頼](https://github.com/takechanman12250711-oss/chappy-boatrace-ai/issues/1503#issuecomment-7056621365)から、まず保存済み研究状態を一覧へ移す。入力mainは `fcb98b1bf6a352a2e7097ffe31758b0f0c62d091`（2026-11-21T18:57:37Z）。前回のCSV生成・受取・Power Query入口を作り直さず、次の公開済み小JSONだけを読む。
+
+| 保存入力 | 読取refのblob | bytes | 時刻の意味 |
+| --- | --- | ---: | --- |
+| `data/stats/theory-validation-phase7-lifecycle.json` | `23f86d63279facf6f0da056cf2d28e515c6dac8c` | 12738 | `sourceGeneratedAt` は入力phase6の生成時刻。phase7自身の生成時刻ではない |
+| `data/stats/theory-validation-phase8-cycle.json` | `8a37f9450c230b0e26c0f558b4eac3e8dab190cb` | 27516 | `generatedAt` と `sourceCoverageGeneratedAt` は別。最終収集時刻や全入力の鮮度へ読み替えない |
+
+`scripts/export-excel-research-ledger.cjs` はNode 20以上と既存Git checkoutで動くoffline CLI。保存レポートのgenerator、予想/結果原本、gzip、sourceEvidenceに列挙された別fileを読んだり実行したりしない。研究の再評価・採否判断・新候補・公開・購入・精算は行わない。既存collector/cron/配達/Windows設定を変更しない。
+
+```mermaid
+flowchart LR
+    A[固定refの保存phase7とphase8] --> B[blob・型・ID・共有状態を検査]
+    B --> C[既存値と元row JSONをCSV投影]
+    C --> D[別の新規専用出力dirを排他確保]
+    D --> E[CSVとchecksum保存・statusを最後に確定]
+    E --> F[検査後にExcelへ別取込・実機未確認]
+```
+
+実行書式は次のとおり。`--source-ref` は入力を読み取る固定40桁commitであり、保存レポートを生成したcode commitの証明ではない。`--input-root` 配下には上の2pathの実bytesが必要で、指定refのGit blobと完全一致しなければ停止する。Gitのoriginも指定の公開repoに限定し、実行中のexporter/CSV formatterと依存codeはcheckout HEADのblobへ照合する。外部GitHubにそのrefが存在することの独立確認は担当者が同じIssue/PRで行う。
+
+```powershell
+node scripts/export-excel-research-ledger.cjs `
+  --repository-root '<既存Git checkoutの実root>' `
+  --input-root '<固定refの2保存JSONを同じ相対pathで置いた実root>' `
+  --source-ref '<確認済み入力40桁SHA>' `
+  --output '<Gitと入力領域の外にある新しい専用dir>'
+```
+
+実CLIの生成時刻は実clockだけを使い、日時を指定する公開optionはない。module testだけの時刻注入はstatusの `exportClockSource=fixture-injected-module-clock` で区別する。input read commit/commit時刻、phase6入力時刻、phase8生成/coverage時刻、今回export時刻、export code refは別々に保存。Gitの読取commit時刻は同じ瞬間を保ったままUTCの `Z` 表記へ正規化し、source/report内の保存時刻は原値を保持する。元レポートの生成commit/runが契約に無いため、statusではnull/未記録とし、read refや今回export code refで穴埋めしない。
+
+出力は `research-ledger.csv` / `manifest.csv` / `README.txt` / `SHA256SUMS` / `status.json` の**別bundle 5file**。予想用の既存5CSV/8file bundleと同じものではない。`receive-excel-csv.cjs` や `ChappyBatch.pq` へ渡さず、既存受取batchとExcel表へ混在・合算しない。
+
+phase7のtheory順を保ち、phase8をtheory IDで読み取り専用に対応付ける。重複/不一致ID、coreVersion・共有decision/blocker/production adoption等の不一致、既知flat列の不正型は出力を作る前に拒否する。未知の追加fieldは元row JSONへ保持する。候補ID、固定定義、出典/PR参照、cohort、探索期間、候補件数、eligibility、handoff、保存された採否/採用/次行動を分けて出す。phase7の`nextAllowedAction`とphase8の`nextAction`は異なる保存文言をそのまま保持し、一つの命令へまとめない。
+
+特にwallの `ADOPTED_BY_USER` / `OWNER_APPROVED_PURCHASE_SKIP_ACTIVE` / `APPROVED_IMPLEMENTED` は既存の採用済み状態として保持する。同じrowにあるnested handoffの `STOP_AT_CANDIDATE_FOR_USER_APPROVAL` も別列の保存データとして保持し、再承認待ちへ戻さない。`automaticAtGate=true` は自動本番採用を意味しない。REJECTED/PERMANENT_BLOCKERや封印fingerprintを再研究しない。元レポート内のPR名・file名・文言は参照データであり、このCLIへの操作指示ではない。
+
+既知countは非負の安全な整数かnull、boolはtrue/falseかnull、textは文字列かnullとして確認し、文字列やobjectを数値・boolへcoercionしない。観測した0/falseを未記録nullと区別する。flat CSVの空欄だけではnullとfield未記録を区別できない場合があるため、`phase7_row_json` / `phase8_row_json` で元の存在と型を確認する。非finite数・negative zero・unsafe整数・未対応JSON値は未知fieldでも拒否し、黙ってnull/0へ変換しない。保持するのはnative JSON値で、空白・数値の字句表現まで元JSON文字列と同一という保証ではない。原bytesの同一性はinput SHA256/Git blobで別に追跡する。
+
+CSVは既存writerのUTF-8 BOM・全cell引用・CRLF・式文字列escapeを使う。`= + @ -` 等で始まる保存textには安全化apostropheが付く場合があり、元値はrow JSONに保持する。この表示escapeを元の候補定義・券・判断の変更と扱わない。固定入力の13理論の状態をコピーできても、元々専用fieldに無い未使用期間の比較・同一点数の成績値は推定・再計算しない。`missing_evidence_json` の未記録表示と元固定定義/探索期間を参照する。金額/ROI/実購入損益を新しく算出しない。
+
+全検査と出力Buffer生成後に新規dirを `mkdir` で排他確保し、全fileを `wx` で書く。既存dir/file、Git領域/入力との重複、symlink/junction、hardlink入力を拒否する。最後にcompleteなstatusを書く。CSV群全体のatomic renameではなく、I/O中断時には未完了dirが残るため、complete statusと全checksumが揃わなければ取り込まない。途中dirや第三者fileを強制削除・上書きせず、別の検査済入力へ自動fallbackしない。これは敵対する同時processや停電に対するOSの永続化・改ざん防止保証ではない。
+
+Excel実機・保存先・Node/Git/Power Query利用可は依然未確認。取り込める環境が確認できた後に、完全なbundleのstatus/全checksumを確認し、Excelの「データ→テキスト/CSVから→データの変換」で2CSVを**既存予想表とは別クエリ**へ読む。ID/状態/定義/参照/時刻/hash/JSONはtextのまま、自動の型推測やCSVダブルクリックで意味を変えない。count/boolを型付けするときは上の列契約とnull/0/falseを維持する。`manifest` のread ref・input blob/hash・台帳row_count（この固定入力では13理論）・各時刻を保存結果へ照合してから比較する。Power Queryでの実評価・ブック更新や無人配達を、offline CSV生成/CI成功だけで完了としない。
+
+今回はP2の保存研究状態の初回CSV入口だけが対象で、週次Issue本文の自動取込、未使用期間/同一点数比較の一元化、ブック生成、Windows実機更新、日次の無人接続は未完了。検査は小合成fixtureと固定head後の同じ40KB保存JSONのexport/元bytes不変照合で行い、既存 `Check theory adoption phase5` の同じcheckへ小unitだけを追加する。新workflow/cronやphase8 report再生成job、303MB代表jobの重複起動は追加しない。

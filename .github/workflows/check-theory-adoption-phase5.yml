@@ -27,3 +27,8 @@ jobs:
           node --check scripts/test-theory-adoption-phase5.js
           node scripts/test-theory-adoption-phase5.js
           node scripts/check-charter.js
+      - name: Validate offline saved research ledger export
+        run: |
+          node --check scripts/export-excel-research-ledger.cjs
+          node --check scripts/export-excel-research-ledger.test.cjs
+          node --test scripts/export-excel-research-ledger.test.cjs
