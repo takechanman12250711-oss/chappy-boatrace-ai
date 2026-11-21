@@ -88,6 +88,20 @@ test('tampered blobs, uncommitted runtime code and unsupported origins never cre
   f.git(['remote','set-url','origin','https://example.test/private']);assert.throws(()=>ledger.exportLedger(f),/configured_public_origin_required/);f.git(['remote','set-url','origin','https://github.com/'+ledger.SOURCE_REPOSITORY]);
   const code=path.join(f.repositoryRoot,ledger.CODE_PATHS[0]);fs.appendFileSync(code,'\n// committed different bytes\n');f.sourceRef=f.commit();assert.throws(()=>ledger.exportLedger(f),/committed_exporter_and_formatter_dependencies/);assert.equal(fs.existsSync(f.output),false);
 });
+test('a Git +09:00 read commit retains its instant and exports UTC Z without rewriting saved report times',t=>{
+  const f=fixture(t),raw='2026-11-22T03:57:37+09:00',expected='2026-11-21T18:57:37.000Z';
+  f.data.phase7.sourceGeneratedAt='2026-11-21T07:33:08.854+09:00';f.data.phase8.generatedAt='2026-11-21T07:47:57.723+09:00';f.data.phase8.sourceCoverageGeneratedAt='2026-11-21T06:09:36.835+09:00';
+  for(const[k,relative]of Object.entries(ledger.SOURCE_PATHS))fs.writeFileSync(path.join(f.inputRoot,relative),JSON.stringify(f.data[k],null,2)+'\n');f.git(['add','.']);
+  execFileSync('git',['-C',f.repositoryRoot,'-c','user.name=Research Fixture','-c','user.email=fixture@example.test','-c','commit.gpgsign=false','-c','core.hooksPath=/dev/null','commit','--allow-empty','-qm','offset timestamp fixture'],{stdio:['ignore','pipe','pipe'],env:{...process.env,GIT_AUTHOR_DATE:raw,GIT_COMMITTER_DATE:raw}});
+  f.sourceRef=f.git(['rev-parse','HEAD']);assert.equal(f.git(['show','-s','--format=%cI',f.sourceRef]),raw);
+  const result=ledger.exportLedger(f);assert.equal(result.readCommittedAtUtc,expected);assert.equal(Date.parse(result.readCommittedAtUtc),Date.parse(raw));
+  assert.ok(ledger.projectLedger({...f.data,readRef:f.sourceRef,readCommittedAt:raw,exportedAt:TIME}).every(row=>row.read_ref_committed_at_utc===expected));
+  const rows=decodeCsv(fs.readFileSync(path.join(f.output,'research-ledger.csv'))).rows;
+  const manifest=decodeCsv(fs.readFileSync(path.join(f.output,'manifest.csv'))).rows;
+  assert.ok(rows.every(row=>row.read_ref_committed_at_utc===expected));assert.ok(manifest.every(row=>row.read_ref_committed_at_utc===expected));
+  assert.equal(rows[0].phase6_input_generated_at_utc,f.data.phase7.sourceGeneratedAt);assert.equal(rows[0].phase8_report_generated_at_utc,f.data.phase8.generatedAt);assert.equal(rows[0].phase8_coverage_generated_at_utc,f.data.phase8.sourceCoverageGeneratedAt);
+  for(const[k,relative]of Object.entries(ledger.SOURCE_PATHS))assert.deepEqual(JSON.parse(fs.readFileSync(path.join(f.inputRoot,relative))),f.data[k]);
+});
 test('existing user files, Git/input overlap and source links remain untouched',t=>{
   const f=fixture(t);fs.mkdirSync(f.output);fs.writeFileSync(path.join(f.output,'user.txt'),'keep');assert.throws(()=>ledger.exportLedger(f),/new_output_directory_required/);assert.equal(fs.readFileSync(path.join(f.output,'user.txt'),'utf8'),'keep');
   for(const output of [path.join(f.repositoryRoot,'new-output'),f.area])assert.throws(()=>ledger.exportLedger({...f,output}));

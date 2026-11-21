@@ -105,6 +105,7 @@ function reportIndex(report, phase) {
 }
 function projectLedger({phase7, phase8, readRef, readCommittedAt, exportedAt}) {
   check(/^[a-f0-9]{40}$/.test(readRef || '') && timestamp(readCommittedAt) && timestamp(exportedAt), 'projection_identity_invalid');
+  readCommittedAt = new Date(readCommittedAt).toISOString();
   jsonValue(phase7); jsonValue(phase8);
   const a = reportIndex(phase7,'phase7'), b = reportIndex(phase8,'phase8');
   check(phase7.coreVersion === phase8.coreVersion && phase7.productionChanged === phase8.productionChanged, 'saved_report_metadata_mismatch');
@@ -180,8 +181,10 @@ function exportLedger(options) {
   const requested = path.resolve(options.output), parent = fs.realpathSync(path.dirname(requested)), output = path.join(parent,path.basename(requested));
   check(!exists(output), 'new_output_directory_required');
   check(!hasGitAncestor(output) && !inside(output,repository) && !inside(input,output) && !inside(output,input) && !inside(output,fs.realpathSync(__filename)), 'output_overlap_or_git_directory');
-  const exportedAt = options.exportedAt || new Date().toISOString(), readCommittedAt = git(repository,['show','-s','--format=%cI',options.sourceRef]);
-  check(timestamp(exportedAt) && timestamp(readCommittedAt), 'export_or_read_timestamp_invalid');
+  const exportedAt = options.exportedAt || new Date().toISOString(), readCommittedAtRaw = git(repository,['show','-s','--format=%cI',options.sourceRef]);
+  check(timestamp(exportedAt) && timestamp(readCommittedAtRaw), 'export_or_read_timestamp_invalid');
+  // Git preserves its commit timezone; the explicitly UTC export field uses Z.
+  const readCommittedAt = new Date(readCommittedAtRaw).toISOString();
   const loaded = {}, inputs = [];
   for (const [kind,relative] of Object.entries(SOURCE_PATHS)) {
     const blob = sourceEntry(repository,options.sourceRef,relative), bytes = regularBytes(path.join(input,relative), SOURCE_BYTES);

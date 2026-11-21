@@ -277,7 +277,7 @@ node scripts/export-excel-research-ledger.cjs `
   --output '<Gitと入力領域の外にある新しい専用dir>'
 ```
 
-実CLIの生成時刻は実clockだけを使い、日時を指定する公開optionはない。module testだけの時刻注入はstatusの `exportClockSource=fixture-injected-module-clock` で区別する。input read commit/commit時刻、phase6入力時刻、phase8生成/coverage時刻、今回export時刻、export code refは別々に保存。元レポートの生成commit/runが契約に無いため、statusではnull/未記録とし、read refや今回export code refで穴埋めしない。
+実CLIの生成時刻は実clockだけを使い、日時を指定する公開optionはない。module testだけの時刻注入はstatusの `exportClockSource=fixture-injected-module-clock` で区別する。input read commit/commit時刻、phase6入力時刻、phase8生成/coverage時刻、今回export時刻、export code refは別々に保存。Gitの読取commit時刻は同じ瞬間を保ったままUTCの `Z` 表記へ正規化し、source/report内の保存時刻は原値を保持する。元レポートの生成commit/runが契約に無いため、statusではnull/未記録とし、read refや今回export code refで穴埋めしない。
 
 出力は `research-ledger.csv` / `manifest.csv` / `README.txt` / `SHA256SUMS` / `status.json` の**別bundle 5file**。予想用の既存5CSV/8file bundleと同じものではない。`receive-excel-csv.cjs` や `ChappyBatch.pq` へ渡さず、既存受取batchとExcel表へ混在・合算しない。
 
