@@ -4,7 +4,7 @@
 
 調査の固定入力は [main `e31a5a3f1198b00bfe85e1ebd51074173065e7ab`](https://github.com/takechanman12250711-oss/chappy-boatrace-ai/tree/e31a5a3f1198b00bfe85e1ebd51074173065e7ab)（commit生成 2026-11-21 12:59:19 UTC / 21:59:19 JST）。以下の出典ファイルリンクはこのcommitに固定し、数・保存時刻も同commit時点の記録を指す。更新中のmainや当日の全開催の現在値へ読み替えない。
 
-今回は、既存データの配置と欠測検査のギャップを確認し、次工程のCSV契約と取込手順を定義した。CSVエクスポータ・Excelブック・更新接続は未実装。Windowsのclone、保存先、Excelの版、Power Query、実機更新は未確認であり、PCへ書込み・追加契約・常駐エージェントの導入を行っていない。
+このP0調査では、既存データの配置と欠測検査のギャップを確認し、次工程のCSV契約と取込手順を定義した。P0時点ではCSVエクスポータ・Excelブック・更新接続は未実装だった。後続のCSV試作は末尾の「P1初回」を参照。Windowsのclone、保存先、Excelの版、Power Query、実機更新は未確認であり、PCへ書込み・追加契約・常駐エージェントの導入を行っていない。
 
 ## 先に確定した境界
 
@@ -83,7 +83,7 @@ GitHub Pagesの公開アプリは [`js/api-origin-fallback.js`](https://github.c
 
 次工程の欠損検査は、対象日の公式開催予定→R→保存予想→展示→結果のcoverage表を起点にする。24場×12Rを一律に期待件数にせず、非開催と予定未取得を区別する。初回検証は小さい固定fixtureと直近1日で行い、全期間の再計算をWorkへ持ち込まない。
 
-## 最小CSV契約案（未実装）
+## 最小CSV契約案（P0時点、後続実装はP1初回を参照）
 
 契約名は `excel-csv-contract-v1-draft`。最初は明示した直近日付範囲だけを一時領域へ出力し、監査合格後に同じ世代のファイル一式を置換する。日次原本やCSVを無差別にGitへ追加しない。既存実行経路へ載せる場所・容量・実行時間の確認は、エクスポータ検証後の工程とする。新しいcronを作らない。
 
@@ -95,7 +95,7 @@ GitHub Pagesの公開アプリは [`js/api-origin-fallback.js`](https://github.c
 | `boats.csv` | snapshotに対応する艇/公式入力。`snapshot_id + boat_no + source_kind` | 艇番、実進入、avg_st、exhibition_st、marker、展示time、風/波/水温等、出典、保存/取得時刻、列別missing_reason。day/beforeの後刻値で予想snapshotを補充しない |
 | `manifest.csv` | 出力batchと入力ファイルごと | contract_version、exporter/code SHA、exported_at_utc、対象期間、source_repo/ref/commit/path/blob、archive/source hashとbytes、各表の件数/重複/欠測/除外、CSVのSHA256、input_generated_at、latest_checked_at、population_id |
 
-これらは設計上のファイル名・列名であり、ダウンロードできるCSVはまだない。原本の実フィールドとのmapping、JSON位置と欠測理由の列挙はP1実装時にfixtureへ固定する。日時は元のtimezone付きISO文字列を保持し、UTC/JST表示を派生列へ分ける。`savedAt`、API `fetchedAt`、結果の `checkedAt`、集計 `generatedAt`、CSV `exported_at` を共通の「更新日時」1列へ潰さない。
+P0時点ではこれらは設計上のファイル名・列名で、ダウンロードできるCSVはなかった。後続の実mappingとfixtureは末尾のP1初回で範囲を示す。日時は元のtimezone付きISO文字列を保持し、UTC/JST表示を派生列へ分ける。`savedAt`、API `fetchedAt`、結果の `checkedAt`、集計 `generatedAt`、CSV `exported_at` を共通の「更新日時」1列へ潰さない。
 
 `pending`（結果待ち）、`missing`（未取得/欠落）、`fetch_error`、`void`、`refund`、`review_required`、`not_scheduled`、`unknown_schedule` を分ける。元データに区別の根拠がない状態はunknownのまま保持する。払戻が未取得なら空欄＋missing_reasonとし、0を入れない。返還・不成立・同着等を既存ルールで確定できない行はreviewに置き、的中率/回収率の分母へ自動で足さない。
 
@@ -120,6 +120,46 @@ Windows初回設定・更新の本人操作が必要なら、検証済みCSVと�
 - 固定refのコード・tree・size metadataと上記の小標本を読取り照合。全期間再計算、巨大日次JSON/gzip展開、原本の後付け補完は未実施。
 - Node v24.22.1で既存fixture `node --test scripts/test-daily-health-check.cjs scripts/test-weekly-stats.cjs` を1回実行、19/19成功。これは既存判定関数の回帰確認で、実データの全列整合・Excel連携の検査ではない。
 - `test-analysis-input-contract.js` は実データ全期間のreport照合を含むためWorkでは実行しない。大規模計算・研究結果は既存Actionsの保存成果を使う。
-- 実装/CSV/Windows取込/PC停止中のローカル更新/独立バックアップ復元は未完了。データ保持と公開可否は、取得経路・原本・private入力ごとに再確認が必要。
+- P0時点では実装/CSV/Windows取込/PC停止中のローカル更新/独立バックアップ復元は未完了だった。後続CSV試作は末尾のP1初回へ。データ保持と公開可否は、取得経路・原本・private入力ごとに再確認が必要。
 
 次の具体的な1件は、**公開原本の直近1日を固定し、archive/metaの検証→既存締切前契約→coverage/race/ticket/boatと欠測の派生CSVを一時領域へ生成する読み取り専用エクスポータとfixtureを検証すること**。最初に対象期間・出力量・世代・非公開除外を固定し、重複/欠測/返還・未確定/時刻逆転/CSV型変換を検査する。必要検査・独立レビュー・CI・最新head/main照合後に依頼済み範囲を反映し、Windows実機取込は別の実証として記録する。
+
+## P1初回：1日限定のオフラインCSV試作
+
+`scripts/export-excel-csv.cjs` は、上のP0入力契約から派生CSVを生成する最初の試作である。エクスポータ、fixture、既存 `check-analysis-winning-method-contract.yml` の検査追加だけを接続し、収集・公開・既存成績計算は呼び出さない。Windows Excelブック、PC上の共通フォルダ接続、Power Query実機更新、クラウドからの自動配布・定期更新は今回の対象外で未実証。
+
+入力は公開正本 `takechanman12250711-oss/chappy-boatrace-ai` のローカルcloneと、別の読み取り専用フォルダに用意した固定commitのファイルコピー。実行する日の指定は必須で、複数日・`main`等のmutable ref・自動の全期間走査を受け付けない。ネットワーク・認証・GitHub書込み・API再取得を行わない。Gitのlazy fetchも無効にしており、必要なcommit/treeがローカルになければ取得を代行せず停止する。
+
+```sh
+node scripts/export-excel-csv.cjs --repository-root /path/to/chappy-clone --input-root /path/to/frozen-input --source-ref 3a87454dc2d214d781e00349b46279b1c19bf6ca --date 20261120 --output /path/to/new-batch
+```
+
+上記パスは説明用で、Windowsの実在パスや接続済み設定を示さない。cloneのoriginが対象repoであることを検査するが、origin文字列自体はGitHub配送の独立証明ではない。入力コピーを取得する担当が正規GitHubで固定refを照合し、次の5pathを同じrefから準備する。Git treeに存在するファイルのローカルコピー欠落は、正本の欠測として扱わずエラーにする。
+
+- `data/predictions/source-archives/YYYYMMDD.json.gz`
+- `data/predictions/source-archives/YYYYMMDD.meta.json`
+- `data/results/YYYYMMDD.json`
+- `data/site/days/YYYYMMDD.json`
+- `data/site/before/YYYYMMDD.json`
+
+archive/metaは必須。結果・day・beforeが固定Git tree自体に存在しない場合はmanifestに不存在を残し、結果欠測/予定不明等を保持する。入力コピーの各bytesを固定refのGit blobと照合し、既存archive helperの `validateMetadata` / `sha256` / `parsePredictionJson` と同じ規則を使う。既存reader本体は出力長上限を持たないため、試作内では `gunzipSync({maxOutputLength})` による1回の上限付き展開で、圧縮/展開bytes・両SHA256を照合する。metadataが虚偽でも複数gzip memberでも上限を超えた展開は停止する。既定上限は展開256MiB、gzip32MiB、他JSON各8MiB、metadata16KiB、snapshot総数5,000、全表100,000行、出力合計64MiB、1cell64KiB。上限超過を理由に券・行・日付を間引いて成功へ変換しない。
+
+出力はrepositoryと入力フォルダの**外**にある新規ディレクトリだけ。privateな一時ディレクトリ内で5CSV全部を作り、検査後にbatchとしてrenameする。既存出力を上書きする `force` や自動再試行はない。CSVはUTF-8 BOM/CRLF/引用符escapeで、外部文字列の式開始をapostropheで無害化する。券の元文字列hashと `csv_text_escaped` を保持し、元文字列の正本は入力JSON/固定blobへ戻る。元の艇番・券順序・区分をCSV用に再選定しない。
+
+prototypeの表と母数は次のとおり。
+
+| 表 | 実装した粒度・制約 |
+| --- | --- |
+| `coverage.csv` | 同日saved schedule/予想/結果/beforeのキー和集合。開催予定未取得を非開催にせず、予想なしRも残す。`snapshot_count` と適格snapshot数、canonical選択、欠測を分離する。24場×12Rを一律に生成しない |
+| `races.csv` | primary/verification/shadowの保存snapshotを元位置付きで保持。primary/verificationのcanonicalは既存 `mergePredictionSources` の優先順を使い、その後 `preDeadlineReason` を適用。shadowはそのcanonical母数へ混ぜない。無効/他日キーはmanifestの件数・元位置へ隔離する |
+| `tickets.csv` | 保存済みpractical/practicalSelection、main/cover/flow/manshu、ticketRanks、candidate24Tickets、ticketSheets、referenceの保存済みexpandedTicketsを元 `source_field` / category / role / positionで保持。aliasの重複を元データどおり残すため、券表全行数を中心券数や成績母数にしない。formation文字列・flowFormations・evaluatedScenarioCandidatesから新券を生成しない。未知形式を含む全券エクスポート完成とはしない |
+| `boats.csv` | 当該snapshotの `preRaceConditions` だけを使用。後刻day/before値で補充しない。raw `source_position` を行識別へ使い、艇番の欠測・1〜6外・重複をdrop/0補完せず理由と診断件数へ残す。平均ST・展示ST・今節ST・F/L markerを分離し、null/bool/文字列を数値0へcoercionしない。風・波・水温の実測0と欠測も分離する |
+| `manifest.csv` | 入力ref/各pathのblob・SHA256/時刻、exporterと使う7コードfileのhash/HEAD一致、他4CSVのhash/件数、欠測・除外・重複・未対応範囲を保存。自己hashは循環するためmanifestへ埋めず、CLIのJSON返却に5CSVすべてのhashを返す |
+
+`result_status` は保存元の状態、`result_validation_status` はCSV側の出典・URLのhd/jcd/rno・timezone付き確認時刻・締切の追加照合結果を示す。pendingは古い券/払戻が残っていても空欄。finished/void双方で締切根拠がない、または確認時刻が締切前ならreviewにする。coverageはcanonicalの `deadlineAt` / `deadline` を優先し、存在しない場合だけ同日saved scheduleの締切を結果監査用に使う（予想snapshotは補充しない）。返還・同着・出典不足・重複もreviewで、欠測を外れ/0円へ直さない。不正なbefore場/Rキーは診断に残し、架空のcoverage行へ変換しない。
+
+`legacy_ledger_basis_eligible` は1日対象に対する既存canonical/preDeadline/official結果/保存中心券1〜10枚の基準フラグ、`csv_analysis_eligible` はさらにCSVの出典照合を満たした別フラグ。追加gateを既存ledger定義に取り込まず、的中・金額・回収率の再計算や会計変更を行わない。これらのフラグだけで全成績照合済みとは扱わない。コードcommitは入力refと別で、exporterと使うhelper全bytesがHEAD内blobに一致するときだけ記録する。作業tree/依存差分があればcode commitは空欄で、実行file hashを記録する。
+
+原本collectionのうち `predictions` / `verificationPredictions` / `shadowV2Predictions` は保存snapshotの列を写す。shadowはcanonical/legacy ledger/CSV適格母数から外し、研究計算・封印解除・本番採用は行わない。`runs` など他配列は `ignoredCollections` に除外件数を残す。run履歴の全時点や未知の券形式を含む全区分・全履歴の完全exportではない。
+
+`node --test scripts/export-excel-csv.test.cjs` は合成fixtureだけで、Git固定blob、archive破損/虚偽meta/複数member上限、canonical優先と時刻逆転、pending/void/返還/重複/異なる公式URL、nullable、元券区分と参考券、CSV式/引用符、出力・原本保護、code/data ref分離を検査する。実データ1日での実行結果・対象head・入力blob・CSV件数/hash・独立監査は、[同じIssue #1503](https://github.com/takechanman12250711-oss/chappy-boatrace-ai/issues/1503) と該当PRの作業記録を正本にする。実装・fixture成功・保存原本による実行・Windows更新・既存クラウド接続をそれぞれ分けて判定する。
