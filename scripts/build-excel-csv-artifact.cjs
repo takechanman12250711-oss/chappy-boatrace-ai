@@ -132,7 +132,10 @@ function main(argv = process.argv.slice(2)) {
   }
   for (const key of ['repositoryRoot', 'sourceRef', 'output']) if (!options[key]) fail('required_argument_' + key);
   const report = buildArtifact(options);
-  process.stdout.write(JSON.stringify({status: report.status, reason: report.reason, targetDate: report.targetDate, sourceRef: report.sourceRef, csvGenerated: report.csvGenerated}) + '\n');
+  // External trust anchor for the offline receiver. Do not copy the expected
+  // value out of the downloaded status/SHA256SUMS that it is meant to verify.
+  const statusSha256 = exporter.sha256(fs.readFileSync(path.join(options.output, 'status.json')));
+  process.stdout.write(JSON.stringify({status: report.status, reason: report.reason, targetDate: report.targetDate, sourceRef: report.sourceRef, csvGenerated: report.csvGenerated, statusSha256}) + '\n');
   if (!report.csvGenerated) process.exitCode = 1;
   return report;
 }
