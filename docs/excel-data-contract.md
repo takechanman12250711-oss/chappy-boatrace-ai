@@ -142,7 +142,7 @@ node scripts/export-excel-csv.cjs --repository-root /path/to/chappy-clone --inpu
 - `data/site/days/YYYYMMDD.json`
 - `data/site/before/YYYYMMDD.json`
 
-archive/metaは必須。結果・day・beforeが固定Git tree自体に存在しない場合はmanifestに不存在を残し、結果欠測/予定不明等を保持する。入力コピーの各bytesを固定refのGit blobと照合し、既存archive helperの `validateMetadata` / `sha256` / `parsePredictionJson` と同じ規則を使う。既存reader本体は出力長上限を持たないため、試作内では `gunzipSync({maxOutputLength})` による1回の上限付き展開で、圧縮/展開bytes・両SHA256を照合する。metadataが虚偽でも複数gzip memberでも上限を超えた展開は停止する。既定上限は展開256MiB、gzip32MiB、他JSON各8MiB、metadata16KiB、snapshot総数5,000、全表100,000行、出力合計64MiB、1cell64KiB。上限超過を理由に券・行・日付を間引いて成功へ変換しない。
+archive/metaは必須。結果・day・beforeが固定Git tree自体に存在しない場合はmanifestに不存在を残し、結果欠測/予定不明等を保持する。入力コピーの各bytesを固定refのGit blobと照合し、既存archive helperの `validateMetadata` / `sha256` / `parsePredictionJson` と同じ規則を使う。既存reader本体は出力長上限を持たないため、試作内では `gunzipSync({maxOutputLength})` による1回の上限付き展開で、圧縮/展開bytes・両SHA256を照合する。metadataが虚偽でも複数gzip memberでも上限を超えた展開は停止する。P1初期prototype(PR #1509)の既定上限は展開256MiB、gzip32MiB、他JSON各8MiB、metadata16KiB、snapshot総数5,000、全表100,000行、出力合計64MiB、1cell64KiB。上限超過を理由に券・行・日付を間引いて成功へ変換しない。
 
 出力はrepositoryと入力フォルダの**外**にある新規ディレクトリだけ。privateな一時ディレクトリ内で5CSV全部を作り、検査後にbatchとしてrenameする。既存出力を上書きする `force` や自動再試行はない。CSVはUTF-8 BOM/CRLF/引用符escapeで、外部文字列の式開始をapostropheで無害化する。券の元文字列hashと `csv_text_escaped` を保持し、元文字列の正本は入力JSON/固定blobへ戻る。元の艇番・券順序・区分をCSV用に再選定しない。
 
@@ -154,7 +154,7 @@ prototypeの表と母数は次のとおり。
 | `races.csv` | primary/verification/shadowの保存snapshotを元位置付きで保持。primary/verificationのcanonicalは既存 `mergePredictionSources` の優先順を使い、その後 `preDeadlineReason` を適用。shadowはそのcanonical母数へ混ぜない。無効/他日キーはmanifestの件数・元位置へ隔離する |
 | `tickets.csv` | 保存済みpractical/practicalSelection、main/cover/flow/manshu、ticketRanks、candidate24Tickets、ticketSheets、referenceの保存済みexpandedTicketsを元 `source_field` / category / role / positionで保持。aliasの重複を元データどおり残すため、券表全行数を中心券数や成績母数にしない。formation文字列・flowFormations・evaluatedScenarioCandidatesから新券を生成しない。未知形式を含む全券エクスポート完成とはしない |
 | `boats.csv` | 当該snapshotの `preRaceConditions` だけを使用。後刻day/before値で補充しない。raw `source_position` を行識別へ使い、艇番の欠測・1〜6外・重複をdrop/0補完せず理由と診断件数へ残す。平均ST・展示ST・今節ST・F/L markerを分離し、null/bool/文字列を数値0へcoercionしない。風・波・水温の実測0と欠測も分離する |
-| `manifest.csv` | 入力ref/各pathのblob・SHA256/時刻、exporterと使う7コードfileのhash/HEAD一致、他4CSVのhash/件数、欠測・除外・重複・未対応範囲を保存。自己hashは循環するためmanifestへ埋めず、CLIのJSON返却に5CSVすべてのhashを返す |
+| `manifest.csv` | 入力ref/各pathのblob・SHA256/時刻、exporterと使う8コードfileのhash/HEAD一致、他4CSVのhash/件数、欠測・除外・重複・未対応範囲を保存。自己hashは循環するためmanifestへ埋めず、CLIのJSON返却に5CSVすべてのhashを返す |
 
 `result_status` は保存元の状態、`result_validation_status` はCSV側の出典・URLのhd/jcd/rno・timezone付き確認時刻・締切の追加照合結果を示す。pendingは古い券/払戻が残っていても空欄。finished/void双方で締切根拠がない、または確認時刻が締切前ならreviewにする。coverageはcanonicalの `deadlineAt` / `deadline` を優先し、存在しない場合だけ同日saved scheduleの締切を結果監査用に使う（予想snapshotは補充しない）。返還・同着・出典不足・重複もreviewで、欠測を外れ/0円へ直さない。不正なbefore場/Rキーは診断に残し、架空のcoverage行へ変換しない。
 
@@ -166,10 +166,22 @@ prototypeの表と母数は次のとおり。
 
 ## P1接続：既存ActionsからCSVまたは停止診断を保存
 
-`Build boat data site` の既存08:23/11:43 JST・既存push/手動起動に、独立した読み取り専用 `excel-csv` jobを接続する。新しいschedule/workflowは作らず、従来の収集job・公開・保存原本は変更しない。`github.sha` をcode/dataの固定入力として、必要な8コードfileと対象日の5pathだけを取得する。`scripts/build-excel-csv-artifact.cjs` が**実行時に選んだJST前日の1日**を記録し、別日へfallbackせず、既存エクスポータを使う。遅延起動で選択日が変わる可能性があるため、予定cron時刻だけで対象日を判断せず `status.json` の `targetDate` / `selectedAtUtc` / `sourceRef` を確認する。
+`Build boat data site` の既存08:23/11:43 JST・既存push/手動起動に、独立した読み取り専用 `excel-csv` jobを接続する。新しいschedule/workflowは作らず、従来の収集job・公開・保存原本は変更しない。`github.sha` をcode/dataの固定入力として、必要な9コードfile（stream helper追加後）と対象日の5pathだけを取得する。`scripts/build-excel-csv-artifact.cjs` が**実行時に選んだJST前日の1日**を記録し、別日へfallbackせず、既存エクスポータを使う。遅延起動で選択日が変わる可能性があるため、予定cron時刻だけで対象日を判断せず `status.json` の `targetDate` / `selectedAtUtc` / `sourceRef` を確認する。
 
-まず固定treeの5pathの存在とblobを調べ、metadataだけを取得・構造検査する。申告 `sourceBytes` が既存256MiB上限を超える場合は、gzipを取得・展開せず `status=blocked` / `reason=source_bytes_limit` / `csvGenerated=false` とする。metadataの申告hash/bytesと、実際に読取り照合済みのbytes/hashは分離し、未取得入力を検証済みにしない。欠測archiveや原本検査失敗も同様に停止し、上限緩和・間引き・前々日への差し替え・再収集は行わない。
+まず固定treeの5pathの存在とblobを調べ、metadataだけを取得・構造検査する。初期接続(PR #1510)では申告 `sourceBytes` が256MiB上限を超える場合に、gzipを取得・展開せず `status=blocked` / `reason=source_bytes_limit` / `csvGenerated=false` とする。metadataの申告hash/bytesと、実際に読取り照合済みのbytes/hashは分離し、未取得入力を検証済みにしない。欠測archiveや原本検査失敗も同様に停止し、上限緩和・間引き・前々日への差し替え・再収集は行わない。
 
 成功時のartifactは5CSVと `status.json` / `SHA256SUMS` / `README.txt` だけ。statusには元exporterのcode/data SHA・各表hash・母数・診断に加え、wrapper自身の実bytes hash/blobとcode HEAD一致、取得済み入力、run ID/attempt、選択/完了時刻を保存する。別の原本stagingや`.git`、環境変数・認証値を含めず、生成物allowlistだけを90日保存する。失敗時も小さい停止診断3fileだけを保存するが、jobは終了コード1で失敗のままにする。**upload成功はCSV生成成功ではない**。`status=complete` / `csvGenerated=true` と5CSVのhashを確認してから取込対象にする。同日2回や手動起動のartifactは別の固定snapshotであり、母数を合算しない。
 
 GitHubのActionsから該当runの `excel-csv-<run_id>-<attempt>` をダウンロードし、`SHA256SUMS` とmanifestを照合してから、検査済みCSVだけを既存Windows共通フォルダへ置く。90日artifactは長期原本バックアップではなく、PC停止中のGitHub生成とPC上ファイルの自動同期は別である。Windows実パス、Power Queryの実機更新、無人ダウンロード/配達は未接続・未確認。合成fixtureとPR CI、main反映、予定時刻の実データ出力を区別し、実run結果は同じIssue #1503へ記録する。
+
+## P1大容量入力：全量展開/全ASTの同時保持をやめる
+
+PR #1510の停止診断で、固定 `908405f9bdfe681cb725236263ef4005113ab06f` の20261121 archive metadataは復元302,837,291Bを申告し、従来の256MiB上限を超過していた。小さい直下JSONを同じ原本の代わりにせず、指定archiveの全bytes・圧縮/復元両hashを検査する。どのfieldがメモリの大半を占めるかは、サイズだけから断定しない。
+
+`excel-csv-stream-source.cjs` はgzipを64KiB単位で読み、fatal UTF-8 decodeとJSON構文を**非出力のsubtreeも含め全走査**する。3対象collectionの各要素を最大16MiBだけnative JSON.parseし、従来CSVと既存race/canonical/締切前/世代helperが参照するfieldへ投影して保持する。全要素・不正要素の位置・重複・券alias・元票文字列/区分/順序・boats/ST/欠測・shadow除外は維持する。他のroot配列は従来どおりCSV非出力で、構文と件数を最後まで確認しignoredCollectionsへout-of-bandで渡す。巨大な穴あき配列は作らない。root重複keyはlast-wins、record内部はnative JSON.parseを使い、unknown fieldを黙って別の券や原本へ差し替えない。
+
+単に256MiBの数字を外す変更ではない。新しい復元総量hard capは1GiBで、gzip32MiB・1record16MiB・保持投影/child stdout各64MiB・root date値16KiB・root key64KiB・数値token1024文字・深さ128・全snapshot5,000・既存の全表100,000行/出力64MiB/cell64KiBを独立に検査する。公開APIでの検査用lower overrideは認めるが、上限超過/Infinity/NaN/undefined/0/負数/小数/文字列等による無効化は拒否する。root documentはobjectを必須とし、従来の偶発的なscalar/array受入を空集合成功へ引き継がない。strict UTF-8・深さ等の新制約に違反した原本は理由付き停止となる。
+
+同期export APIからは、heap512MiB・180秒・stdout64MiBのprivate childでstream処理し、全圧縮/復元fingerprint・構文・resource検査の完了後だけ親へ投影を返す。private IPCはnode:v8 binaryで、JSON再serializeによるInfinity→nullや-0の消失を防ぐ。childの失敗/timeout/上限/partial出力からCSVを公開せず、allowlist理由コードだけを停止診断へ渡す。入力原本やprivate IPCはartifactへ入れない。manifestに追加のhelper code provenanceとstream-resource監査行を記録するが、既存4データCSVの列・順序・母数・会計定義は変えない。
+
+既存 `Check analysis winning method contract` のPR検査に、固定ref/20261121だけを扱う読み取り専用代表jobを追加する。新workflow/cronは作らず、main pushではこの代表jobを重複実行しない。PRコードと入力refを分け、全入力blob/圧縮bytes/hash前後不変、各選択recordについて原record対投影の既存createTables結果等価、親/子RSS各768MiB以下・全工程180秒以内、出力hashと原本無変更を検査する。Workでは合成fixtureだけを使い、303MB原本は既存Actions側で1回検査する。代表jobの結果・run/artifact・実測メモリは同じIssue/PRの作業記録を正本とし、実行前からCSV生成成功・定時配布・Windows更新成功とは報告しない。

@@ -60,7 +60,7 @@ function buildArtifact({repositoryRoot, sourceRef, output, now = new Date().toIS
     datePolicy: 'previous-calendar-day-Asia/Tokyo-at-selection-time', selectedAtUtc: now,
     sourceRepository: exporter.SOURCE_REPOSITORY, sourceRef, sourceCommittedAt: '',
     run: {id: runId || null, attempt: runAttempt || null}, inputs: {},
-    limits: {sourceBytes: exporter.LIMITS.sourceBytes, archiveBytes: exporter.LIMITS.archiveBytes, jsonBytes: exporter.LIMITS.jsonBytes, metadataBytes: exporter.LIMITS.metadataBytes},
+    limits: {sourceBytes: exporter.LIMITS.sourceBytes, archiveBytes: exporter.LIMITS.archiveBytes, jsonBytes: exporter.LIMITS.jsonBytes, metadataBytes: exporter.LIMITS.metadataBytes, recordBytes: exporter.LIMITS.recordBytes, projectionBytes: exporter.LIMITS.projectionBytes, depth: exporter.LIMITS.depth},
     metadata: null, validation: {metadata: 'not_checked', archive: 'not_checked', csv: 'not_generated'},
     wrapperCode: null, export: null};
   try {
@@ -94,7 +94,7 @@ function buildArtifact({repositoryRoot, sourceRef, output, now = new Date().toIS
         const file = path.join(inputRoot, descriptor.path);
         fs.mkdirSync(path.dirname(file), {recursive: true, mode: 0o700}); fs.writeFileSync(file, bytes, {flag: 'wx', mode: 0o400});
       }
-      const result = exporter.exportBatch({repositoryRoot: repository, inputRoot, sourceRef, date, output: csvRoot, exportedAt: now});
+      const result = exporter.exportBatch({repositoryRoot: repository, inputRoot, sourceRef, date, output: csvRoot, exportedAt: new Date().toISOString(), auditRecords: true});
       if (JSON.stringify(Object.keys(result.files).sort()) !== JSON.stringify(CSV_FILES)) fail('unexpected_export_files');
       for (const name of CSV_FILES) {
         const bytes = fs.readFileSync(path.join(csvRoot, name)), expected = result.files[name];
