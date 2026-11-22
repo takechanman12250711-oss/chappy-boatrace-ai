@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "analysisId": "outer-attack-gate-dropoff-v1",
-  "generatedAt": "2026-11-21T21:04:52.250Z",
+  "generatedAt": "2026-11-22T02:32:31.192Z",
   "productionChanged": false,
   "automaticApplication": false,
   "fixedSignal": {
@@ -16,14 +16,14 @@
     "requiresNegativeRaceFlowGap": true
   },
   "counts": {
-    "total": 5147,
-    "preDeadline": 5128,
+    "total": 5159,
+    "preDeadline": 5140,
     "basisInvalid": 1197,
-    "topNot1": 582,
+    "topNot1": 584,
     "noChallengerPair": 0,
-    "noStAttackAdvantage": 1804,
-    "noFlowSuppression": 173,
-    "noExhibitionAdvantage": 1091,
+    "noStAttackAdvantage": 1810,
+    "noFlowSuppression": 174,
+    "noExhibitionAdvantage": 1094,
     "active": 104,
     "ambiguous": 9,
     "inactiveOther": 168
@@ -129717,7 +129717,7 @@
     },
     {
       "raceKey": "20261122-01-1",
-      "selectedAt": "2026-11-21T20:22:56.390Z",
+      "selectedAt": "2026-11-22T01:53:46.277Z",
       "gate": "noFlowSuppression",
       "status": "inactive",
       "baselineTopBoatNo": 1,
@@ -129751,7 +129751,7 @@
     },
     {
       "raceKey": "20261122-02-1",
-      "selectedAt": "2026-11-21T20:22:56.693Z",
+      "selectedAt": "2026-11-22T00:14:45.025Z",
       "gate": "topNot1",
       "status": "inactive",
       "baselineTopBoatNo": 2,
@@ -129759,8 +129759,8 @@
       "pairs": []
     },
     {
-      "raceKey": "20261122-04-1",
-      "selectedAt": "2026-11-21T20:22:56.421Z",
+      "raceKey": "20261122-02-2",
+      "selectedAt": "2026-11-22T01:53:46.245Z",
       "gate": "topNot1",
       "status": "inactive",
       "baselineTopBoatNo": 3,
@@ -129768,8 +129768,26 @@
       "pairs": []
     },
     {
+      "raceKey": "20261122-04-1",
+      "selectedAt": "2026-11-22T00:14:45.128Z",
+      "gate": "topNot1",
+      "status": "inactive",
+      "baselineTopBoatNo": 3,
+      "matchedBoatNos": [],
+      "pairs": []
+    },
+    {
+      "raceKey": "20261122-04-2",
+      "selectedAt": "2026-11-22T01:53:46.358Z",
+      "gate": "topNot1",
+      "status": "inactive",
+      "baselineTopBoatNo": 2,
+      "matchedBoatNos": [],
+      "pairs": []
+    },
+    {
       "raceKey": "20261122-05-1",
-      "selectedAt": "2026-11-21T20:22:56.961Z",
+      "selectedAt": "2026-11-22T00:14:45.581Z",
       "gate": "noExhibitionAdvantage",
       "status": "inactive",
       "baselineTopBoatNo": 1,
@@ -129802,8 +129820,42 @@
       ]
     },
     {
+      "raceKey": "20261122-05-2",
+      "selectedAt": "2026-11-22T01:53:47.028Z",
+      "gate": "noExhibitionAdvantage",
+      "status": "inactive",
+      "baselineTopBoatNo": 1,
+      "matchedBoatNos": [],
+      "pairs": [
+        {
+          "boatNo": 3,
+          "matched": false,
+          "attackSignal": false,
+          "flowSuppressed": true,
+          "weightedGaps": {
+            "st": -0.2800000000000004,
+            "roleAttack": -0.165,
+            "exhibition": -3.897,
+            "raceFlow": -3.2749999999999986
+          }
+        },
+        {
+          "boatNo": 4,
+          "matched": false,
+          "attackSignal": true,
+          "flowSuppressed": true,
+          "weightedGaps": {
+            "st": 0.15999999999999945,
+            "roleAttack": 0.4839999999999998,
+            "exhibition": -3.185999999999999,
+            "raceFlow": -1.625
+          }
+        }
+      ]
+    },
+    {
       "raceKey": "20261122-07-1",
-      "selectedAt": "2026-11-21T20:22:56.950Z",
+      "selectedAt": "2026-11-22T01:53:46.781Z",
       "gate": "noStAttackAdvantage",
       "status": "inactive",
       "baselineTopBoatNo": 1,
@@ -129837,7 +129889,7 @@
     },
     {
       "raceKey": "20261122-09-1",
-      "selectedAt": "2026-11-21T20:22:57.247Z",
+      "selectedAt": "2026-11-22T00:14:45.640Z",
       "gate": "noStAttackAdvantage",
       "status": "inactive",
       "baselineTopBoatNo": 1,
@@ -129865,6 +129917,40 @@
             "roleAttack": -0.3520000000000003,
             "exhibition": 0,
             "raceFlow": -2.1499999999999986
+          }
+        }
+      ]
+    },
+    {
+      "raceKey": "20261122-09-2",
+      "selectedAt": "2026-11-22T01:53:47.116Z",
+      "gate": "noStAttackAdvantage",
+      "status": "inactive",
+      "baselineTopBoatNo": 1,
+      "matchedBoatNos": [],
+      "pairs": [
+        {
+          "boatNo": 3,
+          "matched": false,
+          "attackSignal": false,
+          "flowSuppressed": true,
+          "weightedGaps": {
+            "st": -0.4899999999999999,
+            "roleAttack": -0.495,
+            "exhibition": -2.9879999999999995,
+            "raceFlow": -5.275000000000002
+          }
+        },
+        {
+          "boatNo": 4,
+          "matched": false,
+          "attackSignal": false,
+          "flowSuppressed": true,
+          "weightedGaps": {
+            "st": -0.2,
+            "roleAttack": -0.20900000000000063,
+            "exhibition": 1.5210000000000004,
+            "raceFlow": -3.1999999999999993
           }
         }
       ]
@@ -129904,8 +129990,76 @@
       ]
     },
     {
+      "raceKey": "20261122-10-2",
+      "selectedAt": "2026-11-22T00:14:46.431Z",
+      "gate": "noStAttackAdvantage",
+      "status": "inactive",
+      "baselineTopBoatNo": 1,
+      "matchedBoatNos": [],
+      "pairs": [
+        {
+          "boatNo": 3,
+          "matched": false,
+          "attackSignal": false,
+          "flowSuppressed": true,
+          "weightedGaps": {
+            "st": -1.3700000000000003,
+            "roleAttack": -0.6820000000000003,
+            "exhibition": 0.36,
+            "raceFlow": -3.8999999999999986
+          }
+        },
+        {
+          "boatNo": 4,
+          "matched": false,
+          "attackSignal": false,
+          "flowSuppressed": true,
+          "weightedGaps": {
+            "st": -2.6200000000000006,
+            "roleAttack": -1.5510000000000002,
+            "exhibition": 0.8999999999999999,
+            "raceFlow": -4.949999999999999
+          }
+        }
+      ]
+    },
+    {
+      "raceKey": "20261122-10-6",
+      "selectedAt": "2026-11-22T01:53:47.518Z",
+      "gate": "noStAttackAdvantage",
+      "status": "inactive",
+      "baselineTopBoatNo": 1,
+      "matchedBoatNos": [],
+      "pairs": [
+        {
+          "boatNo": 3,
+          "matched": false,
+          "attackSignal": false,
+          "flowSuppressed": true,
+          "weightedGaps": {
+            "st": -2.9600000000000004,
+            "roleAttack": -1.5070000000000003,
+            "exhibition": -1.6199999999999999,
+            "raceFlow": -2.0749999999999993
+          }
+        },
+        {
+          "boatNo": 4,
+          "matched": false,
+          "attackSignal": false,
+          "flowSuppressed": true,
+          "weightedGaps": {
+            "st": -1.7299999999999998,
+            "roleAttack": -1.0890000000000006,
+            "exhibition": -3.627,
+            "raceFlow": -8
+          }
+        }
+      ]
+    },
+    {
       "raceKey": "20261122-12-1",
-      "selectedAt": "2026-11-21T20:22:57.482Z",
+      "selectedAt": "2026-11-22T01:53:47.555Z",
       "gate": "noExhibitionAdvantage",
       "status": "inactive",
       "baselineTopBoatNo": 1,
@@ -129939,7 +130093,7 @@
     },
     {
       "raceKey": "20261122-13-1",
-      "selectedAt": "2026-11-21T20:22:58.004Z",
+      "selectedAt": "2026-11-22T00:14:46.116Z",
       "gate": "noExhibitionAdvantage",
       "status": "inactive",
       "baselineTopBoatNo": 1,
@@ -129967,6 +130121,40 @@
             "roleAttack": -0.946000000000001,
             "exhibition": 0,
             "raceFlow": -7.824999999999999
+          }
+        }
+      ]
+    },
+    {
+      "raceKey": "20261122-13-2",
+      "selectedAt": "2026-11-22T01:53:47.873Z",
+      "gate": "noExhibitionAdvantage",
+      "status": "inactive",
+      "baselineTopBoatNo": 1,
+      "matchedBoatNos": [],
+      "pairs": [
+        {
+          "boatNo": 3,
+          "matched": false,
+          "attackSignal": false,
+          "flowSuppressed": true,
+          "weightedGaps": {
+            "st": -0.4899999999999999,
+            "roleAttack": -0.23100000000000093,
+            "exhibition": 0,
+            "raceFlow": -2.7250000000000014
+          }
+        },
+        {
+          "boatNo": 4,
+          "matched": false,
+          "attackSignal": true,
+          "flowSuppressed": true,
+          "weightedGaps": {
+            "st": 0.6400000000000006,
+            "roleAttack": 0.14299999999999968,
+            "exhibition": -1.575,
+            "raceFlow": -2.025000000000002
           }
         }
       ]
@@ -130006,8 +130194,76 @@
       ]
     },
     {
+      "raceKey": "20261122-14-3",
+      "selectedAt": "2026-11-22T00:14:46.983Z",
+      "gate": "noStAttackAdvantage",
+      "status": "inactive",
+      "baselineTopBoatNo": 1,
+      "matchedBoatNos": [],
+      "pairs": [
+        {
+          "boatNo": 3,
+          "matched": false,
+          "attackSignal": false,
+          "flowSuppressed": true,
+          "weightedGaps": {
+            "st": -2.3400000000000007,
+            "roleAttack": -1.4300000000000008,
+            "exhibition": -1.854,
+            "raceFlow": -5.074999999999999
+          }
+        },
+        {
+          "boatNo": 4,
+          "matched": false,
+          "attackSignal": false,
+          "flowSuppressed": true,
+          "weightedGaps": {
+            "st": -0.5800000000000012,
+            "roleAttack": -0.4620000000000003,
+            "exhibition": 0.8010000000000005,
+            "raceFlow": -3.1750000000000007
+          }
+        }
+      ]
+    },
+    {
+      "raceKey": "20261122-14-7",
+      "selectedAt": "2026-11-22T01:53:48.006Z",
+      "gate": "noStAttackAdvantage",
+      "status": "inactive",
+      "baselineTopBoatNo": 1,
+      "matchedBoatNos": [],
+      "pairs": [
+        {
+          "boatNo": 3,
+          "matched": false,
+          "attackSignal": false,
+          "flowSuppressed": true,
+          "weightedGaps": {
+            "st": -0.26000000000000084,
+            "roleAttack": -0.5060000000000009,
+            "exhibition": 0,
+            "raceFlow": -3
+          }
+        },
+        {
+          "boatNo": 4,
+          "matched": false,
+          "attackSignal": false,
+          "flowSuppressed": true,
+          "weightedGaps": {
+            "st": -3.0800000000000005,
+            "roleAttack": -1.9690000000000005,
+            "exhibition": 0,
+            "raceFlow": -7.774999999999999
+          }
+        }
+      ]
+    },
+    {
       "raceKey": "20261122-17-1",
-      "selectedAt": "2026-11-21T20:22:57.978Z",
+      "selectedAt": "2026-11-22T00:14:46.698Z",
       "gate": "noStAttackAdvantage",
       "status": "inactive",
       "baselineTopBoatNo": 1,
@@ -130035,6 +130291,40 @@
             "roleAttack": -0.66,
             "exhibition": 0,
             "raceFlow": -2.375
+          }
+        }
+      ]
+    },
+    {
+      "raceKey": "20261122-17-3",
+      "selectedAt": "2026-11-22T01:53:48.073Z",
+      "gate": "noFlowSuppression",
+      "status": "inactive",
+      "baselineTopBoatNo": 1,
+      "matchedBoatNos": [],
+      "pairs": [
+        {
+          "boatNo": 3,
+          "matched": false,
+          "attackSignal": true,
+          "flowSuppressed": false,
+          "weightedGaps": {
+            "st": 1.6599999999999995,
+            "roleAttack": 1.045,
+            "exhibition": 0,
+            "raceFlow": 5.300000000000001
+          }
+        },
+        {
+          "boatNo": 4,
+          "matched": false,
+          "attackSignal": true,
+          "flowSuppressed": false,
+          "weightedGaps": {
+            "st": 0.6799999999999997,
+            "roleAttack": 0.26399999999999907,
+            "exhibition": 0,
+            "raceFlow": 0.1999999999999993
           }
         }
       ]
@@ -130074,8 +130364,42 @@
       ]
     },
     {
-      "raceKey": "20261122-22-1",
-      "selectedAt": "2026-11-21T20:22:58.504Z",
+      "raceKey": "20261122-21-3",
+      "selectedAt": "2026-11-22T00:14:46.990Z",
+      "gate": "noExhibitionAdvantage",
+      "status": "inactive",
+      "baselineTopBoatNo": 1,
+      "matchedBoatNos": [],
+      "pairs": [
+        {
+          "boatNo": 3,
+          "matched": false,
+          "attackSignal": true,
+          "flowSuppressed": true,
+          "weightedGaps": {
+            "st": 1.2599999999999996,
+            "roleAttack": 0.3410000000000009,
+            "exhibition": 0,
+            "raceFlow": -4
+          }
+        },
+        {
+          "boatNo": 4,
+          "matched": false,
+          "attackSignal": true,
+          "flowSuppressed": true,
+          "weightedGaps": {
+            "st": 1.7399999999999993,
+            "roleAttack": 0.5940000000000006,
+            "exhibition": 0,
+            "raceFlow": -1.0500000000000007
+          }
+        }
+      ]
+    },
+    {
+      "raceKey": "20261122-21-6",
+      "selectedAt": "2026-11-22T01:53:48.648Z",
       "gate": "noStAttackAdvantage",
       "status": "inactive",
       "baselineTopBoatNo": 1,
@@ -130087,10 +130411,10 @@
           "attackSignal": false,
           "flowSuppressed": true,
           "weightedGaps": {
-            "st": -0.47999999999999976,
-            "roleAttack": -0.4620000000000003,
-            "exhibition": 0,
-            "raceFlow": -0.75
+            "st": -1.5800000000000005,
+            "roleAttack": -1.045,
+            "exhibition": -1.4129999999999996,
+            "raceFlow": -5.224999999999998
           }
         },
         {
@@ -130099,17 +130423,51 @@
           "attackSignal": false,
           "flowSuppressed": true,
           "weightedGaps": {
-            "st": -4.02,
-            "roleAttack": -2.299000000000001,
-            "exhibition": 0,
-            "raceFlow": -6.175000000000001
+            "st": -0.3899999999999999,
+            "roleAttack": -0.495,
+            "exhibition": -0.5219999999999997,
+            "raceFlow": -4.774999999999999
+          }
+        }
+      ]
+    },
+    {
+      "raceKey": "20261122-22-1",
+      "selectedAt": "2026-11-22T01:53:48.748Z",
+      "gate": "noStAttackAdvantage",
+      "status": "inactive",
+      "baselineTopBoatNo": 1,
+      "matchedBoatNos": [],
+      "pairs": [
+        {
+          "boatNo": 3,
+          "matched": false,
+          "attackSignal": false,
+          "flowSuppressed": true,
+          "weightedGaps": {
+            "st": -0.8800000000000004,
+            "roleAttack": -0.7370000000000003,
+            "exhibition": -2.6550000000000007,
+            "raceFlow": -2.6750000000000007
+          }
+        },
+        {
+          "boatNo": 4,
+          "matched": false,
+          "attackSignal": false,
+          "flowSuppressed": true,
+          "weightedGaps": {
+            "st": -2.9200000000000004,
+            "roleAttack": -1.6279999999999997,
+            "exhibition": -2.673,
+            "raceFlow": -2.9250000000000007
           }
         }
       ]
     },
     {
       "raceKey": "20261122-24-1",
-      "selectedAt": "2026-11-21T20:22:58.513Z",
+      "selectedAt": "2026-11-22T01:53:48.771Z",
       "gate": "noStAttackAdvantage",
       "status": "inactive",
       "baselineTopBoatNo": 1,
