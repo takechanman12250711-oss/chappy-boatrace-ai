@@ -73,6 +73,7 @@
     "refs/tags/note-published/2db0f06ade2841151d200afd3fddf3a8e7ea59e34b5252678e93066d9dcb516c:af9d56f6e72a6f76ecbaaca4685846e1d2d89da7",
     "refs/tags/note-published/2e362c48652f2820fdedde7f7bf2bb9df30fa9f9eb0aa9c91b8647f87e4e4b02:162a899ddf316a48532b5119006b41419a12d7af",
     "refs/tags/note-published/2e39cad563ae4b6ab4b7a1c4b4af0f75e7a1fcb12086311a3b77cac8db0b6fad:c9e5806fea693d4e4d39d7b1ff31bc2d92e677a7",
+    "refs/tags/note-published/2ecd634375952cb2101b10a8cc4f3440213641d3044a06566a637218fe35cdf3:a241c038242c968bd19d3a66af83073bab143665",
     "refs/tags/note-published/2ee7227b502582e5a1b4bdbd9a79ccbd97ad1ff2c12a2b9209a0c2190561fcf4:78e5d4c8764e106dfd7a3d1a8edb8074262663b9",
     "refs/tags/note-published/2eed6070f2d6024446cf069ea620db9bb3a74398a352534b5f9e52aa55a07cc2:bc0eed71137c277344e6605491112d56a03187a8",
     "refs/tags/note-published/2f6c6804d406fee8022fad1543181777d0cb729bc683dfabce63bc4002b3a799:91d96993706c609eee2949866b9331e6ea2014c7",
@@ -6866,16 +6867,23 @@
         }
       },
       "settlement": {
-        "status": "pending",
-        "reason": "official_result_pending"
+        "status": "miss",
+        "combination": "3-1-4",
+        "payoutPer100Yen": 20620,
+        "resultUrl": "https://www.boatrace.jp/owpc/pc/race/raceresult?hd=20261122&jcd=21&rno=1",
+        "evidenceId": "288e6634d46973fcf4e8d784024242f89453e6e860a20d01452dac796846fcae"
       },
       "publishedSettlement": {
-        "status": "pending",
-        "reason": "official_result_pending",
+        "status": "miss",
+        "combination": "3-1-4",
+        "payoutPer100Yen": 20620,
+        "resultUrl": "https://www.boatrace.jp/owpc/pc/race/raceresult?hd=20261122&jcd=21&rno=1",
+        "evidenceId": "a429602f91cf1f2f49b364bfbb051dbd0a4508d545d9e014bb81bcfbfa90c819",
         "method": "published-main-sections-v1",
         "publishedTicketCount": 33,
         "sectionsSha256": "9e12d5b6875e5f608806e42988552132283140be1222e45fa1c555d544339a52",
-        "referenceTicketCount": 0
+        "referenceTicketCount": 0,
+        "matchedSections": []
       },
       "winningProvenance": null,
       "socialContext": {
@@ -6887,6 +6895,20 @@
           "1",
           "2"
         ]
+      },
+      "publicResultObservation": {
+        "version": "note-result-observation-v1",
+        "evidenceId": "a429602f91cf1f2f49b364bfbb051dbd0a4508d545d9e014bb81bcfbfa90c819",
+        "firstResultSeenAt": "2026-11-22T00:03:24.473Z",
+        "officialSourceCheckedAt": "2026-11-22T00:03:24.453Z",
+        "noteVerifiedAt": null
+      },
+      "resultObservation": {
+        "version": "note-result-observation-v1",
+        "evidenceId": "288e6634d46973fcf4e8d784024242f89453e6e860a20d01452dac796846fcae",
+        "firstResultSeenAt": "2026-11-22T00:03:24.473Z",
+        "officialSourceCheckedAt": "2026-11-22T00:03:24.453Z",
+        "noteVerifiedAt": null
       }
     },
     {
@@ -6958,11 +6980,11 @@
       },
       "settlement": {
         "status": "pending",
-        "reason": "official_result_stale"
+        "reason": "official_result_pending"
       },
       "publishedSettlement": {
         "status": "pending",
-        "reason": "official_result_stale",
+        "reason": "official_result_pending",
         "method": "published-main-sections-v1",
         "publishedTicketCount": 36,
         "sectionsSha256": "51c44b96db1fd3f7eac232917067718c432ec7b285f13851a49308386945bddb",
@@ -7043,6 +7065,90 @@
       },
       "settlement": {
         "status": "pending",
+        "reason": "official_result_stale"
+      },
+      "publishedSettlement": {
+        "status": "pending",
+        "reason": "official_result_stale",
+        "method": "published-main-sections-v1",
+        "publishedTicketCount": 38,
+        "sectionsSha256": "d4e8e2b45174f2ef1e8dcd8b55be49050c2c8827d9892d74d3d6b85589d5e6c7",
+        "referenceTicketCount": 0
+      },
+      "winningProvenance": null,
+      "socialContext": {
+        "version": "source-context-v1",
+        "sourceSha256": "2eabbd19e24efb9602823277ff1e668cdb5e9bd06042450e0d7f39f589d56b18",
+        "preview": "最有力展開は4カド攻め。",
+        "firstBoats": [
+          "4",
+          "1"
+        ]
+      }
+    },
+    {
+      "raceKey": "20261122-21-2",
+      "articleSeries": "normal",
+      "publicationKey": "20261122-21-2:normal",
+      "url": "https://note.com/great_robin3243/n/n19b613c1f340",
+      "place": "芦屋",
+      "raceNo": 2,
+      "deadlineAt": "2026-11-22T09:09:00+09:00",
+      "price": 0,
+      "publishedAt": "2026-11-22T09:01:58.000+09:00",
+      "sourceSha256": "329d06bcb001a4f7fd618c3403a96d7839e17ef102144df35a3efd777060285e",
+      "ticketCount": 10,
+      "resultUrl": "https://www.boatrace.jp/owpc/pc/race/raceresult?hd=20261122&jcd=21&rno=2",
+      "publicationEvidence": {
+        "version": "note-publication-evidence-v1",
+        "receiptCommitSha": "a241c038242c968bd19d3a66af83073bab143665",
+        "publisherCommitSha": "6ebe3080f53a72a211845a36e5a67d15e887f2bf",
+        "sourceSha256": "329d06bcb001a4f7fd618c3403a96d7839e17ef102144df35a3efd777060285e",
+        "presentationVersion": "readable-v10",
+        "rendererSha256": "7ac39b3e00d7a4f070ee758e32c44bf488fd351df334b920fcb93d64c398f845",
+        "publicationSourceSha256": "c02041e48bbe97404ac666aa71faa78085d0054a5c6ec15eb05df16ca85122b0",
+        "generatorSha256": "2f4b9769f34e29287e8b23bae208a694c39eca66700850397a64879619d48be3",
+        "publishedDisplayProof": {
+          "version": "published-ticket-sections-v1",
+          "presentationVersion": "readable-v10",
+          "paidTextSha256": "244dc8b1219b8ff5e23a89a983ababa96ac034842b458baba0ebb9fe7fa88789",
+          "sectionsSha256": "aad2c2a0274b7ab8aafb2a82fac67998aa1749e4266f75eabee1095d03102188",
+          "publishedTicketsSha256": "69122352d608d6ee390f6876b0ff09848d837d28da83892826cfa3af576b2f05",
+          "publishedTicketCount": 38,
+          "referenceOriginalTicketCount": 0,
+          "referenceOverlapTicketCount": 0,
+          "sections": [
+            {
+              "label": "🎯 本命",
+              "ticketCount": 10,
+              "ticketsSha256": "081e7faed57ef8d0148496f1f2930cdc6c10d882300877b16f333f95898cd3de",
+              "includedInPublishedResult": true
+            },
+            {
+              "label": "追加候補",
+              "ticketCount": 13,
+              "ticketsSha256": "ad1c91a9bebbc165208de24135c0571995cbc696797563b9e42ea343405eec1c",
+              "includedInPublishedResult": true
+            },
+            {
+              "label": "穴候補（配当未確認）",
+              "ticketCount": 15,
+              "ticketsSha256": "c588971bd0119fd964db999087c1506c8c7aa974999e7caf5cc400e8cc1e3c16",
+              "includedInPublishedResult": true
+            }
+          ],
+          "modelSubset": {
+            "version": "note-korogashi-display-v1",
+            "label": "🎯 本命",
+            "sourceSha256": "329d06bcb001a4f7fd618c3403a96d7839e17ef102144df35a3efd777060285e",
+            "ticketCount": 10,
+            "ticketsSha256": "081e7faed57ef8d0148496f1f2930cdc6c10d882300877b16f333f95898cd3de",
+            "includedInPublishedResult": true
+          }
+        }
+      },
+      "settlement": {
+        "status": "pending",
         "reason": "official_result_pending"
       },
       "publishedSettlement": {
@@ -7053,7 +7159,7 @@
       "winningProvenance": null,
       "socialContext": {
         "version": "source-context-v1",
-        "sourceSha256": "2eabbd19e24efb9602823277ff1e668cdb5e9bd06042450e0d7f39f589d56b18",
+        "sourceSha256": "329d06bcb001a4f7fd618c3403a96d7839e17ef102144df35a3efd777060285e",
         "preview": "最有力展開は4カド攻め。",
         "firstBoats": [
           "4",
@@ -13765,14 +13871,112 @@
       "date": "20261122",
       "jcd": "21",
       "raceNo": 1,
-      "checkedAt": "2026-11-21T23:52:49.354Z",
+      "checkedAt": "2026-11-22T00:03:24.453Z",
       "resultUrl": "https://www.boatrace.jp/owpc/pc/race/raceresult?hd=20261122&jcd=21&rno=1",
-      "resultAvailable": false,
-      "status": "not_finished",
+      "resultAvailable": true,
+      "status": "finished",
       "void": false,
-      "finishers": [],
-      "starts": [],
-      "winningMethod": "",
+      "finishers": [
+        {
+          "rank": 1,
+          "boat": 3,
+          "registerNo": "3748",
+          "racerName": "小黒竜吾",
+          "raceTime": "1'47\"0"
+        },
+        {
+          "rank": 2,
+          "boat": 1,
+          "registerNo": "3629",
+          "racerName": "浅見昌克",
+          "raceTime": "1'48\"0"
+        },
+        {
+          "rank": 3,
+          "boat": 4,
+          "registerNo": "3893",
+          "racerName": "汐崎正則",
+          "raceTime": "1'51\"2"
+        },
+        {
+          "rank": 4,
+          "boat": 2,
+          "registerNo": "3875",
+          "racerName": "廣中良一",
+          "raceTime": "1'52\"0"
+        },
+        {
+          "rank": 5,
+          "boat": 5,
+          "registerNo": "4031",
+          "racerName": "飯島誠",
+          "raceTime": ""
+        },
+        {
+          "rank": 6,
+          "boat": 6,
+          "registerNo": "3352",
+          "racerName": "小川晃司",
+          "raceTime": ""
+        }
+      ],
+      "starts": [
+        {
+          "course": 1,
+          "boat": 1,
+          "st": 0.11,
+          "marker": "",
+          "falseStart": false,
+          "lateStart": false,
+          "raw": ".11"
+        },
+        {
+          "course": 2,
+          "boat": 2,
+          "st": 0.21,
+          "marker": "",
+          "falseStart": false,
+          "lateStart": false,
+          "raw": ".21"
+        },
+        {
+          "course": 3,
+          "boat": 3,
+          "st": 0.24,
+          "marker": "",
+          "falseStart": false,
+          "lateStart": false,
+          "raw": ".24 まくり"
+        },
+        {
+          "course": 4,
+          "boat": 4,
+          "st": 0.27,
+          "marker": "",
+          "falseStart": false,
+          "lateStart": false,
+          "raw": ".27"
+        },
+        {
+          "course": 5,
+          "boat": 5,
+          "st": 0.27,
+          "marker": "",
+          "falseStart": false,
+          "lateStart": false,
+          "raw": ".27"
+        },
+        {
+          "course": 6,
+          "boat": 6,
+          "st": 0.16,
+          "marker": "",
+          "falseStart": false,
+          "lateStart": false,
+          "raw": ".16"
+        }
+      ],
+      "winningMethod": "まくり",
       "trifecta": {
         "combination": "3-1-4",
         "boats": [
@@ -13783,6 +13987,32 @@
         "payout": 20620,
         "payoutText": "¥20,620",
         "popularity": 32
+      }
+    },
+    "20261122-10-1": {
+      "ok": true,
+      "source": "boatrace-official",
+      "date": "20261122",
+      "jcd": "10",
+      "raceNo": 1,
+      "checkedAt": "2026-11-22T00:03:25.101Z",
+      "resultUrl": "https://www.boatrace.jp/owpc/pc/race/raceresult?hd=20261122&jcd=10&rno=1",
+      "resultAvailable": false,
+      "status": "not_finished",
+      "void": false,
+      "finishers": [],
+      "starts": [],
+      "winningMethod": "",
+      "trifecta": {
+        "combination": "1-4-3",
+        "boats": [
+          1,
+          4,
+          3
+        ],
+        "payout": 2180,
+        "payoutText": "¥2,180",
+        "popularity": 7
       }
     }
   },
@@ -14004,7 +14234,11 @@
       "status": "miss"
     },
     "20261122-21-1": {
-      "checkedAt": "2026-11-21T23:52:18.314Z",
+      "checkedAt": "2026-11-22T00:02:57.312Z",
+      "status": "miss"
+    },
+    "20261122-10-1": {
+      "checkedAt": "2026-11-22T00:02:57.312Z",
       "status": "pending"
     }
   },
@@ -16573,7 +16807,7 @@
         "normal"
       ],
       "publishedArticles": 1,
-      "publishedTicketCount": null,
+      "publishedTicketCount": 38,
       "status": "pending",
       "matchedSections": [],
       "sources": [
@@ -16581,12 +16815,12 @@
           "publicationKey": "20261122-14-2:normal",
           "sourceSha256": "2eabbd19e24efb9602823277ff1e668cdb5e9bd06042450e0d7f39f589d56b18",
           "publishedAt": "2026-11-22T08:51:23.000+09:00",
-          "sectionsSha256": null,
+          "sectionsSha256": "d4e8e2b45174f2ef1e8dcd8b55be49050c2c8827d9892d74d3d6b85589d5e6c7",
           "status": "pending",
           "evidenceId": null
         }
       ],
-      "sourceSha256": "3661987885a4cfaa4063d5e4a18e5f970e6952dd89448346dbed4249e0167654",
+      "sourceSha256": "c4b3d8894788aaa3c5b71fc6b584df07f9fa17c0ebbaa883b537075545bf292e",
       "combination": null,
       "payoutPer100Yen": null,
       "resultUrl": "https://www.boatrace.jp/owpc/pc/race/raceresult?hd=20261122&jcd=14&rno=2",
@@ -16606,7 +16840,7 @@
       ],
       "publishedArticles": 1,
       "publishedTicketCount": 33,
-      "status": "pending",
+      "status": "miss",
       "matchedSections": [],
       "sources": [
         {
@@ -16614,14 +16848,47 @@
           "sourceSha256": "c86ea3881a7775770a053adbdacd4847d0f899b8bb7653632197027b2bf460e8",
           "publishedAt": "2026-11-22T08:36:29.000+09:00",
           "sectionsSha256": "9e12d5b6875e5f608806e42988552132283140be1222e45fa1c555d544339a52",
+          "status": "miss",
+          "evidenceId": "a429602f91cf1f2f49b364bfbb051dbd0a4508d545d9e014bb81bcfbfa90c819"
+        }
+      ],
+      "sourceSha256": "b12d40a17e8ec353f6a63f96df7fbb973c1cb3a154c16a623ddb2797a9ebe93e",
+      "combination": "3-1-4",
+      "payoutPer100Yen": 20620,
+      "resultUrl": "https://www.boatrace.jp/owpc/pc/race/raceresult?hd=20261122&jcd=21&rno=1",
+      "firstResultSeenAt": "2026-11-22T00:03:24.473Z",
+      "noteVerifiedAt": null,
+      "evidenceId": "08bc73f27e3afce60c5f10f260148acb98fd46bf5198b0cc44e6c2597ee03f1f"
+    },
+    {
+      "version": "published-main-race-result-v1",
+      "publicationKey": "20261122-21-2:published-main",
+      "raceKey": "20261122-21-2",
+      "place": "芦屋",
+      "raceNo": 2,
+      "deadlineAt": "2026-11-22T09:09:00+09:00",
+      "publishedAt": "2026-11-22T09:01:58.000+09:00",
+      "articleSeries": [
+        "normal"
+      ],
+      "publishedArticles": 1,
+      "publishedTicketCount": null,
+      "status": "pending",
+      "matchedSections": [],
+      "sources": [
+        {
+          "publicationKey": "20261122-21-2:normal",
+          "sourceSha256": "329d06bcb001a4f7fd618c3403a96d7839e17ef102144df35a3efd777060285e",
+          "publishedAt": "2026-11-22T09:01:58.000+09:00",
+          "sectionsSha256": null,
           "status": "pending",
           "evidenceId": null
         }
       ],
-      "sourceSha256": "41130f452f2b45ce02708f536bc3c68833f28ad2af011b5c1d367137226b976b",
+      "sourceSha256": "3beb3c9fc312f6244b5162895084e5f770e32dd3a9472b8d00697243798564dc",
       "combination": null,
       "payoutPer100Yen": null,
-      "resultUrl": "https://www.boatrace.jp/owpc/pc/race/raceresult?hd=20261122&jcd=21&rno=1",
+      "resultUrl": "https://www.boatrace.jp/owpc/pc/race/raceresult?hd=20261122&jcd=21&rno=2",
       "firstResultSeenAt": null,
       "noteVerifiedAt": null
     }
