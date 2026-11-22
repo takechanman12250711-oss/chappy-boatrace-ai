@@ -47,3 +47,8 @@ jobs:
           node --check scripts/receive-excel-research-ledger.cjs
           node --check scripts/receive-excel-research-ledger.test.cjs
           node --test scripts/receive-excel-research-ledger.test.cjs
+      - name: Validate received research copy and restore drill
+        run: |
+          node --check scripts/excel-research-backup.cjs
+          node --check scripts/excel-research-backup.test.cjs
+          node --test scripts/excel-research-backup.test.cjs
