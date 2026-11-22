@@ -92,7 +92,7 @@ function buildP2Workbook(options) {
     csvSheet('Weekly', saved.weekly.buffers['weekly-ledger.csv'], weekly.HEADERS),
     csvSheet('WeeklyManifest', saved.weekly.buffers['manifest.csv'], weekly.MANIFEST_HEADERS)];
   if (v2) {
-    dashboard.push(['同点数比較', '別出典の過去の回顧分割監査です。現在の未使用期間や実購入ではありません。allは他区分と重複し、deltaはA/Bで共通なので6行を合算しません。採否・封印を変更せず、Actions生成・自動配送・Windows更新は未接続です。']);
+    dashboard.push(['同点数比較', '別出典の過去の回顧分割監査です。現在の未使用期間や実購入ではありません。allは他区分と重複し、deltaはA/Bで共通なので6行を合算しません。採否・封印を変更しません。このブックは保存台帳の静的表示です。PCへの無人配送・Windows実機更新は、このブックだけでは確認できません。']);
     sheets.push(csvSheet('SameStake', saved.research.buffers[research.SAME_STAKE_FILE], research.SAME_STAKE_HEADERS));
   }
   const bytes = encodeWorkbook(sheets);
