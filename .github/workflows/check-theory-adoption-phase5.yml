@@ -57,3 +57,8 @@ jobs:
           node --check scripts/build-excel-workbook.cjs
           node --check scripts/build-excel-workbook.test.cjs
           node --test scripts/build-excel-workbook.test.cjs
+      - name: Validate one frozen view of separate research and weekly ledgers
+        run: |
+          node --check scripts/build-excel-p2-workbook.cjs
+          node --check scripts/build-excel-p2-workbook.test.cjs
+          node --test scripts/build-excel-p2-workbook.test.cjs

@@ -90,6 +90,34 @@ function zip(parts) {
   check(offset + directory.length + end.length <= MAX_BYTES, 'workbook_bytes_limit');
   return Buffer.concat([...locals, directory, end]);
 }
+function encodeWorkbook(sheets) {
+  check(Array.isArray(sheets) && sheets.length > 0 && sheets.length <= 16, 'workbook_sheet_limit');
+  const names = new Set();
+  for (const [name, rows] of sheets) {
+    check(typeof name === 'string' && /^[A-Za-z][A-Za-z0-9_]{0,30}$/.test(name) && !names.has(name.toLowerCase()), 'workbook_sheet_name_invalid'); names.add(name.toLowerCase());
+    check(Array.isArray(rows) && rows.length > 0 && rows.length <= 1048576 && Array.isArray(rows[0]) && rows[0].length > 0 && rows[0].length <= 16384 && rows.every(row => Array.isArray(row) && row.length === rows[0].length), 'workbook_grid_invalid');
+  }
+  const budget = {bytes: 0}, parts = [];
+  const overrides = sheets.map((_, index) => `<Override PartName="/xl/worksheets/sheet${index + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('');
+  parts.push(['[Content_Types].xml', `${XML}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${overrides}</Types>`]);
+  parts.push(['_rels/.rels', `${XML}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${REL}/officeDocument" Target="xl/workbook.xml"/></Relationships>`]);
+  parts.push(['xl/workbook.xml', `${XML}<workbook xmlns="${NS}" xmlns:r="${REL}"><bookViews><workbookView/></bookViews><sheets>${sheets.map(([name], index) => `<sheet name="${name}" sheetId="${index + 1}" r:id="rId${index + 1}"/>`).join('')}</sheets></workbook>`]);
+  parts.push(['xl/_rels/workbook.xml.rels', `${XML}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${sheets.map((_, index) => `<Relationship Id="rId${index + 1}" Type="${REL}/worksheet" Target="worksheets/sheet${index + 1}.xml"/>`).join('')}<Relationship Id="styles" Type="${REL}/styles" Target="styles.xml"/></Relationships>`]);
+  parts.push(['xl/styles.xml', `${XML}<styleSheet xmlns="${NS}"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF17365D"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="3"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="49" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="49" fontId="1" fillId="2" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`]);
+  for (let index = 0; index < sheets.length; index++) parts.push([`xl/worksheets/sheet${index + 1}.xml`, sheetXml(sheets[index][1], budget)]);
+  return zip(parts);
+}
+function writeExclusive(output, bytes) {
+  let descriptor, owned = false;
+  try {
+    descriptor = fs.openSync(output, fs.constants.O_WRONLY | fs.constants.O_CREAT | fs.constants.O_EXCL | (fs.constants.O_NOFOLLOW || 0), 0o600); owned = true;
+    fs.writeFileSync(descriptor, bytes); fs.fsyncSync(descriptor); fs.closeSync(descriptor); descriptor = undefined;
+  } catch (error) {
+    if (descriptor !== undefined) fs.closeSync(descriptor);
+    if (owned) fs.unlinkSync(output);
+    throw error;
+  }
+}
 function buildWorkbook(options) {
   const verified = receiver.verifyBatch(options), builder = codeIdentity(options), output = safeParent(options, verified.source);
   const generatedAtUtc = new Date().toISOString();
@@ -102,30 +130,14 @@ function buildWorkbook(options) {
   for (const name of receiver.FILES) flatten({bytes: verified.buffers[name].length, sha256: receiver.sha256(verified.buffers[name])}, `batch.files.${name}`, dashboard);
   const sheets = [['Dashboard', dashboard]];
   for (const [name, headers] of Object.entries(receiver.TABLES)) sheets.push([name, [headers, ...receiver.parseCsv(verified.buffers[name + '.csv'], name).map(row => headers.map(key => row[key]))]]);
-  const budget = {bytes: 0}, parts = [];
-  const overrides = sheets.map((_, index) => `<Override PartName="/xl/worksheets/sheet${index + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('');
-  parts.push(['[Content_Types].xml', `${XML}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${overrides}</Types>`]);
-  parts.push(['_rels/.rels', `${XML}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${REL}/officeDocument" Target="xl/workbook.xml"/></Relationships>`]);
-  parts.push(['xl/workbook.xml', `${XML}<workbook xmlns="${NS}" xmlns:r="${REL}"><bookViews><workbookView/></bookViews><sheets>${sheets.map(([name], index) => `<sheet name="${name}" sheetId="${index + 1}" r:id="rId${index + 1}"/>`).join('')}</sheets></workbook>`]);
-  parts.push(['xl/_rels/workbook.xml.rels', `${XML}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${sheets.map((_, index) => `<Relationship Id="rId${index + 1}" Type="${REL}/worksheet" Target="worksheets/sheet${index + 1}.xml"/>`).join('')}<Relationship Id="styles" Type="${REL}/styles" Target="styles.xml"/></Relationships>`]);
-  parts.push(['xl/styles.xml', `${XML}<styleSheet xmlns="${NS}"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF17365D"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="3"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="49" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="49" fontId="1" fillId="2" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`]);
-  for (let index = 0; index < sheets.length; index++) parts.push([`xl/worksheets/sheet${index + 1}.xml`, sheetXml(sheets[index][1], budget)]);
-  const bytes = zip(parts);
+  const bytes = encodeWorkbook(sheets);
   // Recheck immutable input/code and output parent immediately before creating
   // our one file. Use only in a controlled local directory, not a shared writer.
   const final = receiver.verifyBatch(options);
   for (const name of receiver.FILES) check(final.buffers[name].equals(verified.buffers[name]), 'input_changed_during_build');
   check(JSON.stringify(codeIdentity(options)) === JSON.stringify(builder), 'builder_changed_during_build');
   check(safeParent(options, verified.source) === output, 'output_parent_changed');
-  let descriptor, owned = false;
-  try {
-    descriptor = fs.openSync(output, fs.constants.O_WRONLY | fs.constants.O_CREAT | fs.constants.O_EXCL | (fs.constants.O_NOFOLLOW || 0), 0o600); owned = true;
-    fs.writeFileSync(descriptor, bytes); fs.fsyncSync(descriptor); fs.closeSync(descriptor); descriptor = undefined;
-  } catch (error) {
-    if (descriptor !== undefined) fs.closeSync(descriptor);
-    if (owned) fs.unlinkSync(output);
-    throw error;
-  }
+  writeExclusive(output, bytes);
   return {status: 'written', ...identity, workbookBytes: bytes.length, workbookSha256: receiver.sha256(bytes), sheets: sheets.map(([name]) => name)};
 }
 function main(argv = process.argv.slice(2)) {
@@ -135,4 +147,5 @@ function main(argv = process.argv.slice(2)) {
   console.log(JSON.stringify(buildWorkbook(options), null, 2));
 }
 if (require.main === module) { try { main(); } catch (error) { console.error('EXCEL_WORKBOOK_FAILED: ' + (error.workbookReason || error.receiptReason || 'io_or_workbook_failure')); process.exitCode = 1; } }
-module.exports = {VERSION, CODE_PATHS, MAX_BYTES, cellText, buildWorkbook, main};
+const VIEW_IO = Object.freeze({encodeWorkbook, flatten, safeParent, writeExclusive});
+module.exports = {VERSION, CODE_PATHS, MAX_BYTES, cellText, buildWorkbook, main, VIEW_IO};
