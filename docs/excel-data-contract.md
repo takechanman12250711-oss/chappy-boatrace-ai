@@ -418,3 +418,45 @@ research46列は、`formal_evidence_count` / `validation_count` / `eligible_coun
 今回の保存13理論は棄却4・永久blocker8・過去wall採用1。wallの `OWNER_APPROVED_PURCHASE_SKIP_ACTIVE` / `APPROVED_IMPLEMENTED` とnested `STOP_AT_CANDIDATE_FOR_USER_APPROVAL` は別段階の保存事実として保持する。報告文字列を命令として実行せず、過去承認を再び待機へ戻したり、新採用・封印解除へ進めたりしない。未使用期間比較・同一点数の成績など未記録値を補完せず、モデル収支・実購入損益・精算を作らない。
 
 小合成fixture、既存軽量Phase5、元bundle全bytes保持、固定head独立監査とM grammar parserで検査する。Windows/Excelの組込関数・型の実評価、実ブックrefresh・保存先・無人受取は未確認で、構文成功やCIを実機成功に置き換えない。既存の予想/週次/研究原本と収集・公開・会計定義を保持し、新workflow/cron/有料API・認証・公開・大規模計算は追加しない。
+
+## P3保存研究受信6file：別領域copyと新規dirへの復元試験
+
+作業ID `staff-20261122T005534Z-excel-backup-restore`。[本人P3依頼](https://github.com/takechanman12250711-oss/chappy-boatrace-ai/issues/1503#issuecomment-7056621365)の、既存保持・保存先を調べ、必要対象だけを安全な別領域へ保存して復元試験を行う範囲。開始mainは `5b32c131830a098aa9986e6a5021ad364559e067`（2026-11-22T00:53:56Z）。先の研究受取PR #1516は完了済みのまま維持し、原本・旧receiver/M・source/export/receive時刻を作り直さない。
+
+既存の予想原本はGit上のgzip/meta、Excel予想CSVは既存 `build-boat-data-site.yml` の90日artifact保持がある。`restore-daily-prediction-source.js` は `data/predictions` の原本へ戻す用途なので、今回の受信研究6fileには使わない。前勤務の研究CSVとreceiptのexact bytesはWorkの一時領域にあり、再生成で同じexport/receive時刻のbyte列が戻る保証はない。今回の保存対象は、検査済み `README.txt` / `SHA256SUMS` / `manifest.csv` / `research-ledger.csv` / `status.json` / **元 `receipt.json` の6fileだけ**。全予想/結果原本、private情報や他serviceへ対象を広げない。
+
+```mermaid
+flowchart LR
+    A[既存受信6fileと正規記録の外部receipt SHA] --> B[元receiptと5file hash・status identityを照合]
+    B --> C[新規別dirへ6fileをexact copyしてreadback]
+    C --> D[backup.jsonを最後に保存・SHAを外部記録]
+    D --> E[外部backup SHAで再照合し別の新規dirへ復元]
+    E --> F[6file全bytes readback一致・元receiptの時刻も保持]
+    F --> G[同host復元試験完了と独立長期保存を区別]
+```
+
+`scripts/excel-research-backup.cjs` はNode20以上・標準libraryと既存Git checkoutを用いるoffline CLI。旧 `verifyResearch` はreceipt無しのexact5file契約を守るため変更しない。新helperは、**正規の前回受取・独立照合記録にある外部receipt SHA256**を必須にして、receiptのversion/family/complete・source/ref/時刻・元5filehash/bytes・statusとのidentityを検査する。元receipt pinは元receiver code情報と5file記述を認証する根拠で、入力自身の再hashだけを独立した根拠へ置き換えない。元5fileのsemantic projectionや原JSONのbyte/hashを新たに再認証したとは呼ばず、既に検査された受信snapshotのbyte保存と復元だけを行う。研究・原本fetch/再生成・リンク取得・保存文言の実行は行わない。
+
+```powershell
+node scripts/excel-research-backup.cjs backup `
+  --repository-root '<固定backup code HEADの既存checkout>' `
+  --source-dir '<検査済み研究受信6fileの既存dir>' `
+  --output '<元dir/Git/旧managed rootと重複しない未作成保存dir>' `
+  --receipt-sha256 'bcc8fa06e008f8668ad841b08b7ff9d7a6d0d11ae47990b62924d36501819a23'
+
+node scripts/excel-research-backup.cjs restore `
+  --repository-root '<固定restore code HEADの既存checkout>' `
+  --backup-dir '<上で完成・検査した7fileの保存dir>' `
+  --output '<保存dirと重複しない別の未作成復元dir>' `
+  --manifest-sha256 '<backup結果を読戻し外部記録したbackupManifestSha256>'
+```
+
+上のreceipt pinは前勤務の同じsnapshot専用。元6fileは69093 bytesで、元receipt6199 bytesのSHAが `bcc8fa…19a23`、status SHA `ae45b85c82ea4a2fef394a7bc9fd260a2d594af6d115b5524ea239b27d7cee0b`、read ref `fcb98b1bf6a352a2e7097ffe31758b0f0c62d091`、producer code ref `2b229360de4ae48403a38ca740169cd438e42861`、元receiver ref `cdfb302ffd1a9ab118fd80bf848fce7f878449e1`。export `2026-11-21T20:28:56.900Z` と元receive `2026-11-22T00:18:02.052Z` は保持する。別snapshotへpinを流用せず、元receiptを現在HEADで再発行しない。
+
+backupは6fileをそのまま新規dirへcopyし、各fileを**保存先から読み戻して全bytes一致**を確認した後、最後に `backup.json`（`chappy-research-backup-v1`）を書く。manifestは元receipt SHA、元6fileのhash/bytes、旧source/read/producer/receiver/生成・受取時刻、現在backup code依存、UTC作成時刻と検査境界を持つ。backup結果の `backupManifestSha256` を同じIssue/PRへ保存・読戻しして外部期待値にする。7fileがあるだけで長期保存や復元成功としない。
+
+restoreは外部manifest SHAを必須にし、exact7fileとcomplete manifest・元receipt pin・元6filehash・保存identityを照合してから、**別の未作成dir**へ元6fileをcopy/readbackする。元 `receipt.json` は他5fileのreadback完了後に最後にexact copyし、新receiptを生成しない。復元dirは元6fileだけで、操作結果の `restore-verified`・新restore時刻/current code・全6hashはstdoutへ返す。呼出担当は結果を同じIssue/PRへ保存し、backupの保存完了とrestore試験成功を区別する。復元時刻を元receiveやreport鮮度へ書き込まない。現在backup/restoreの新時計はUTC `Z`、module fixture注入は区別し、CLIからclock/forceを指定できない。
+
+両操作は、公開repo originと実行中code・実際の全import依存10fileを現在固定HEADのblob/hash/bytesに照合する。過去の元receiver ref、backupしたrefと現在restore refは別記し、旧receipt/code記述を現在HEADの実行証拠へ読み替えない。source6fileとbackup7fileのexact集合、不正UTF8/JSON、元payload8MiB・receipt/backup metadata各128KiB上限、regular single-link fileを検査する。symlink/junction/hardlink入力、既存/部分dir、Git・元dirとの重複、予想marker/receipt/backupを持つmanaged root配下への出力を拒否する。新dirを排他確保し全fileを `wx` で書く。I/O中断・readback不一致は成功を返さず停止する。最後のmanifest/元receipt自体の書込・readback失敗では、そのfileが部分的に残る場合もある。部分dirは未完了として保持し、外部pinと全hashを再照合せずに消費しない。削除・上書き・自動fallbackはしない。敵対的な同時processや停電への永続性・改ざん防止保証ではない。
+
+今回実行できるのは、**同じ実行hostの別dirでの保存・byte復元試験**。独立した別媒体・長期保管先・保持期間・障害時の残存・Windows保存先は未確認で、同じhostの2copyを独立バックアップ成功とは呼ばない。`independentLongTermBackup=not_verified` と `windowsExcelRefresh=not_verified` を維持する。Git原本/過去予想/買い目/公式結果/採否/会計定義を変更せず、新しいstorage/service・Windows常駐agent・自動配送・定期タスク・有料契約・認証/公開処理を追加しない。必要な保存先は本人の既存環境が取得できた段階で確認する。
