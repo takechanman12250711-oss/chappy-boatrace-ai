@@ -110,13 +110,13 @@ test('M has exact 46/19 schemas with only six counts/five booleans typed and JSO
 });
 
 // Entirely synthetic saved-value fixture; no repository data or builder is read.
-test('v2 receiver verifies saved projection and exact six payload files, preserves seven received bytes and rejects legacy backup',t=>{
+test('v2 receiver verifies saved projection and exact six payload files, preserves seven received bytes for pinned backup',t=>{
   const f=fixture(t,true),original=Object.fromEntries(receiver.V2_FILES.map(n=>[n,fs.readFileSync(path.join(f.inputDir,n))]));
   const out=receiver.receiveResearch(f);assert.equal(out.version,receiver.V2_VERSION);assert.equal(out.producerContract,research.V2_VERSION);assert.deepEqual(out.rows,{research:4,manifest:14,sameStake:6});
   assert.equal(out.validation.allSixFilesSha256,true);assert.equal(out.validation.originalInputFilesRead,false);assert.equal(out.producerInputs[2].path,research.SAME_STAKE_PATH);
   for(const [name,bytes] of Object.entries(original))assert.deepEqual(fs.readFileSync(path.join(f.output,name)),bytes);
   assert.equal(fs.readdirSync(f.output).length,7);assert.equal(out.reportTimes.sameStakeGeneratedAt,f.extra.generatedAt);assert.equal(out.reportTimes.sameStakeActivatedAt,f.extra.activatedAt);
-  assert.throws(()=>require('./excel-research-backup.cjs').verifyReceived({sourceDir:f.output,receiptSha256:out.receiptSha256}),/exact_research_copy_file_set/);
+  const saved=require('./excel-research-backup.cjs').verifyReceived({sourceDir:f.output,receiptSha256:out.receiptSha256});assert.deepEqual(saved.receipt.rows,out.rows);assert.equal(Object.keys(saved.files).length,7);
 });
 test('unknown version or bad external identity pins never open the v2 comparison file',t=>{
   for(const change of ['hash','read','code','version']){
