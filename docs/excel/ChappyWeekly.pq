@@ -66,6 +66,39 @@ let
         {"races","hits","tickets","model_stake_yen","model_return_yen","saved_model_profit_yen","pending_races","refund_yen"},
         {"saved_hit_rate_pct","saved_roi_pct","comparison_roi_diff_pp","comparison_roi_diff_ci95_low_pp","comparison_roi_diff_ci95_high_pp"}, Receipt[rows][weekly]),
     manifest = ReadTable("manifest.csv", {"contract_version","source_repo","read_ref","read_ref_committed_at_utc","exported_at_utc","row_kind","item_path","git_blob","sha256","bytes","row_count","details_json"}, {"bytes","row_count"}, {}, Receipt[rows][manifest]),
+    ReportDescriptor = Status[files][#"saved-report.json"],
+    ReceivedReportDescriptor = Receipt[files][#"saved-report.json"],
+    ReportManifestRows = Table.SelectRows(manifest, each [item_path] = "saved-report.json"),
+    ReportManifest = Require(Table.RowCount(ReportManifestRows) = 1,
+        "Exactly one saved-report manifest row is required.", ReportManifestRows{0}),
+    ReportBytes = Binary.Buffer(File.Contents(Join("saved-report.json"))),
+    ReportSized = Require(IsHash(ReportDescriptor[sha256]) and
+        ReportDescriptor[sha256] = ReceivedReportDescriptor[sha256] and ReportDescriptor[sha256] = ReportManifest[sha256] and
+        ReportDescriptor[bytes] = ReceivedReportDescriptor[bytes] and ReportDescriptor[bytes] = ReportManifest[bytes] and
+        Binary.Length(ReportBytes) = ReportDescriptor[bytes] and
+        ReportManifest[contract_version] = Contract and ReportManifest[source_repo] = Repository and
+        ReportManifest[read_ref] = Status[readRef] and ReportManifest[read_ref_committed_at_utc] = Status[readCommittedAtUtc] and
+        ReportManifest[exported_at_utc] = Status[exportedAtUtc] and ReportManifest[row_kind] = "saved-input" and
+        ReportManifest[git_blob] = null and ReportManifest[row_count] = null and ReportManifest[details_json] = null,
+        "Saved report size, declared fingerprint or manifest identity differs; validate the weekly bundle again.", ReportBytes),
+    ReportRaw = Json.Document(ReportSized),
+    Report = Require(Value.Is(ReportRaw, type record), "The saved weekly report must be a record.", ReportRaw),
+    ForwardRaw = Report[holdPickupForward],
+    Forward = Require(Value.Is(Report[week], type record) and Value.Is(Report[chappy], type record) and
+        Value.Is(ForwardRaw, type record) and Value.Is(ForwardRaw[period], type record) and Value.Is(ForwardRaw[summary], type record) and
+        List.Contains({"collecting", "checkpoint-reached"}, ForwardRaw[status]) and
+        Report[generatedAt] = Status[reportGeneratedAt] and Report[chappy][ledgerGeneratedAt] = Status[chappyLedgerGeneratedAt] and
+        ForwardRaw[generatedAt] = Status[forwardGeneratedAt],
+        "Saved report/ledger/forward shape or generation times differ from the weekly status.", ForwardRaw),
+    // The condition consumes Forward even when the namespace is absent. Do not
+    // leave validation in an unused let binding: M evaluates values lazily.
+    SourceMetadata = if Record.HasFields(Forward, "sourceMetadata") then
+        Require(Value.Is(Forward[sourceMetadata], type record), "Saved forward sourceMetadata must be a record.", Forward[sourceMetadata]) else [],
+    ForwardMetadataFields = {"schemaVersion","id","usableForPrediction","automaticApplication","adoptionGate","prospectiveStartDate","variant","checkpointRaces","frozenModuleSha256","actualModuleSha256"},
+    forwardMetadata = #table(type table [field=text, recorded=logical, value_json=nullable text],
+        List.Transform(ForwardMetadataFields, (field) =>
+            let Recorded = Record.HasFields(SourceMetadata, field)
+            in {field, Recorded, if Recorded then Text.FromBinary(Json.FromValue(Record.Field(SourceMetadata, field)), TextEncoding.Utf8) else null})),
     receipt = #table(type table [field=text, value=nullable text], {
         {"contract", Receipt[producerContract]}, {"source_repository", Receipt[sourceRepository]},
         {"external_status_sha256", Receipt[statusSha256]}, {"read_ref", Receipt[readRef]}, {"producer_code_ref", Receipt[producerCodeRef]},
@@ -81,4 +114,4 @@ let
         {"refresh_hash_check", Receipt[refreshHashCheck]}, {"windows_excel_refresh", Receipt[windowsExcelRefresh]}
     })
 in
-    [weekly=weekly, manifest=manifest, receipt=receipt]
+    [weekly=weekly, manifest=manifest, receipt=receipt, forwardMetadata=forwardMetadata]

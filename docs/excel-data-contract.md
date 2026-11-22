@@ -405,7 +405,7 @@ node scripts/receive-excel-weekly-ledger.cjs `
 
 新dirの `receipt.json` は `chappy-weekly-receipt-v1`。元status/body/ref/各filehash、producer/source/受取時刻、6/14行、receiver code/M依存を持つ。受取時刻はsystem clockのUTC `Z`、module fixture注入は区別する。受取/Excel refresh時刻でreport/ledger/forwardの鮮度を更新しない。receiptの `complete` はoffline検査とcopy完了であり、実Excel・無人配送・実購入精算を意味しない。
 
-[`docs/excel/ChappyWeekly.pq`](excel/ChappyWeekly.pq) を、既存予想・13研究台帳とは別の空クエリ `ChappyWeekly` に貼る。`Root` は上の**検査済み専用dir**、`ExpectedStatusSha256` は同じ外部期待値にだけ差し替える。確認できていないWindows保存先やExcel版を決め打ちしない。返却recordの `weekly` / `manifest` / `receipt` を参照する別クエリ（例 `= ChappyWeekly[weekly]`）から表へ読み、二重にappend/集計しない。
+[`docs/excel/ChappyWeekly.pq`](excel/ChappyWeekly.pq) を、既存予想・13研究台帳とは別の空クエリ `ChappyWeekly` に貼る。`Root` は上の**検査済み専用dir**、`ExpectedStatusSha256` は同じ外部期待値にだけ差し替える。確認できていないWindows保存先やExcel版を決め打ちしない。返却recordの `weekly` / `manifest` / `receipt` と、後述の `forwardMetadata` を参照する別クエリ（例 `= ChappyWeekly[weekly]`）から表へ読み、二重にappend/集計しない。
 
 Mはreceipt/statusのversion・外部期待SHA・snapshot/ref/時刻/宣言hash・実bytes長・列順/件数を照合する。**M内でSHA256を再計算しない**。受取後に同じサイズでローカルfileを変更した場合など、暗号学的再検査はMの保証外なので、refresh前に元8fileを再検査して新しい専用dirへ受け取る。元/旧dirは保持し、同じ完成dirを上書きして再検査済みとしない。receipt fieldの自己申告だけを新しい信頼根拠へ昇格しない。
 
@@ -636,4 +636,28 @@ flowchart LR
 
 PR #1521時点の接続は **offline producer→検証受取→CSV / M入口 / 静的第6sheet** までで、当時はP1専用Actions artifact・研究/収集workflow・weekly・cronを変更せず、P2のActions自動生成も未接続だった。今回の保存研究v2→既存Actions jobの専用artifact接続は上節を参照する。無人配送・Windows/Power Query実refresh・P2全体の自動統合は引き続き未接続/未確認で、CSV生成・静的ブック・artifact保存の成功だけで自動取込完成とは報告しない。
 
-生成済みの週次Issueコメント・JSON・CSV・ブックは書き換えない。今後のコメントに保存metadataが加われば、その本文SHAは新しい値になる。既存の46列・6行CSV契約は維持し、`candidate_id` / `generation_commit` / `generation_run` の未記録をこのIDや現在HEADで埋めない。元JSONを保存する経路にはmetadataが残るが、CSV列への新規展開や仮説関連付けの完成は別の未完了工程である。既存週次workflow・頻度・原本/会計/公開条件を維持し、Workで実データの週次・forward集計を重ねない。
+生成済みの週次Issueコメント・JSON・CSV・ブックは書き換えない。今後のコメントに保存metadataが加われば、その本文SHAは新しい値になる。既存の46列・6行CSV契約は維持し、`candidate_id` / `generation_commit` / `generation_run` の未記録をこのIDや現在HEADで埋めない。保存JSON内のmetadataを別表へ表示するM入口を追加した（次節）。CSV列への新規展開や仮説関連付けの完成を意味せず、既存週次workflow・頻度・原本/会計/公開条件を維持し、Workで実データの週次・forward集計を重ねない。
+
+## P2週次：保存forward metadataの別表表示
+
+作業ID `staff-20261122T130100Z-p2-next`。開始baseは `346276a9d460c7ae44982027be586eb27c58271d`（2026-11-22T12:54:15Z）。[本人P2依頼](https://github.com/takechanman12250711-oss/chappy-boatrace-ai/issues/1503#issuecomment-7056621365)の未接続部分として、既存 `ChappyWeekly` の返却recordへ **`forwardMetadata`** を追加する。既存 `Root` / 外部 `ExpectedStatusSha256` / receipt / status / manifest を共有し、新しいpin・入力file・CSV列・静的ブックsheet・依存packageは追加しない。
+
+```mermaid
+flowchart LR
+    A[既存の検査済み週次snapshotと外部status pin] --> B[receipt/status/manifestの宣言hash・bytes・identity照合]
+    B --> C[saved-report.jsonの実bytes長と保存生成時刻を照合]
+    C --> D[holdPickupForward.sourceMetadataの固定10field]
+    D --> E[forwardMetadata別表へJSON text表示]
+```
+
+別クエリ `= ChappyWeekly[forwardMetadata]` から取り込む。列は **`field` text / `recorded` logical / `value_json` nullable text**。元 `saved-report.json` の **`holdPickupForward.sourceMetadata` 自身に存在する**次の10fieldを、この固定順で10行表示する。他namespace、forward直下、nested record、未知の追加fieldから値を拾わない。
+
+`schemaVersion` / `id` / `usableForPrediction` / `automaticApplication` / `adoptionGate` / `prospectiveStartDate` / `variant` / `checkpointRaces` / `frozenModuleSha256` / `actualModuleSha256`
+
+存在する値は `Json.FromValue` とUTF-8 decodeでJSON textへ直写し、型や意味を補正しない。明示nullは `recorded=true, value_json="null"`、欠測は `recorded=false, value_json=null`。falseは `false`、0は `0`、空文字は `""`、record/listもJSON textのまま保持する。元JSONの空白や数値字句まで同じという保証ではない。namespace自体のない旧snapshotは10行すべて欠測として正常に読める。namespaceが存在してrecord以外（null・logical・number・text・list）の場合は停止し、欠測の空recordへ置き換えない。
+
+新表の評価時は、必ず既存manifestから `saved-report.json` の行を一意に取り出し、saved-input種別・repo/contract/read ref/read commit時刻/export時刻・空のblob/row_count/detailsと、status/receiptのdescriptorを照合する。宣言SHA256の形式と三者一致、宣言bytes三者一致、実bytes長を検査したBufferだけをJSON解析し、report/chappy/forwardのrecord構造とstatusに保存された3生成時刻を照合する。これらの検査結果をmetadata参照の依存鎖で消費するため、Mの遅延評価で未使用の検査bindingだけが残らない。
+
+**MはSHA256を再計算しない**。元receiverの外部pin検証と、その後のローカルM refreshは別の信頼境界であり、同サイズ改変などの暗号学的な再検知は保証しない。ローカル変更後は従来どおりCLIで再検証し、新しい専用dirへ受け取る。JSON内の文字列や参照を実行・fetchせず、metadataのID・保存flag・checkpointを新candidate ID、現在の採用状態、生成commit/run、正式な未使用期間や本番予想への使用許可に読み替えない。
+
+検査は合成metadataを使う既存producer/receiver module fixture、同サイズ/再hash改変の停止、Microsoft Power Query parserの構文確認で行う。Mの列/allowlist/遅延評価の検査依存境界は独立ソースレビューで確認し、実評価テストと区別する。Windows ExcelでのM実評価・refresh・無人配送は別途未確認。旧 `weekly` / `manifest` / `receipt`、46列6行CSV、producer/receiver製品、静的ブック、既存workflowを変更せず、実原本の再export・週次/forward再集計・ブック再作成・研究採用は行わない。
