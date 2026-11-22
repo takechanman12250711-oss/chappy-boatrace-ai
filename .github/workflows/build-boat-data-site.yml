@@ -70,6 +70,10 @@ jobs:
             /scripts/report-input-projection.cjs
             /scripts/final-ticket-candidate-evaluator.cjs
             /js/prediction-calibration.js
+            /scripts/export-excel-research-ledger.cjs
+            /data/stats/theory-validation-phase7-lifecycle.json
+            /data/stats/theory-validation-phase8-cycle.json
+            /data/stats/remain-pickup-same-stake-shadow-report.json
       - uses: actions/setup-node@v4
         with:
           node-version: 20
@@ -94,5 +98,31 @@ jobs:
             ${{ runner.temp }}/chappy-excel-csv-artifact/status.json
             ${{ runner.temp }}/chappy-excel-csv-artifact/SHA256SUMS
             ${{ runner.temp }}/chappy-excel-csv-artifact/README.txt
+          retention-days: 90
+          if-no-files-found: error
+      - name: Export saved research v2 from the same fixed public snapshot
+        id: research
+        if: always() && !cancelled() && (steps.excel.outcome == 'success' || steps.excel.outcome == 'failure')
+        env:
+          SOURCE_REF: ${{ github.sha }}
+        run: >-
+          node scripts/export-excel-research-ledger.cjs
+          --repository-root "$GITHUB_WORKSPACE"
+          --input-root "$GITHUB_WORKSPACE"
+          --source-ref "$SOURCE_REF"
+          --output "$RUNNER_TEMP/chappy-excel-research-v2"
+          --saved-same-stake remain-pickup-same-stake-shadow-v1
+      - name: Save only the completed six-file research v2 bundle
+        if: always() && !cancelled() && steps.research.outcome == 'success'
+        uses: actions/upload-artifact@v4
+        with:
+          name: excel-research-v2-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/chappy-excel-research-v2/README.txt
+            ${{ runner.temp }}/chappy-excel-research-v2/SHA256SUMS
+            ${{ runner.temp }}/chappy-excel-research-v2/manifest.csv
+            ${{ runner.temp }}/chappy-excel-research-v2/research-ledger.csv
+            ${{ runner.temp }}/chappy-excel-research-v2/same-stake-ledger.csv
+            ${{ runner.temp }}/chappy-excel-research-v2/status.json
           retention-days: 90
           if-no-files-found: error

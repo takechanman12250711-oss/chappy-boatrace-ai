@@ -607,6 +607,33 @@ payload合計8MiB＋receipt128KiB、backup metadata128KiB、regular single-link�
 
 このcopyが同じhostやWorkの一時領域にある場合、独立した長期保管先とは限らない。`independentLongTermBackup=not_verified` / `windowsExcelRefresh=not_verified` を維持する。fixture合格、固定headでの実backup、実restore、外部期待値の保存確認は別工程。元予想・公式結果・買い目・会計・採用gate・研究封印・note/Xを変更せず、新workflow/job/cron・有料API・外部配信を追加しない。
 
-今回の接続は **offline producer→検証受取→CSV / M入口 / 静的第6sheet**。P1専用Actions artifact、研究/収集workflow、weekly、cronは変更しない。P2のActions自動生成・無人配送・Windows/Power Query実refreshは未接続/未確認であり、CSV生成や静的ブックの成功で自動取込完成とは報告しない。
+## P2保存研究v2：既存Actions jobから専用artifactへ保存
+
+作業ID `staff-20261122T085529Z-p2-remainder`。開始mainは `a510336738fd7210a780a7342aebe2fe317435e2`（2026-11-22T08:52:51Z）。[本人P2依頼](https://github.com/takechanman12250711-oss/chappy-boatrace-ai/issues/1503#issuecomment-7056621365)の未接続部分として、既存 `build-boat-data-site.yml` の **同じ `excel-csv` job** から、既存研究v2 producerを明示modeで呼ぶ。新workflow/job/cron・wrapper・計算器・認証・API依存は追加しない。既存P1の生成/保存とwriter job、週次集計・Issue投稿は維持する。
+
+```mermaid
+flowchart LR
+    A[既存runのgithub.sha] --> B[既存P1の生成・artifact保存]
+    B --> C[同じ固定refで保存研究v2を投影]
+    C --> D{研究stepが成功したか}
+    D -->|成功| E[専用exact6file artifactを90日保存]
+    D -->|失敗| F[jobへ失敗を残しpartialを保存しない]
+```
+
+既存sparse checkoutへ追加するのは `export-excel-research-ledger.cjs` と、保存済みphase7・phase8・同点数比較の3JSONだけ。producerが使う9つのcode依存は既存配置とこの追加で揃う。checkout/refと `SOURCE_REF` はともにrunの `github.sha`。`--repository-root` / `--input-root` に同じcheckout、`--output` にGit外の `$RUNNER_TEMP/chappy-excel-research-v2`、`--saved-same-stake remain-pickup-same-stake-shadow-v1` を渡す。後刻のmainへ入力を差し替えず、元3blobと実行codeのHEAD照合・既知契約・保存値の投影は既存producerが行う。原本・結果・予想の再生成や研究の再計算は行わない。
+
+研究stepはP1 uploadの後に置き、`always() && !cancelled() && (steps.excel.outcome == 'success' || steps.excel.outcome == 'failure')` で実行する。P1がblocked診断で失敗しても研究の投影は試みるが、setup/checkout未達等のskipped・未設定outcome・cancelledからは実行しない。研究失敗を `continue-on-error` で成功へ置き換えず、jobへ失敗として残す。P1の既存artifactは先に保存され、独立したwriterやWeeklyを研究stepの成功待ちにしない。**同じjobの10分上限は共有**するため、先行P1の時間切れやrun取消が起きた回に研究artifactが得られる保証はない。
+
+研究uploadは `always() && !cancelled() && steps.research.outcome == 'success'` のときだけ行う。保存名は **`excel-research-v2-<run_id>-<run_attempt>`**、保持90日、`if-no-files-found=error`。`README.txt` / `SHA256SUMS` / `manifest.csv` / `research-ledger.csv` / `same-stake-ledger.csv` / `status.json` のexact6を専用artifactへ保存し、P1のexact8file rootやartifact名に混ぜない。producer中断・欠損・検証失敗で残ったpartialを完成artifactとしてuploadしない。これは保存済み研究CSVのartifactであり、receiverの新receiptやbackup、静的ブックを同時に作る処理ではない。
+
+受取時の外部期待値は、同じrun/attemptの生成step stdoutに出る **`statusSha256` / `readRef` / `code.ref`** を、native workflow runのhead・step成功・artifactのID/名前/作成時刻/保持期限と照合して記録する。artifact自体のdigestとstatus.jsonのSHA256は別の値。ダウンロードしたstatusやchecksum内の値だけを外部pinの代わりにしない。元reportの生成commit/runは従来どおりnullで、native Actions runは今回の投影/保存の証拠として別に扱う。新runでexport時刻が変わっても、保存された回顧成果を新しい前向き成績や正式な未使用期間としない。
+
+既存v2の固定READMEには、producer契約を作成した時点の「Actions generation ... not connected or verified」という文言がある。**既存snapshotを受け取れる互換性のため本文は変更しない**。今回のActions接続実装と、各回の実行・保存成功は本節および同runの外部証拠で確認する。固定READMEの旧状況を、現在runの実行有無を判定する記録へ読み替えない。
+
+検証範囲はYAML構文、固定ref・依存集合・条件分岐・既存ブロック不変、および新run blockを使った合成Git fixtureの成功/欠損停止。実在3原本をWorkで再exportせず、前回の受取・6sheetブック・backup/restoreも再作成しない。main反映後に**既存push条件や定期予定で自然起動したrun**があれば、そのartifactを取得して実成功を別に確認する。手動dispatchを追加せず、実run未確認なら「接続実装済み・無人生成未確認」とする。
+
+この増分はActionsの既存保持先まで。Windows PCへの無人配送・自動DL・Excel開封/Power Query refresh、独立長期保管、P2週次との全体自動統合は未接続/未確認として残す。保存モデル値を実購入精算と混ぜず、元予想・公式結果・買い目・会計・採用gate・研究封印・note/X公開・価格は変更しない。
+
+PR #1521時点の接続は **offline producer→検証受取→CSV / M入口 / 静的第6sheet** までで、当時はP1専用Actions artifact・研究/収集workflow・weekly・cronを変更せず、P2のActions自動生成も未接続だった。今回の保存研究v2→既存Actions jobの専用artifact接続は上節を参照する。無人配送・Windows/Power Query実refresh・P2全体の自動統合は引き続き未接続/未確認で、CSV生成・静的ブック・artifact保存の成功だけで自動取込完成とは報告しない。
 
 生成済みの週次Issueコメント・JSON・CSV・ブックは書き換えない。今後のコメントに保存metadataが加われば、その本文SHAは新しい値になる。既存の46列・6行CSV契約は維持し、`candidate_id` / `generation_commit` / `generation_run` の未記録をこのIDや現在HEADで埋めない。元JSONを保存する経路にはmetadataが残るが、CSV列への新規展開や仮説関連付けの完成は別の未完了工程である。既存週次workflow・頻度・原本/会計/公開条件を維持し、Workで実データの週次・forward集計を重ねない。
