@@ -495,3 +495,36 @@ restoreは外部manifest SHAを必須にし、exact7fileとcomplete manifest・�
 両操作は、公開repo originと実行中code・実際の全import依存10fileを現在固定HEADのblob/hash/bytesに照合する。過去の元receiver ref、backupしたrefと現在restore refは別記し、旧receipt/code記述を現在HEADの実行証拠へ読み替えない。source6fileとbackup7fileのexact集合、不正UTF8/JSON、元payload8MiB・receipt/backup metadata各128KiB上限、regular single-link fileを検査する。symlink/junction/hardlink入力、既存/部分dir、Git・元dirとの重複、予想marker/receipt/backupを持つmanaged root配下への出力を拒否する。新dirを排他確保し全fileを `wx` で書く。I/O中断・readback不一致は成功を返さず停止する。最後のmanifest/元receipt自体の書込・readback失敗では、そのfileが部分的に残る場合もある。部分dirは未完了として保持し、外部pinと全hashを再照合せずに消費しない。削除・上書き・自動fallbackはしない。敵対的な同時processや停電への永続性・改ざん防止保証ではない。
 
 今回実行できるのは、**同じ実行hostの別dirでの保存・byte復元試験**。独立した別媒体・長期保管先・保持期間・障害時の残存・Windows保存先は未確認で、同じhostの2copyを独立バックアップ成功とは呼ばない。`independentLongTermBackup=not_verified` と `windowsExcelRefresh=not_verified` を維持する。Git原本/過去予想/買い目/公式結果/採否/会計定義を変更せず、新しいstorage/service・Windows常駐agent・自動配送・定期タスク・有料契約・認証/公開処理を追加しない。必要な保存先は本人の既存環境が取得できた段階で確認する。
+
+## P2保存研究・週次を同じ静的ブックで閲覧する
+
+本人の[研究台帳・週次レポート統合依頼](https://github.com/takechanman12250711-oss/chappy-boatrace-ai/issues/1503#issuecomment-7056621365)の閲覧入口。既存の別CSV/受取/MとP1予想ブックは維持し、`scripts/build-excel-p2-workbook.cjs` が保存済み研究5fileと週次8fileを既存 `verifyResearch` / `verifyWeekly` で検査して、**Dashboard / Research / ResearchManifest / Weekly / WeeklyManifest** の5シートへ写す。元CSVのheader・全行・元順序・全lexemeを文字列で保持し、manifestの異なる列契約を混ぜない。共通OOXML/排他writerはP1の `build-excel-workbook.cjs` を再利用する。Node20以上・標準library・既存Git checkoutだけを使い、追加のライブラリ・workflow・cron・サービスは不要。
+
+入力は元の完成済みexact5/8fileであり、受信後の `receipt.json` 付き6/9fileや任意のZIPを直接入力しない。実行時に研究の外部status SHA/read ref/producer code ref、週次の外部status SHA/read ref/producer code ref・comment ID/updated_at/body SHAをすべて明示する。正規の同Issue/PRへ保存された期待値を使い、入力自身の再hashを外部anchorへ読み替えない。別snapshotのpinは流用しない。研究13行と週次6行の検査済み保存bundle例:
+
+```powershell
+node scripts/build-excel-p2-workbook.cjs `
+  --research-input-dir '<検査済み研究5fileの既存dir>' `
+  --research-status-sha256 'ae45b85c82ea4a2fef394a7bc9fd260a2d594af6d115b5524ea239b27d7cee0b' `
+  --research-read-ref 'fcb98b1bf6a352a2e7097ffe31758b0f0c62d091' `
+  --research-code-ref '2b229360de4ae48403a38ca740169cd438e42861' `
+  --weekly-input-dir '<検査済み週次8fileの既存dir>' `
+  --weekly-status-sha256 '3885770cdcb9945fb67de8d98c5cf43161174bd37b51b84cde8bbb7ff38c3c5d' `
+  --weekly-read-ref '73af79c6708cad4f7b26f4b05e303b41eaf303a4' `
+  --weekly-code-ref 'd0ecd73c2636ec0287e174aa4031abf76d09d910' `
+  --weekly-comment-id '6904533594' `
+  --weekly-comment-updated-at '2026-11-16T01:09:21Z' `
+  --weekly-body-sha256 'b7ff4dfd30a21f1b7f361b94406d3778c309abeee38c34abafa30f6184c6a0b0' `
+  --builder-ref '<このcheckoutで検査した現在の40桁HEAD>' `
+  --output '<入力/Git/管理root外の未作成.xlsx>'
+```
+
+研究は62894 bytes（research-ledger.csv 13行×46列、manifest12行×19列）、週次は39075 bytes（weekly-ledger.csv 6行×46列、manifest14行×12列）の既存保存物。元13fileのhash/bytes・両statusの全保存値・期待pinを別namespaceでDashboardへ表示し、現在のbuilder HEAD/全15runtime import依存のblob/hash/bytesと新ブック生成時刻を別に記録する。Mは実importではなく、このCLIから読み込んだり実行したりしない。元の報告commit/runがnullならnullの表示を保ち、新しいbuilder refや生成時刻で埋めない。P7報告時刻の未記録とP6入力 `sourceGeneratedAt`、週次のreport/ledger/forward時刻も別に保つ。
+
+**同じブックへの配置は関連付けの確立ではない。** 元の研究にはtheory/candidate IDがあるが専用hypothesis_idはなく、今回の週次candidate_idは全空欄である。共有ID・未使用期間・同一点数比較・採用先を推測してjoinせず、`crossLedgerRelation=not-recorded-no-inference` を表示する。未記録の欄はそのまま残す。研究の棄却4/永久blocker8/過去wall採用1とnested STOPは別段階、週次・累計・forwardのmain/formation×baseline/dataは別の母数として保存する。保存model stake/return/profit/ROIを表示しても、合算・逆算・再評価・精算・本番採用を行わない。指示調のnextAction・handoff・参照URLも文字列として保持し、実行/アクセスしない。
+
+共通writerは全セルinlineStr、数式/リンク自動変換・外部関係・マクロ・接続なし。Excelの32767 UTF16文字とXML制約を超える値を切り捨てず停止し、64MiB以下の5 filtered worksheetを生成する。structured Excel Table・数値型計算・Power Query接続・自動更新は含まない。空欄/0/false、先頭0、安全化apostrophe・JSON表記を保持する。元CSVの欠測や未確定・未記録をブック生成で補完しない。
+
+出力直前に元13fileと実行codeを読み直し、全bytes/固定HEADが不変であることを照合する。出力は両入力/Git/予想marker/受信receipt/backup管理領域から分離した既存dir内の新規.xlsxだけ。symlink/junction・既存fileを拒否し、排他作成で競合fileを上書きしない。書込失敗時は今回所有して作り始めたpartialだけを削除する。敵対的な同時processや停電への永続性を保証するものではない。元13fileのcopy/再受取、元JSONのfetch/再研究、週次再集計、予想・結果・買い目・会計・採否の変更はしない。
+
+小合成fixtureで両family全cell/独立ZIP-XML readback、pin不一致/混入/途中変更/全runtime/出力競合を検査し、既存P1の9testも回帰確認する。実ブックは固定headから別に生成し、保存値を独立照合する。Windows Excelの実開封・保存/refresh・無人配送は実機接続後の検証が必要で、構文/CI/他readerの成功へ置き換えない。これはP2の静的閲覧入口であり、未記録の仮説連携・未使用期間比較や独立長期バックアップの完成ではない。
