@@ -1,5 +1,40 @@
 # Windows Excel分析台帳の入力契約（P0調査）
 
+## P1静的ブック：検査済み5CSVの文字列閲覧
+
+作業ID `staff-20261122T030436Z-excel-workbook`。[本人のP1・Excelダッシュボード依頼](https://github.com/takechanman12250711-oss/chappy-boatrace-ai/issues/1503#issuecomment-7056621365)のうち、既存5CSVから `.xlsx` を生成する入口を加える。作業開始mainは `72ed133e99fda9cecdbb9fcc697fd12a1a5e2a1e`（2026-11-22T03:01:05Z）。CSV生成・受取・Power Queryを作り直さず、`scripts/build-excel-workbook.cjs` が既存 `verifyBatch` を使って**展開済み8fileの1bundle**を読み取る。既存受取rootやreceipt付きfolderを直接渡さず、artifactの元8fileを入力にする。
+
+```mermaid
+flowchart LR
+    A[同じrunの元8fileと外部status SHA] --> B[既存receiverの全検査]
+    B --> C[固定builder refと実行code bytes照合]
+    C --> D[Dashboardと5CSVの静的閲覧sheet]
+    D --> E[入力とcodeを再検査]
+    E --> F[管理root・Git外へ新規xlsxを排他作成]
+```
+
+Node 20以上とGitだけを使う。npm/pip依存・新サービス・workflow・cronは追加しない。実行するhelperと `receive-excel-csv.cjs` のbytesが、指定した `--builder-ref` の同名Git blobと作業treeの両方に一致し、そのrepoのHEADが指定refであることを検査する。単に新しいrefの文字列を記録して、dirty codeを反映済みと扱わない。テストは小さい合成repoへ対象codeをcommitして実行できる。
+
+```sh
+node scripts/build-excel-workbook.cjs \
+  --input-dir /controlled/extracted-eight-file-batch \
+  --output /controlled/02_Excel分析/frozen-view.xlsx \
+  --status-sha256 <正規runログで確認した64桁SHA256> \
+  --source-ref <元データ40桁SHA> --code-ref <CSV生成code40桁SHA> \
+  --builder-ref <今回のhelperを含む固定HEAD40桁SHA> \
+  --date YYYYMMDD --run-id <元run番号> --run-attempt <元attempt>
+```
+
+`/controlled/...` は利用者の実パスではなく説明用の例。親folderは既存で、単独担当が管理するローカル領域を使う。入力内、Git管理下、既存Excel受取root、receipt/backup管理folder内への出力、既存file、symlink/junction経由のパスを拒否し、出力を上書きしない。元の8fileは書き換えず、作成直前に全bytesとcodeを再検査する。書込失敗時は今回新規作成した不完全fileだけを削除する。共有writerとの競合やWindowsのfile lock挙動を検証済みとする仕組みではない。
+
+ブックは `Dashboard` / `coverage` / `races` / `tickets` / `boats` / `manifest` の6閲覧sheetで、header固定とfilterを持つ。CSV全セルを**文字列**として保存し、元header・全行・順序・alias・区分・先頭0・ISO時刻・JSON・安全化apostrophe・空欄・`0`・`false`・負STの表記を維持する。Excelの15桁数値制限で元値を丸めず、空欄を0に変えない。数値計算用の型付き取込は既存Power Queryの別経路であり、このブックから成績を新計算しない。
+
+Dashboardには元statusの全field/診断・各表件数・source/code/run・元8fileのSHA256/bytes、ブック生成時刻とbuilder codeを載せる。元statusの `selectedAtUtc`、原本保存時刻、CSV生成/完了とブック生成時刻は別fieldのまま。各表の異なる母数、元の結果状態とCSV検査状態、欠測・除外を混合しない。`model-input-not-actual-purchase` は実購入損益ではなく、固定snapshotのpendingを今回の精算結果や最新状態へ読み替えない。精算・的中率・回収率・研究採用の再計算は行わない。
+
+Excelの1cell上限32767 UTF-16 code unit、不正XML文字・孤立surrogateは切り詰めず停止する。OOXMLのliteral `_xHHHH_`、CR/LF/tab、XML文字を元の文字列へ戻せるよう保存する。ZIP_STORED形式で最終64MiB以内に制限し、数式・外部link・macro・接続・自動refresh・Power Queryを生成しない。保存した公開出典URLもクリック可能な外部linkへ自動変換しない。
+
+検査は合成fixtureの全CSVcell読戻し、Python標準 `zipfile` のCRC検査・XML parserによるrelationship/part/文字列照合、改変拒否・パス保護・dirty code拒否・失敗時cleanupを既存軽量Phase5へ追加する。Pythonは検査側のみで、製品helperはNode/Git以外を要求しない。Linuxで正しいxlsxを生成しても、Windows Excelでの開閉・実表示・Power Query更新・PC配達は未確認のまま。次は既存Windows接続が使える時、同じ固定batchとブックを開き、6sheetの件数・出典SHA・空欄/0/false・保存後の再読込を照合する。
+
 [Issue #1503](https://github.com/takechanman12250711-oss/chappy-boatrace-ai/issues/1503) の本人依頼と、同Issueの[優先順位](https://github.com/takechanman12250711-oss/chappy-boatrace-ai/issues/1503#issuecomment-7056621365)・[Windows共通管理方針](https://github.com/takechanman12250711-oss/chappy-boatrace-ai/issues/1503#issuecomment-7056678270)に対応する。作業IDは `staff-20261121T125937Z-excel-data-contract`。
 
 調査の固定入力は [main `e31a5a3f1198b00bfe85e1ebd51074173065e7ab`](https://github.com/takechanman12250711-oss/chappy-boatrace-ai/tree/e31a5a3f1198b00bfe85e1ebd51074173065e7ab)（commit生成 2026-11-21 12:59:19 UTC / 21:59:19 JST）。以下の出典ファイルリンクはこのcommitに固定し、数・保存時刻も同commit時点の記録を指す。更新中のmainや当日の全開催の現在値へ読み替えない。
