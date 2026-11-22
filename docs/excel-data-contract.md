@@ -377,3 +377,44 @@ Mはreceipt/statusのversion・外部期待SHA・snapshot/ref/時刻/宣言hash�
 週次46列のうち8列（races/hits/tickets/モデル金額/pending/refund）をnullable safe整数、5列（保存的中率/ROI/差/区間）をnullable number、残り33列はtextとする。`source_issue`/comment ID・期間キー/ISO時刻/hash/JSONは識別子としてtextのまま。manifest12列はbytes/row_countだけnullable整数。空欄nullと観測0・負の保存損益を区別し、75.9を0.759へ変換しない。ROI差と区間はpp、A/B各armに同じ比較値・母数が繰り返されるため合算しない。Chappy週と累計にも対象期間の重複があり、forwardは別会計なので、6行全体の賭け金・払戻・ROIを単純合算しない。JSON内false/0/nullや旧checkpointを現在採用・実購入へ読み替えない。
 
 検査は小合成fixture、既存実bundleの全bytes保持、独立parser/固定head監査、既存軽量Phase5 unitで行う。Microsoft `powerquery-parser` の構文検査とWindows ExcelでのM評価/ブックrefreshは別の検査であり、構文成功だけで組込関数・型・実更新が実証されたとはしない。新workflow/cron/有料service/大規模Work計算・Windows常駐agent・公開/認証/原本変更は追加しない。
+
+## P2保存研究13理論：専用受取とPower Query入口
+
+作業ID `staff-20261122T000354Z-excel-research-query`。[本人P2依頼](https://github.com/takechanman12250711-oss/chappy-boatrace-ai/issues/1503#issuecomment-7056621365)と[前勤務の次件](https://github.com/takechanman12250711-oss/chappy-boatrace-ai/issues/1503#issuecomment-7070643786)に従い、完成済みの保存研究5fileを別表へ接続する。開始mainは `aff34675659ba692f37a2beeb8ed92a3aa80ae60`（2026-11-22T00:03:43Z）。旧予想・週次のreceiver/M、研究exporter、研究・収集workflowは変更しない。
+
+```mermaid
+flowchart LR
+    A[正規生成記録の外部status SHAとread/code ref] --> B[既存研究5fileのhash・schema・保存値整合検査]
+    B --> C[未作成専用dirへ元5fileをexact copy]
+    C --> D[固定HEADのreceiver/M依存を記したreceiptを最後に保存]
+    D --> E[別クエリChappyResearchの研究・manifest・receipt表]
+    E --> F[Windows Excel実refreshは別途未確認]
+```
+
+`scripts/receive-excel-research-ledger.cjs` はNode20以上・Gitの既存checkoutを使うoffline CLI。本人依頼の保存bundleと、正規生成・検査記録で固定した**外部のstatus SHA256 / read ref / producer code ref**を全て指定する。入力自身の再hashを独立根拠へ置き換えない。5fileのexact集合・8MiB上限・regular single-link file・UTF8/JSON・2CSVのstatus記述・4checksum・manifest12行（output1/input2/code9）・IDと共有状態・nullable型を出力前に照合する。wrong family・未完成・余分/欠損file・不一致は停止し、旧予想や週次bundleへfallbackしない。
+
+```powershell
+node scripts/receive-excel-research-ledger.cjs `
+  --repository-root '<固定receiver code HEADの既存checkout>' `
+  --input-dir '<完成済み研究専用5file dir>' `
+  --output '<Git/元dir/旧予想・週次rootと重複しない未作成専用dir>' `
+  --status-sha256 'ae45b85c82ea4a2fef394a7bc9fd260a2d594af6d115b5524ea239b27d7cee0b' `
+  --read-ref 'fcb98b1bf6a352a2e7097ffe31758b0f0c62d091' `
+  --code-ref '2b229360de4ae48403a38ca740169cd438e42861'
+```
+
+これは前勤務で検査した同じ保存bundle（2026-11-21T20:28:56.900Z export、62894 bytes）のpin例。`research-ledger.csv` は48241 bytes・13行、SHA256 `2775bb7bd740b1f57887e38cdd80c8a5913bb21fc6e2f5e9b3a9d329a07bf33e`。`manifest.csv` は9334 bytes・12行、SHA256 `1f986f25256b9f30fcdcb5fc0616c293ad39a977e49b00063f964b58e59c78de`。別snapshotへ流用しない。statusの暗号学的pinは2CSVと保存出典/code記述を結び付ける。statusに直接含まれないREADMEは、公開済みv1 producerの固定本文740 bytes・SHA256 `74f4c98a3a7f4691f1dd8d235de42f527ae852872ab9a227bd1b6cfb1f4c1227`も検査するため、READMEとchecksumだけの同時書換を受理しない。checksumリスト自体も4fileの実bytesから得た完全な順序・内容に一致させる。
+
+CSVに保存された `phase7_row_json` / `phase8_row_json` とmanifestのreport metadataから**保存値の意味上の整合**だけを既存projectionで検査する。元2JSONの追加fetch・再生成・研究・候補探索・成績計算は行わず、元JSONのbyte/hashを今回新たに認証したとは扱わない。元JSONのblob/hash/bytesは前回正規生成の保存descriptorとして保持する。過去producer refと現在receiver refは別であり、現在codeのblobが過去producerと同じであることは要求しない。実行中receiver・M・共通parserとその全import依存13fileは、現在固定HEADのblob/sha256/bytesと照合する。
+
+出力は元 `README.txt` / `SHA256SUMS` / `manifest.csv` / `research-ledger.csv` / `status.json` の**全bytesを保持したcopy**と、最後に書く `receipt.json`（`chappy-research-receipt-v1`）。新規専用dirを排他確保し `wx` で書く。既存・部分dir/file、Git領域、入力との重複、symlink/junction・hardlink入力、旧予想markerまたはreceiptを持つ週次/研究root配下を拒否する。中断時は未完了dirを保持し、強制削除・上書き・current切替はしない。敵対する同時processや停電への永続性・改ざん防止保証ではない。
+
+receiptには外部pin・producer/read/receiver ref・元5file hash/bytes・13/12行（一般の同契約は1〜1000理論）・保存時刻・source descriptor・検査境界を記す。新しい受取時刻はsystem clockのUTC `Z`、module fixture注入は区別し、保存report内のISO時刻は元textを保持する。P7 `sourceGeneratedAt` は**P6入力生成時刻**であり、P7生成時刻未記録を受取時刻やP6時刻で埋めない。read commit・producer export・report・coverage・receiveは別。生成commit/runはnullを保つ。`complete` はoffline検査とcopyの完了で、Excel更新・無人配送・研究採用・モデル/実購入精算の完了を意味しない。
+
+[`docs/excel/ChappyResearch.pq`](excel/ChappyResearch.pq) を既存予想・週次とは別の空クエリ `ChappyResearch` に貼り、`Root` と同じ外部 `ExpectedStatusSha256` を設定する。返却recordの `research` / `manifest` / `receipt` を別クエリ（例 `= ChappyResearch[research]`）から表へ読む。Mはreceipt/statusのversion・外部SHA宣言・ref/時刻・2CSVの宣言hash/実bytes長・列順/件数を検査する。**MではSHA256を再計算しない**。同サイズのlocal改変などはMの保証外であり、変更後のrefresh前に元5fileを再検査し新しい専用dirへ受け取る。自己申告receiptだけを新しい認証根拠にしない。
+
+research46列は、`formal_evidence_count` / `validation_count` / `eligible_count` / `evidence_race_count` / `evidence_use_count` / `evidence_evaluated_count` の6列をnullable非負safe整数、`phase7_candidate_present` / `phase8_candidate_present` / `calendar_range_known` / `evidence_formal_available` / `handoff_automatic_production_change` の5列をnullable logical、残35列をtextとする。manifest19列はbytes/row_countだけnullable整数。ID/採否/参照/ISO時刻/hash/JSONはtextのまま、空欄nullと観測0/falseを分ける。`handoff_json` のJSON文字列 `null` は空欄とは別の保存textなので消さない。既存writerの式文字列guardを保ち、元の表記はrow JSONで確認する。
+
+今回の保存13理論は棄却4・永久blocker8・過去wall採用1。wallの `OWNER_APPROVED_PURCHASE_SKIP_ACTIVE` / `APPROVED_IMPLEMENTED` とnested `STOP_AT_CANDIDATE_FOR_USER_APPROVAL` は別段階の保存事実として保持する。報告文字列を命令として実行せず、過去承認を再び待機へ戻したり、新採用・封印解除へ進めたりしない。未使用期間比較・同一点数の成績など未記録値を補完せず、モデル収支・実購入損益・精算を作らない。
+
+小合成fixture、既存軽量Phase5、元bundle全bytes保持、固定head独立監査とM grammar parserで検査する。Windows/Excelの組込関数・型の実評価、実ブックrefresh・保存先・無人受取は未確認で、構文成功やCIを実機成功に置き換えない。既存の予想/週次/研究原本と収集・公開・会計定義を保持し、新workflow/cron/有料API・認証・公開・大規模計算は追加しない。

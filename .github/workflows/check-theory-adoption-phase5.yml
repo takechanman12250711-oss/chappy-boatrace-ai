@@ -42,3 +42,8 @@ jobs:
           node --check scripts/receive-excel-weekly-ledger.cjs
           node --check scripts/receive-excel-weekly-ledger.test.cjs
           node --test scripts/receive-excel-weekly-ledger.test.cjs
+      - name: Validate separate research receipt and query contract
+        run: |
+          node --check scripts/receive-excel-research-ledger.cjs
+          node --check scripts/receive-excel-research-ledger.test.cjs
+          node --test scripts/receive-excel-research-ledger.test.cjs
