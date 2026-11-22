@@ -52,3 +52,8 @@ jobs:
           node --check scripts/excel-research-backup.cjs
           node --check scripts/excel-research-backup.test.cjs
           node --test scripts/excel-research-backup.test.cjs
+      - name: Validate frozen text workbook from a verified CSV bundle
+        run: |
+          node --check scripts/build-excel-workbook.cjs
+          node --check scripts/build-excel-workbook.test.cjs
+          node --test scripts/build-excel-workbook.test.cjs
