@@ -661,3 +661,13 @@ flowchart LR
 **MはSHA256を再計算しない**。元receiverの外部pin検証と、その後のローカルM refreshは別の信頼境界であり、同サイズ改変などの暗号学的な再検知は保証しない。ローカル変更後は従来どおりCLIで再検証し、新しい専用dirへ受け取る。JSON内の文字列や参照を実行・fetchせず、metadataのID・保存flag・checkpointを新candidate ID、現在の採用状態、生成commit/run、正式な未使用期間や本番予想への使用許可に読み替えない。
 
 検査は合成metadataを使う既存producer/receiver module fixture、同サイズ/再hash改変の停止、Microsoft Power Query parserの構文確認で行う。Mの列/allowlist/遅延評価の検査依存境界は独立ソースレビューで確認し、実評価テストと区別する。Windows ExcelでのM実評価・refresh・無人配送は別途未確認。旧 `weekly` / `manifest` / `receipt`、46列6行CSV、producer/receiver製品、静的ブック、既存workflowを変更せず、実原本の再export・週次/forward再集計・ブック再作成・研究採用は行わない。
+
+## P2静的ブック：保存forward metadataのDashboard表示
+
+作業ID `staff-20261122T155532Z-intake`、開始base `10041401a9959203b33058179701f5374bc3f860`（2026-11-22T14:52:37Z）。[本人P2依頼](https://github.com/takechanman12250711-oss/chappy-boatrace-ai/issues/1503#issuecomment-7056621365)に残る静的ブックの閲覧経路へ、上記M表と同じ保存10項目を追加する。既存 `build-excel-p2-workbook.cjs` のDashboard2列に `weekly.forwardMetadata.<field>.recorded` と `.value_json` の20行を表示する。新sheet・CSV列・pin・依存packageは追加せず、V1の5sheet/V2の6sheet、各version、旧CSV全セルを維持する。
+
+値は既存receiverが外部status pin、全file hash、元コメント、投影と照合した `saved-report.json` の `holdPickupForward.sourceMetadata` に限る。固定10項目のown fieldだけを読み、欠測は文字列 `false` と空欄、明示nullは文字列 `true` と `null`、false/0/空文字/配列/objectはJSON textで区別する。namespaceのない旧snapshotは全項目未記録、存在してnull・配列・他の非objectならブック生成を停止する。別namespace・未知field・nested値から不足項目を補完しない。JSONの字句・空白保存や候補IDへの関連付けを保証するものではない。
+
+追加行も既存のinlineStr writerを使い、式・リンク・JSON内の指示を実行しない。2台帳の再検証と全runtime bytesの終了前照合、排他的な新規出力を維持し、元snapshot/既存ブックは上書きしない。保存flag・checkpoint・IDを現在の採用状態や本番予想の利用許可へ読み替えず、モデル収支の再計算・実購入精算を行わない。
+
+検査は合成producer→receiver→xlsxのZIP/XML実読戻しで行い、旧5/6sheet・全CSVセル保持、20行と型/欠測の区別、未知field除外、不正namespaceと改変済みsaved-reportの拒否を確認する。実原本の再export・週次/研究再集計・既存実ブック再生成は行わない。Windows Excelでの開封/手動refresh・無人配送・P2全体の自動統合は未確認で、静的ブック生成の成功とは分ける。
