@@ -15,18 +15,19 @@ function reports(){
     validationHandoff:i===0?{productionAdoption:'STOP_AT_CANDIDATE_FOR_USER_APPROVAL',automaticProductionChange:false}:null,unknown:{missing:null,observed:false,count:0,instruction:'$(never execute)'}}));
   return {phase7:{schemaVersion:1,analysisId:'theory-validation-phase7-lifecycle-v1',sourceGeneratedAt:'2026-11-20T23:00:00+09:00',coreVersion:'saved',productionChanged:false,phaseComplete:true,summary:{theories:3},rows:rows7},phase8:{schemaVersion:1,analysisId:'theory-validation-phase8-cycle-v1',generatedAt:'2026-11-20T23:10:00+09:00',sourceCoverageGeneratedAt:'2026-11-20T13:00:00Z',coreVersion:'saved',productionChanged:false,phaseComplete:true,summary:{theories:3},rows:rows8}};
 }
-function fixture(t) {
+function fixture(t, v2 = false) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), '研究週次 book fixture ')), repositoryRoot = path.join(root, 'repo'); fs.mkdirSync(repositoryRoot);
   t.after(() => fs.rmSync(root, {recursive: true, force: true}));
   for (const relative of workbook.CODE_PATHS) { const file = path.join(repositoryRoot, relative); fs.mkdirSync(path.dirname(file), {recursive: true}); fs.copyFileSync(path.join(__dirname, '..', relative), file); }
-  const saved = reports();
+  const saved = reports(),extra=v2?savedSameStake(saved):null;
+  if(v2){const file=path.join(repositoryRoot,research.SAME_STAKE_PATH);fs.mkdirSync(path.dirname(file),{recursive:true});fs.writeFileSync(file,JSON.stringify(extra,null,2)+'\n');}
   saved.phase8.rows[0].candidateDiscovery.candidate.fixedDefinition += ' _x0041_ _x005F_x0041_ \t\r\n日本語🚤&<>';
   for (const [kind, relative] of Object.entries(research.SOURCE_PATHS)) { const file = path.join(repositoryRoot, relative); fs.mkdirSync(path.dirname(file), {recursive: true}); fs.writeFileSync(file, JSON.stringify(saved[kind], null, 2) + '\n'); }
   const git = args => execFileSync('git', ['-C', repositoryRoot, ...args], {encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe']}).trim();
   git(['init', '-q']); git(['remote', 'add', 'origin', 'https://github.com/' + research.SOURCE_REPOSITORY]); git(['add', '.']);
   git(['-c','user.name=P2 Workbook Fixture','-c','user.email=fixture@example.test','-c','commit.gpgsign=false','-c','core.hooksPath=/dev/null','commit','-qm','synthetic P2 workbook fixture']);
   const ref = git(['rev-parse', 'HEAD']), researchInputDir = path.join(root, 'research'), weeklyInputDir = path.join(root, 'weekly');
-  const r = research.exportLedger({repositoryRoot, inputRoot: repositoryRoot, sourceRef: ref, output: researchInputDir, exportedAt: TIME});
+  const r = research.exportLedger({repositoryRoot, inputRoot: repositoryRoot, sourceRef: ref, output: researchInputDir, exportedAt: TIME,...(v2?{savedSameStake:research.SAME_STAKE_VERSION}:{})});
   const metrics = {races:10,hits:3,hitRate:30,stakeYen:1000,returnYen:700,profitYen:-300,roi:70};
   const arm = {races:20,tickets:40,cost:4000,returned:3200,hits:3,hitRate:15,roi:80};
   const report = {generatedAt:'2026-11-16T01:09:17.539Z',week:{from:'20261109',to:'20261115'},
@@ -47,8 +48,10 @@ S='{http://schemas.openxmlformats.org/spreadsheetml/2006/main}'
 R='{http://schemas.openxmlformats.org/officeDocument/2006/relationships}'
 with zipfile.ZipFile(sys.argv[1]) as z:
  assert z.testzip() is None
- assert set(z.namelist())==set(['[Content_Types].xml','_rels/.rels','xl/workbook.xml','xl/_rels/workbook.xml.rels','xl/styles.xml']+['xl/worksheets/sheet%d.xml'%i for i in range(1,6)])
- assert len(z.namelist())==10
+ count=len(ET.fromstring(z.read('xl/workbook.xml')).find(S+'sheets'))
+ assert count in [5,6]
+ assert set(z.namelist())==set(['[Content_Types].xml','_rels/.rels','xl/workbook.xml','xl/_rels/workbook.xml.rels','xl/styles.xml']+['xl/worksheets/sheet%d.xml'%i for i in range(1,count+1)])
+ assert len(z.namelist())==5+count
  roots={name:ET.fromstring(z.read(name)) for name in z.namelist()}
  assert all(e.get('TargetMode')!='External' and e.tag not in [S+'f',S+'hyperlinks',S+'externalReferences',S+'connections'] for root in roots.values() for e in root.iter())
  result={}
@@ -147,3 +150,20 @@ test('CLI generates one static view and rejects missing, duplicate, unknown and 
   const args=Object.entries(keys).flatMap(([key,value])=>['--'+key,f[value]]),result=JSON.parse(execFileSync(process.execPath,[script,...args],{encoding:'utf8'}));assert.equal(result.status,'written');read(f.output);
   for(const bad of [[],args.slice(0,-1),[...args,'--builder-ref',f.builderRef],[...args,'--generated-at',TIME],[...args,'--publish','true']]) {const run=spawnSync(process.execPath,[script,...bad],{encoding:'utf8'});assert.equal(run.status,1);assert.equal(run.stdout,'');assert.match(run.stderr,/EXCEL_P2_WORKBOOK_FAILED/);assert.ok(!run.stderr.includes(f.root));}
 });
+
+// Entirely synthetic saved-value fixture; no repository data or builder is read.
+test('v2 adds one separate six-row text sheet while every original research and weekly cell stays unchanged',t=>{
+  const f=fixture(t,true),before=snapshot(f),result=workbook.buildP2Workbook(f),sheets=read(f.output);
+  assert.deepEqual(result.sheets,workbook.V2_SHEETS);assert.deepEqual(Object.keys(sheets),workbook.V2_SHEETS);assert.equal(result.version,workbook.V2_VERSION);
+  for(const [name,dir,file,headers] of [['Research',f.researchInputDir,'research-ledger.csv',research.HEADERS],['ResearchManifest',f.researchInputDir,'manifest.csv',research.MANIFEST_HEADERS],['Weekly',f.weeklyInputDir,'weekly-ledger.csv',weekly.HEADERS],['WeeklyManifest',f.weeklyInputDir,'manifest.csv',weekly.MANIFEST_HEADERS],['SameStake',f.researchInputDir,research.SAME_STAKE_FILE,research.SAME_STAKE_HEADERS]])assert.deepEqual(sheets[name],csvRows(dir,file,headers));
+  assert.equal(sheets.SameStake.length,7);assert.ok(sheets.SameStake.some(r=>r.includes('-43390')));assert.ok(sheets.SameStake.some(r=>r.includes('39.2')));assert.ok(sheets.Dashboard.some(r=>r.some(x=>x.includes('回顧分割監査'))));
+  assert.equal(result.research.rows.sameStake,6);assert.equal(result.adoptionChange,'none');unchanged(f,before);
+});
+function savedSameStake(data) {
+  const source=research.SAME_STAKE_PATH;
+  const p7={theoryId:'holdPickup',builder:'saved_holdPickup',candidate:{present:true,id:null},validationStatus:'HOLDOUT_VALIDATED',decisionStatus:'REJECTED',blockerCode:'REJECTED_HOLDOUT_ROI_WORSE',productionAdoptionStatus:'CURRENT_PRODUCTION_UNCHANGED',candidateAdoptionStatus:'NOT_ADOPTED',nextAllowedAction:'NONE_CANDIDATE_REJECTED',lastEvaluation:{cohort:source,fingerprint:'synthetic-frozen'},source:[source,'PR #863'],productionChanged:false};
+  const p8={theoryId:p7.theoryId,builder:p7.builder,decisionStatus:p7.decisionStatus,blockerCode:p7.blockerCode,productionAdoptionStatus:p7.productionAdoptionStatus,productionChanged:false,evidenceAccumulation:{raceCount:700,useCount:500,evaluatedCount:500,formalEvidenceAvailable:true},candidateDiscovery:{candidatePresent:true,candidate:{theoryId:'holdPickup',candidateId:'existing-remain-pickup-same-stake-v1',candidateFingerprint:'a'.repeat(64),sourceEvidence:[source,'PR #863'],discoveryPeriod:{sourceCohort:'synthetic retrospective split',calendarRangeKnown:false},dataCount:{formalEvidence:500,validation:102,eligible:null},antiPosthoc:{definitionFrozen:true,newThresholdInvented:false,mayRetestRejectedFingerprint:false,requiresChangedEvidenceBasisToReopen:true}}},eligibility:{state:'DUPLICATE_REJECTED'},nextAction:'NONE_REJECTED_FINGERPRINT_LOCKED',validationHandoff:null};
+  data.phase7.rows.push(p7);data.phase8.rows.push(p8);data.phase7.summary.theories++;data.phase8.summary.theories++;
+  const group=(n,cost)=>({A:{settledRaceCount:n,affectedRaceCount:2,hitCount:3,returnYen:700,rescueCount:0,lostHitCount:0,investmentYen:cost,hitRate:23.5,recoveryRate:41.2,profitYen:-41980},B:{settledRaceCount:n,affectedRaceCount:2,hitCount:3,returnYen:600,rescueCount:1,lostHitCount:1,investmentYen:cost,hitRate:23.5,recoveryRate:39.2,profitYen:-43390},delta:{hitCount:0,returnYen:-100,recoveryRatePoints:-2,rescueCount:1,lostHitCount:1}});
+  return {schemaVersion:1,version:research.SAME_STAKE_VERSION,generatedAt:'2001-09-08T21:50:46.986Z',activatedAt:'2001-09-01T10:19:20.000Z',status:'candidate-fails-retrospective-holdout-100',productionChanged:false,productionAUnchanged:true,automaticApplication:false,adoptionCandidate:false,usableForPrediction:false,actualPurchase:false,ticketCount:7,stakePerTicketYen:100,discoveryCount:100,holdoutGate:100,discovery:group(100,70000),holdout:group(102,71400),all:group(202,141400),candidateB:{description:'=synthetic candidate',removalGuard:'synthetic fixed guard',oddsUsed:false},decision:'reject-and-advance',methodology:{sourceTiming:'pre_deadline only',officialResultUse:'evaluation only',sameStake:true,sameTicketCount:true,noOutcomeBasedPerRaceSelection:true,warning:'synthetic retrospective split'},unknownRoot:{none:null,observed:false,count:0,instruction:'$(never execute)'}};
+}
