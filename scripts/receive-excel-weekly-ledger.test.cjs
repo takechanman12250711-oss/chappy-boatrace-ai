@@ -5,7 +5,7 @@ const {execFileSync}=require('node:child_process');
 const receiver=require('./receive-excel-weekly-ledger.cjs'),weekly=require('./export-excel-weekly-ledger.cjs');
 const {sha256}=require('./export-excel-csv.cjs');
 const TIME='2026-11-21T23:01:02.000Z',ID='6904533594';
-function fixture(t){
+function fixture(t,changeReport=()=>{}){
   const root=fs.mkdtempSync(path.join(os.tmpdir(),'週次 query fixture ')),repositoryRoot=path.join(root,'repo');fs.mkdirSync(repositoryRoot);
   t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
   for(const relative of receiver.CODE_PATHS){const full=path.join(repositoryRoot,relative);fs.mkdirSync(path.dirname(full),{recursive:true});fs.copyFileSync(path.join(__dirname,'..',relative),full);}
@@ -19,6 +19,7 @@ function fixture(t){
     holdPickupForward:{status:'checkpoint-reached',period:{from:'20261029',to:'20261115',days:18,races:20,remainingToCheckpoint:0},generatedAt:'2026-11-16T01:09:04.587Z',
       summary:{main:{baseline:arm,data:{...arm,roi:75,returned:3000},roiDiff:-5,roiDiffCi95:{low:-19.4,high:14.8}},formation:{baseline:arm,data:arm,roiDiff:0,roiDiffCi95:{low:0,high:0}}}},
     boatraceEv:{notFlattened:true}};
+  changeReport(report);
   const body='Saved weekly.\n\n<details><summary>集計データ（JSON）</summary>\n\n```json\n'+JSON.stringify(report)+'\n```\n</details>\n';
   const comment={id:Number(ID),url:'https://api.github.com/repos/'+weekly.SOURCE_REPOSITORY+'/issues/comments/'+ID,issue_url:'https://api.github.com/repos/'+weekly.SOURCE_REPOSITORY+'/issues/1442',html_url:'https://github.com/'+weekly.SOURCE_REPOSITORY+'/issues/1442#issuecomment-'+ID,user:{login:'github-actions[bot]',type:'Bot'},created_at:'2026-11-16T01:09:21Z',updated_at:'2026-11-16T01:09:21Z',body};
   const sourceComment=path.join(root,'source.json');fs.writeFileSync(sourceComment,JSON.stringify(comment,null,2)+'\n');
@@ -46,6 +47,36 @@ test('saved null, zero, negative profit, percentages and pp remain exact text/JS
   assert.equal(rows[0].saved_model_profit_yen,'-300');assert.equal(rows[1].saved_model_profit_yen,'0');assert.equal(rows[1].period_from,'');assert.equal(rows[2].saved_model_profit_yen,'');
   assert.equal(rows[2].saved_roi_pct,'80');assert.equal(rows[3].saved_roi_pct,'75');assert.equal(rows[2].comparison_roi_diff_pp,'-5');assert.equal(rows[2].comparison_roi_diff_ci95_low_pp,'-19.4');assert.equal(rows[4].comparison_roi_diff_ci95_low_pp,'0');
   assert.deepEqual(JSON.parse(rows[1].saved_row_json).extra,{zero:0,observed:false,missing:null,instruction:'$(never execute)'});assert.equal(rows[0].source_issue,'1442');assert.equal(rows[0].source_comment_id,ID);
+});
+test('synthetic saved forward metadata survives pinned producer/receiver without changing the 46-column six-row ledger',t=>{
+  const metadata={schemaVersion:0,id:'',usableForPrediction:false,automaticApplication:false,adoptionGate:null,prospectiveStartDate:'2026-11-22',
+    variant:{empty:'',zero:0,no:false,missing:null,instruction:'$(never execute)'},checkpointRaces:0,frozenModuleSha256:[],actualModuleSha256:['a',null,false,0],
+    unknown:{mustRemainSavedOnly:true},candidate_id:'must not fill the CSV'};
+  const f=fixture(t,report=>{report.holdPickupForward.sourceMetadata=metadata;report.sourceMetadata={id:'wrong namespace'};report.holdPickupForward.id='wrong level';});
+  const received=receiver.receiveWeekly(f),reportBytes=fs.readFileSync(path.join(f.output,'saved-report.json'));
+  assert.deepEqual(JSON.parse(reportBytes).holdPickupForward.sourceMetadata,metadata);
+  for(const name of receiver.FILES)assert.deepEqual(fs.readFileSync(path.join(f.output,name)),fs.readFileSync(path.join(f.inputDir,name)));
+  const status=JSON.parse(fs.readFileSync(path.join(f.output,'status.json'))),manifest=receiver.parseCsv(fs.readFileSync(path.join(f.output,'manifest.csv')),weekly.MANIFEST_HEADERS);
+  const saved=manifest.filter(row=>row.item_path==='saved-report.json');assert.equal(saved.length,1);assert.equal(saved[0].row_kind,'saved-input');
+  for(const descriptor of [received.files['saved-report.json'],status.files['saved-report.json']]){assert.equal(descriptor.sha256,sha256(reportBytes));assert.equal(descriptor.bytes,reportBytes.length);}
+  assert.equal(saved[0].sha256,sha256(reportBytes));assert.equal(saved[0].bytes,String(reportBytes.length));
+  assert.equal(status.reportGeneratedAt,f.report.generatedAt);assert.equal(status.chappyLedgerGeneratedAt,f.report.chappy.ledgerGeneratedAt);assert.equal(status.forwardGeneratedAt,f.report.holdPickupForward.generatedAt);
+  const rows=receiver.parseCsv(fs.readFileSync(path.join(f.output,'weekly-ledger.csv')),weekly.HEADERS);assert.equal(weekly.HEADERS.length,46);assert.equal(rows.length,6);
+  for(const row of rows){assert.equal(row.candidate_id,'');assert.equal(row.generation_commit,'');assert.equal(row.generation_run,'');assert.equal(row.adoption_status,'not-established-by-weekly-snapshot');assert.equal(Object.hasOwn(JSON.parse(row.saved_row_json),'sourceMetadata'),false);}
+  assert.equal(status.code.files.length,10);assert.equal(received.receiverCode.files.length,12);assert.equal(received.windowsExcelRefresh,'not_verified');
+});
+test('legacy absence and explicit saved metadata null remain distinct in received JSON',t=>{
+  for(const present of [false,true]){
+    const f=fixture(t,report=>{if(present)report.holdPickupForward.sourceMetadata={id:null};});receiver.receiveWeekly(f);
+    const forward=JSON.parse(fs.readFileSync(path.join(f.output,'saved-report.json'))).holdPickupForward;
+    assert.equal(Object.hasOwn(forward,'sourceMetadata'),present);if(present){assert.equal(Object.hasOwn(forward.sourceMetadata,'id'),true);assert.equal(forward.sourceMetadata.id,null);assert.equal(Object.hasOwn(forward.sourceMetadata,'schemaVersion'),false);}
+  }
+});
+test('same-size metadata edits fail external hash and even rehashed reports fail the saved source projection',t=>{
+  const f=fixture(t,report=>{report.holdPickupForward.sourceMetadata={id:'saved-a'};});
+  const reportPath=path.join(f.inputDir,'saved-report.json'),original=fs.readFileSync(reportPath),changed=Buffer.from(original.toString().replace('saved-a','saved-b'));
+  assert.equal(changed.length,original.length);fs.writeFileSync(reportPath,changed);assert.throws(()=>receiver.receiveWeekly(f),/payload_fingerprint/);
+  fs.writeFileSync(reportPath,original);resign(f,b=>{b['saved-report.json']=changed;});assert.throws(()=>receiver.receiveWeekly(f),/saved_report_copy/);assert.equal(fs.existsSync(f.output),false);
 });
 test('receipt UTC is canonical Z even for an explicitly offset fixture clock; source timestamps are unchanged',t=>{
   const f=fixture(t),out=receiver.receiveWeekly({...f,receivedAtUtc:'2026-11-22T08:01:02+09:00'});
