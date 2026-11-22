@@ -13,20 +13,21 @@ function reports(){
     validationHandoff:i===0?{productionAdoption:'STOP_AT_CANDIDATE_FOR_USER_APPROVAL',automaticProductionChange:false}:null,unknown:{missing:null,observed:false,count:0,instruction:'$(never execute)'}}));
   return {phase7:{schemaVersion:1,analysisId:'theory-validation-phase7-lifecycle-v1',sourceGeneratedAt:'2026-11-20T23:00:00+09:00',coreVersion:'saved',productionChanged:false,phaseComplete:true,summary:{theories:3},rows:rows7},phase8:{schemaVersion:1,analysisId:'theory-validation-phase8-cycle-v1',generatedAt:'2026-11-20T23:10:00+09:00',sourceCoverageGeneratedAt:'2026-11-20T13:00:00Z',coreVersion:'saved',productionChanged:false,phaseComplete:true,summary:{theories:3},rows:rows8}};
 }
-function fixture(t){
+function fixture(t,v2=false){
   const root=fs.mkdtempSync(path.join(os.tmpdir(),'研究 query fixture ')),repositoryRoot=path.join(root,'repo');fs.mkdirSync(repositoryRoot);t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
   for(const relative of receiver.CODE_PATHS){const full=path.join(repositoryRoot,relative);fs.mkdirSync(path.dirname(full),{recursive:true});fs.copyFileSync(path.join(__dirname,'..',relative),full);}
-  const data=reports();for(const[k,relative]of Object.entries(research.SOURCE_PATHS)){const full=path.join(repositoryRoot,relative);fs.mkdirSync(path.dirname(full),{recursive:true});fs.writeFileSync(full,JSON.stringify(data[k],null,2)+'\n');}
+  const data=reports(),extra=v2?savedSameStake(data):null;if(v2){const file=path.join(repositoryRoot,research.SAME_STAKE_PATH);fs.mkdirSync(path.dirname(file),{recursive:true});fs.writeFileSync(file,JSON.stringify(extra,null,2)+'\n');}for(const[k,relative]of Object.entries(research.SOURCE_PATHS)){const full=path.join(repositoryRoot,relative);fs.mkdirSync(path.dirname(full),{recursive:true});fs.writeFileSync(full,JSON.stringify(data[k],null,2)+'\n');}
   const git=args=>execFileSync('git',['-C',repositoryRoot,...args],{encoding:'utf8',stdio:['ignore','pipe','pipe']}).trim();git(['init','-q']);git(['remote','add','origin','https://github.com/'+research.SOURCE_REPOSITORY]);
   const commit=()=>{git(['add','.']);git(['-c','user.name=Research Query Fixture','-c','user.email=fixture@example.test','-c','commit.gpgsign=false','-c','core.hooksPath=/dev/null','commit','-qm','synthetic research query']);return git(['rev-parse','HEAD']);};
-  const readRef=commit(),inputDir=path.join(root,'input'),status=research.exportLedger({repositoryRoot,inputRoot:repositoryRoot,sourceRef:readRef,output:inputDir,exportedAt:TIME});
-  return {root,repositoryRoot,git,commit,data,inputDir,output:path.join(root,'received'),statusSha256:status.statusSha256,readRef,codeRef:readRef,receivedAtUtc:TIME};
+  const readRef=commit(),inputDir=path.join(root,'input'),status=research.exportLedger({repositoryRoot,inputRoot:repositoryRoot,sourceRef:readRef,output:inputDir,exportedAt:TIME,...(v2?{savedSameStake:research.SAME_STAKE_VERSION}:{})});
+  return {root,repositoryRoot,git,commit,data,extra,inputDir,output:path.join(root,'received'),statusSha256:status.statusSha256,readRef,codeRef:readRef,receivedAtUtc:TIME};
 }
 function resign(f,mutate){
-  const b=Object.fromEntries(receiver.FILES.map(n=>[n,fs.readFileSync(path.join(f.inputDir,n))]));mutate(b);
+  const fileNames=receiver.filesForVersion(JSON.parse(fs.readFileSync(path.join(f.inputDir,'status.json'))).version);
+  const b=Object.fromEntries(fileNames.map(n=>[n,fs.readFileSync(path.join(f.inputDir,n))]));mutate(b);
   const s=JSON.parse(b['status.json']);for(const n of Object.keys(s.files))s.files[n]={bytes:b[n].length,sha256:sha256(b[n])};
-  b['status.json']=Buffer.from(JSON.stringify(s,null,2)+'\n');b.SHA256SUMS=Buffer.from(receiver.FILES.filter(n=>n!=='SHA256SUMS').map(n=>`${sha256(b[n])}  ${n}\n`).join(''));
-  for(const n of receiver.FILES)fs.writeFileSync(path.join(f.inputDir,n),b[n]);f.statusSha256=sha256(b['status.json']);
+  b['status.json']=Buffer.from(JSON.stringify(s,null,2)+'\n');b.SHA256SUMS=Buffer.from(fileNames.filter(n=>n!=='SHA256SUMS').map(n=>`${sha256(b[n])}  ${n}\n`).join(''));
+  for(const n of fileNames)fs.writeFileSync(path.join(f.inputDir,n),b[n]);f.statusSha256=sha256(b['status.json']);
 }
 function changeRows(b,mutate){const rows=receiver.parseCsv(b['research-ledger.csv'],research.HEADERS);mutate(rows);b['research-ledger.csv']=Buffer.from(csv(research.HEADERS,rows,research.OUTPUT_BYTES));}
 test('pinned research copies all five exact files, proves 13 runtime dependencies and writes receipt last',t=>{
@@ -103,7 +104,44 @@ test('standalone CLI uses system UTC and rejects force/clock/duplicate options w
 });
 test('M has exact 46/19 schemas with only six counts/five booleans typed and JSON/ISO/IDs retained as text',()=>{
   const m=fs.readFileSync(path.join(__dirname,'../docs/excel/ChappyResearch.pq'),'utf8'),list=s=>[...s.matchAll(/"([a-z0-9_]+)"/g)].map(x=>x[1]);
-  const calls=[...m.matchAll(/ReadTable\("([^\"]+)", \{([^}]+)\},\s*\{([^}]*)\},\s*\{([^}]*)\}/g)];assert.equal(calls.length,2);assert.equal(calls[0][1],'research-ledger.csv');assert.deepEqual(list(calls[0][2]),research.HEADERS);assert.deepEqual(list(calls[0][3]),receiver.INTEGERS);assert.deepEqual(list(calls[0][4]),receiver.BOOLEANS);
-  assert.deepEqual(list(calls[1][2]),research.MANIFEST_HEADERS);assert.deepEqual(list(calls[1][3]),['bytes','row_count']);assert.deepEqual(list(calls[1][4]),[]);assert.equal(research.HEADERS.length-receiver.INTEGERS.length-receiver.BOOLEANS.length,35);
+  const calls=[...m.matchAll(/ReadTable\("([^\"]+)", \{([^}]+)\},\s*\{([^}]*)\},\s*\{([^}]*)\}/g)];assert.equal(calls.length,3);assert.equal(calls[0][1],'research-ledger.csv');assert.deepEqual(list(calls[0][2]),research.HEADERS);assert.deepEqual(list(calls[0][3]),receiver.INTEGERS);assert.deepEqual(list(calls[0][4]),receiver.BOOLEANS);
+  assert.deepEqual(list(calls[1][2]),research.MANIFEST_HEADERS);assert.deepEqual(list(calls[1][3]),['bytes','row_count']);assert.deepEqual(list(calls[1][4]),[]);assert.deepEqual(list(calls[2][2]),research.SAME_STAKE_HEADERS);assert.deepEqual(list(calls[2][3]),research.SAME_STAKE_INTEGERS);assert.deepEqual(list(calls[2][4]),research.SAME_STAKE_BOOLEANS);assert.equal(research.HEADERS.length-receiver.INTEGERS.length-receiver.BOOLEANS.length,35);
   assert.match(m,/does not hash bytes/);assert.match(m,/SET_TRUSTED_RESEARCH_STATUS_SHA256/);assert.match(m,/if value = "" then null else value/);assert.doesNotMatch(m,/Web\.Contents|Expression\.Evaluate|Percentage\.Type|Date\.From|Table\.Combine|current\.json/);
 });
+
+// Entirely synthetic saved-value fixture; no repository data or builder is read.
+test('v2 receiver verifies saved projection and exact six payload files, preserves seven received bytes and rejects legacy backup',t=>{
+  const f=fixture(t,true),original=Object.fromEntries(receiver.V2_FILES.map(n=>[n,fs.readFileSync(path.join(f.inputDir,n))]));
+  const out=receiver.receiveResearch(f);assert.equal(out.version,receiver.V2_VERSION);assert.equal(out.producerContract,research.V2_VERSION);assert.deepEqual(out.rows,{research:4,manifest:14,sameStake:6});
+  assert.equal(out.validation.allSixFilesSha256,true);assert.equal(out.validation.originalInputFilesRead,false);assert.equal(out.producerInputs[2].path,research.SAME_STAKE_PATH);
+  for(const [name,bytes] of Object.entries(original))assert.deepEqual(fs.readFileSync(path.join(f.output,name)),bytes);
+  assert.equal(fs.readdirSync(f.output).length,7);assert.equal(out.reportTimes.sameStakeGeneratedAt,f.extra.generatedAt);assert.equal(out.reportTimes.sameStakeActivatedAt,f.extra.activatedAt);
+  assert.throws(()=>require('./excel-research-backup.cjs').verifyReceived({sourceDir:f.output,receiptSha256:out.receiptSha256}),/exact_research_copy_file_set/);
+});
+test('unknown version or bad external identity pins never open the v2 comparison file',t=>{
+  for(const change of ['hash','read','code','version']){
+    const f=fixture(t,true);
+    if(change==='version')resign(f,b=>{const s=JSON.parse(b['status.json']);s.version='unrecognised-v3';b['status.json']=Buffer.from(JSON.stringify(s)+'\n');});
+    const opened=[],open=fs.openSync;fs.openSync=(file,...args)=>{opened.push(String(file));return open(file,...args);};
+    try{assert.throws(()=>receiver.verifyResearch({...f,...(change==='hash'?{statusSha256:'f'.repeat(64)}:change==='read'?{readRef:'f'.repeat(40)}:change==='code'?{codeRef:'f'.repeat(40)}:{})}));}finally{fs.openSync=open;}
+    assert.deepEqual(opened.map(p=>path.basename(p)),['status.json']);assert.equal(fs.existsSync(f.output),false);
+  }
+});
+test('v2 rehashed duplicate arms, changed flat values, unsafe raw report and broken lineage cannot pass',t=>{
+  const mutations=[
+    b=>{const r=receiver.parseCsv(b[research.SAME_STAKE_FILE],research.SAME_STAKE_HEADERS);r[1]={...r[0]};b[research.SAME_STAKE_FILE]=Buffer.from(csv(research.SAME_STAKE_HEADERS,r,research.OUTPUT_BYTES));},
+    b=>{const r=receiver.parseCsv(b[research.SAME_STAKE_FILE],research.SAME_STAKE_HEADERS);r[0].saved_roi_pct='0.412';b[research.SAME_STAKE_FILE]=Buffer.from(csv(research.SAME_STAKE_HEADERS,r,research.OUTPUT_BYTES));},
+    b=>{const m=receiver.parseCsv(b['manifest.csv'],research.MANIFEST_HEADERS),r=m.find(x=>x.item_path===research.SAME_STAKE_PATH),j=JSON.parse(r.details_json);j.actualPurchase=true;r.details_json=JSON.stringify(j);b['manifest.csv']=Buffer.from(csv(research.MANIFEST_HEADERS,m,research.OUTPUT_BYTES));},
+    b=>changeRows(b,r=>{const h=r.find(x=>x.theory_id==='holdPickup'),j=JSON.parse(h.phase8_row_json);j.candidateDiscovery.candidate.sourceEvidence=['unrelated'];h.phase8_row_json=JSON.stringify(j);})
+  ];
+  for(const mutate of mutations){const f=fixture(t,true);resign(f,mutate);assert.throws(()=>receiver.receiveResearch(f));assert.equal(fs.existsSync(f.output),false);}
+  const f=fixture(t,true);fs.unlinkSync(path.join(f.inputDir,research.SAME_STAKE_FILE));assert.throws(()=>receiver.verifyResearch(f),/exact_research_bundle/);
+});
+function savedSameStake(data) {
+  const source=research.SAME_STAKE_PATH;
+  const p7={theoryId:'holdPickup',builder:'saved_holdPickup',candidate:{present:true,id:null},validationStatus:'HOLDOUT_VALIDATED',decisionStatus:'REJECTED',blockerCode:'REJECTED_HOLDOUT_ROI_WORSE',productionAdoptionStatus:'CURRENT_PRODUCTION_UNCHANGED',candidateAdoptionStatus:'NOT_ADOPTED',nextAllowedAction:'NONE_CANDIDATE_REJECTED',lastEvaluation:{cohort:source,fingerprint:'synthetic-frozen'},source:[source,'PR #863'],productionChanged:false};
+  const p8={theoryId:p7.theoryId,builder:p7.builder,decisionStatus:p7.decisionStatus,blockerCode:p7.blockerCode,productionAdoptionStatus:p7.productionAdoptionStatus,productionChanged:false,evidenceAccumulation:{raceCount:700,useCount:500,evaluatedCount:500,formalEvidenceAvailable:true},candidateDiscovery:{candidatePresent:true,candidate:{theoryId:'holdPickup',candidateId:'existing-remain-pickup-same-stake-v1',candidateFingerprint:'a'.repeat(64),sourceEvidence:[source,'PR #863'],discoveryPeriod:{sourceCohort:'synthetic retrospective split',calendarRangeKnown:false},dataCount:{formalEvidence:500,validation:102,eligible:null},antiPosthoc:{definitionFrozen:true,newThresholdInvented:false,mayRetestRejectedFingerprint:false,requiresChangedEvidenceBasisToReopen:true}}},eligibility:{state:'DUPLICATE_REJECTED'},nextAction:'NONE_REJECTED_FINGERPRINT_LOCKED',validationHandoff:null};
+  data.phase7.rows.push(p7);data.phase8.rows.push(p8);data.phase7.summary.theories++;data.phase8.summary.theories++;
+  const group=(n,cost)=>({A:{settledRaceCount:n,affectedRaceCount:2,hitCount:3,returnYen:700,rescueCount:0,lostHitCount:0,investmentYen:cost,hitRate:23.5,recoveryRate:41.2,profitYen:-41980},B:{settledRaceCount:n,affectedRaceCount:2,hitCount:3,returnYen:600,rescueCount:1,lostHitCount:1,investmentYen:cost,hitRate:23.5,recoveryRate:39.2,profitYen:-43390},delta:{hitCount:0,returnYen:-100,recoveryRatePoints:-2,rescueCount:1,lostHitCount:1}});
+  return {schemaVersion:1,version:research.SAME_STAKE_VERSION,generatedAt:'2001-09-08T21:50:46.986Z',activatedAt:'2001-09-01T10:19:20.000Z',status:'candidate-fails-retrospective-holdout-100',productionChanged:false,productionAUnchanged:true,automaticApplication:false,adoptionCandidate:false,usableForPrediction:false,actualPurchase:false,ticketCount:7,stakePerTicketYen:100,discoveryCount:100,holdoutGate:100,discovery:group(100,70000),holdout:group(102,71400),all:group(202,141400),candidateB:{description:'=synthetic candidate',removalGuard:'synthetic fixed guard',oddsUsed:false},decision:'reject-and-advance',methodology:{sourceTiming:'pre_deadline only',officialResultUse:'evaluation only',sameStake:true,sameTicketCount:true,noOutcomeBasedPerRaceSelection:true,warning:'synthetic retrospective split'},unknownRoot:{none:null,observed:false,count:0,instruction:'$(never execute)'}};
+}

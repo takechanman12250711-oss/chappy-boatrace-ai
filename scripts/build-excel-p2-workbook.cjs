@@ -13,12 +13,13 @@ const weekly = require('./export-excel-weekly-ledger.cjs');
 const {sha256, gitBlob} = require('./export-excel-csv.cjs');
 const {check, noLinks, regularBytes, git, sourceEntry} = research.OFFLINE_IO;
 const {encodeWorkbook, flatten, safeParent, writeExclusive} = view.VIEW_IO;
-const VERSION = 'chappy-excel-p2-static-workbook-v1';
+const VERSION = 'chappy-excel-p2-static-workbook-v1', V2_VERSION = 'chappy-excel-p2-static-workbook-v2';
 // Exact runtime import graph, including the prediction verifier imported by
 // the shared writer; the M files are not loaded or executed by this program.
 const CODE_PATHS = [...new Set(['scripts/build-excel-p2-workbook.cjs', ...view.CODE_PATHS,
   'scripts/receive-excel-research-ledger.cjs', 'scripts/receive-excel-weekly-ledger.cjs', ...weekly.CODE_PATHS])];
 const SHEETS = ['Dashboard', 'Research', 'ResearchManifest', 'Weekly', 'WeeklyManifest'];
+const V2_SHEETS = [...SHEETS,'SameStake'];
 
 function builderCode(options) {
   check(/^[a-f0-9]{40}$/.test(options.builderRef || ''), 'immutable_builder_ref_required');
@@ -54,8 +55,8 @@ function csvSheet(name, bytes, headers) {
 }
 function buildP2Workbook(options) {
   const pins = bundleOptions(options), saved = readBundles(pins), builder = builderCode(options), output = outputPath(options, saved);
-  const generatedAtUtc = new Date().toISOString();
-  const identity = {version: VERSION, generatedAtUtc, builder,
+  const generatedAtUtc = new Date().toISOString(), v2 = saved.research.status.version === research.V2_VERSION;
+  const identity = {version: v2 ? V2_VERSION : VERSION, generatedAtUtc, builder,
     research: {statusSha256: pins.research.statusSha256, readRef: pins.research.readRef, producerCodeRef: pins.research.codeRef, rows: saved.research.rows},
     weekly: {statusSha256: pins.weekly.statusSha256, readRef: pins.weekly.readRef, producerCodeRef: pins.weekly.codeRef, commentId: pins.weekly.commentId,
       commentUpdatedAt: pins.weekly.commentUpdatedAt, bodySha256: pins.weekly.bodySha256, rows: saved.weekly.rows},
@@ -79,6 +80,10 @@ function buildP2Workbook(options) {
     csvSheet('ResearchManifest', saved.research.buffers['manifest.csv'], research.MANIFEST_HEADERS),
     csvSheet('Weekly', saved.weekly.buffers['weekly-ledger.csv'], weekly.HEADERS),
     csvSheet('WeeklyManifest', saved.weekly.buffers['manifest.csv'], weekly.MANIFEST_HEADERS)];
+  if (v2) {
+    dashboard.push(['同点数比較', '別出典の過去の回顧分割監査です。現在の未使用期間や実購入ではありません。allは他区分と重複し、deltaはA/Bで共通なので6行を合算しません。採否・封印を変更せず、Actions生成・自動配送・Windows更新は未接続です。']);
+    sheets.push(csvSheet('SameStake', saved.research.buffers[research.SAME_STAKE_FILE], research.SAME_STAKE_HEADERS));
+  }
   const bytes = encodeWorkbook(sheets);
   // Recheck both exact families and every runtime byte before creating the
   // only output. No files from the saved bundles are modified or copied.
@@ -87,7 +92,7 @@ function buildP2Workbook(options) {
   check(JSON.stringify(builderCode(options)) === JSON.stringify(builder), 'builder_changed_during_build');
   check(outputPath(options, final) === output, 'output_parent_changed');
   writeExclusive(output, bytes);
-  return {status: 'written', ...identity, workbookBytes: bytes.length, workbookSha256: sha256(bytes), sheets: SHEETS};
+  return {status: 'written', ...identity, workbookBytes: bytes.length, workbookSha256: sha256(bytes), sheets: v2 ? V2_SHEETS : SHEETS};
 }
 function main(argv = process.argv.slice(2)) {
   const keys = {'--research-input-dir': 'researchInputDir', '--research-status-sha256': 'researchStatusSha256', '--research-read-ref': 'researchReadRef', '--research-code-ref': 'researchCodeRef',
@@ -98,4 +103,4 @@ function main(argv = process.argv.slice(2)) {
   console.log(JSON.stringify(buildP2Workbook(options), null, 2));
 }
 if (require.main === module) { try { main(); } catch (error) { console.error('EXCEL_P2_WORKBOOK_FAILED: ' + (error.workbookReason || error.ledgerReason || 'io_or_workbook_failure')); process.exitCode = 1; } }
-module.exports = {VERSION, CODE_PATHS, SHEETS, buildP2Workbook, main};
+module.exports = {V2_VERSION,V2_SHEETS,VERSION, CODE_PATHS, SHEETS, buildP2Workbook, main};

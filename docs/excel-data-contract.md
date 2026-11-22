@@ -537,4 +537,39 @@ node scripts/build-excel-p2-workbook.cjs `
 
 `sourceMetadata.id` は元forward比較のIDであり、研究台帳のtheory/candidate IDや共有仮説IDへ読み替えない。固定module SHAは元報告の保存値で、今回の週次実行が再認証した、または現在の本番採用が成立した証拠ではない。`frozen-module-mismatch` は停止状態のまま、falseの自動適用フラグやnullの採用gateも保持する。P7/P8研究台帳への自動join、未使用期間・同点数成績・損益の補完、封印解除・採用変更は行わない。
 
+## P2保存済み同点数比較：明示v2のoffline接続
+
+作業ID `staff-20261122T055419Z-intake`。[本人P2依頼](https://github.com/takechanman12250711-oss/chappy-boatrace-ai/issues/1503#issuecomment-7056621365)の保存成果接続として、既存13理論とは別の出典 `data/stats/remain-pickup-same-stake-shadow-report.json` 1件だけを再利用する。研究builder・集計・新評価・採用・原本補完は実行しない。旧v1のdefault export、研究46列、理論行の順序、元row JSON、専用outcomesの欠測表示は保持する。
+
+この原本は2026-09-08生成の `remain-pickup-same-stake-shadow-v1`。discovery100R / holdout102R / all202Rの回顧分割監査で、A/B各7点・1点100円のモデル成績が保存されている。102Rを現在の未使用期間・前向き検証と呼ばない。`generatedAt` と `activatedAt` は観測期間ではなく、calendar範囲・独立した生成commit/run・専用仮説ID・原本自身のcandidate IDは未記録のまま。`reject-and-advance`、`productionAUnchanged=true` と `productionChanged/automaticApplication/adoptionCandidate/usableForPrediction/actualPurchase=false` を保持する。
+
+P7の `holdPickup.source` / `lastEvaluation.cohort` とP8の `existing-remain-pickup-same-stake-v1.sourceEvidence` に、同じ原本pathと `PR #863` が明示されている場合だけ接続する。CSVの `phase7_reference_json` / `phase8_reference_json` は**参照するreport側のnamespace**であり、P8の候補ID・fingerprintを第三原本のIDとして補完しない。P7の棄却・P8の `DUPLICATE_REJECTED` と再試験禁止を検査する。週次の `hold-pickup-data-shadow-forward-v1` へjoinしない。
+
+```sh
+node scripts/export-excel-research-ledger.cjs \
+  --repository-root '<固定Git checkout>' \
+  --input-root '<同じ固定read refの原本3JSONを置いたroot>' \
+  --source-ref '<40文字の固定read commit>' \
+  --saved-same-stake remain-pickup-same-stake-shadow-v1 \
+  --output '<Git/入力外の未作成dir>'
+```
+
+この明示modeだけが producer contract `excel-research-ledger-v2-saved-same-stake` を選ぶ。省略は従来の `excel-research-ledger-v1-prototype`。不明mode/version・任意source path/URL・欠損や不一致は停止し、形状推測・旧版fallback・他report探索・再生成はしない。固定Git origin/read refと各元JSONのGit blob/SHA256/bytesを照合し、生成commit/runはnullを保つ。
+
+v2出力は `research-ledger.csv` / **`same-stake-ledger.csv`** / `manifest.csv` / `README.txt` / `SHA256SUMS` / `status.json` のexact6file。statusは3source descriptor・3CSVのhash/bytes・研究行数と `sameStakeRows=6` を記録する。manifestはoutput2/input3/code9の14行。第三sourceにはrows配列がないのでinputの `row_count` はnull、新CSV outputの `row_count` は6。第三原本の全JSONをinput `details_json` に保持し、delta・candidateB・methodology・未知のroot field/false/null/0も落とさない。READMEはv2専用固定本文、checksumは残り5fileのexact順序、statusは最後に排他書込。bundle上限8MiB、各source上限1MiB。
+
+新CSVは **discovery / holdout / all × A / B の6行**。keyは原本path/blob・cohort・armの組で、candidate IDを新設しない。的中数・賭金・払戻・損益・的中率・回収率・救済/失的中・deltaを保存値から直写し、ROI・差・金額を計算し直さない。`all` は他2cohortを含み、deltaは各cohortのA/B行に繰り返されるので、6行の合計や別母数との合算は禁止。1〜10点への拡張、実購入・精算への読み替えは行わない。
+
+`receive-excel-research-ledger.cjs` は外部のstatus SHA256/read ref/producer code refを必須とする。bounded statusの**実SHA256一致とidentity pins**を先に検査し、既知のdeclared versionからv1 exact5/v2 exact6を選ぶ。不正pin/不明版では追加CSVを読まない。v2は6cohort-armの一意な元順序・固定7点100円・安全flag・明示参照と保存JSONからの再投影を照合し、flat値やraw sourceの弱い再hashだけを認証証明にしない。元原本の再fetchやbyte再構築はせず、descriptorは正規producerが照合した出典記述として保持する。
+
+受取コマンドの引数は旧版と同じ `--repository-root/--input-dir/--output/--status-sha256/--read-ref/--code-ref`。v2は元6fileの全bytes不変copy＋最後に `chappy-research-receipt-v2` のreceiptを書くexact7file。receiptは研究行数/manifest14/比較6行、第三原本生成・activation時刻、外部pin・元source/code descriptorと検査境界を持つ。v1は旧receipt・受取6fileのまま。出力排他・元dir/Git/managed rootとの重複拒否・link拒否・中断保護は維持する。
+
+`docs/excel/ChappyResearch.pq` は同じ検査済み受取dirと外部status SHAの宣言を使い、既知receipt/status version・identity・宣言hash・実bytes長・列/件数を照合する。**M自身はSHA256を再計算せず、暗号学的な外部pin検証の代替ではない**。v1の `research/manifest/receipt` は保持し、v2だけ `sameStake` 別tableを返す。新表のcount/非負金額はsafe整数、保存損益・delta整数は負値を許し、保存百分値・差ppはfinite numberのまま（39.2を0.392へ変換しない）。ID/参照/時刻/hash/JSONはtext、null/0/falseは分離する。local変更後はrefresh前にCLIで再検証・新規受取する。
+
+`build-excel-p2-workbook.cjs` は旧引数と外部pinsで `verifyResearch` / `verifyWeekly` を使う。v1は従来13file入力・5sheet、v2は研究6+週次8の14file入力から `chappy-excel-p2-static-workbook-v2` の **Dashboard / Research / ResearchManifest / Weekly / WeeklyManifest / SameStake** 6sheetへ写す。CSV全lexemeは文字列で保持し、保存時刻とブック作成時刻を分け、出力前に全入力/codeを再読照合する。原本コピー・新集計・自動接続・元file上書きはしない。
+
+既存 `excel-research-backup.cjs` は**旧v1受取6fileだけを維持**する。v2受取7fileはexact集合不一致で拒否し、v2 backup/restoreは未対応。旧v1 receiptや保存backupをv2へ読み替えない。
+
+今回の接続は **offline producer→検証受取→CSV / M入口 / 静的第6sheet**。P1専用Actions artifact、研究/収集workflow、weekly、cronは変更しない。P2のActions自動生成・無人配送・Windows/Power Query実refreshは未接続/未確認であり、CSV生成や静的ブックの成功で自動取込完成とは報告しない。
+
 生成済みの週次Issueコメント・JSON・CSV・ブックは書き換えない。今後のコメントに保存metadataが加われば、その本文SHAは新しい値になる。既存の46列・6行CSV契約は維持し、`candidate_id` / `generation_commit` / `generation_run` の未記録をこのIDや現在HEADで埋めない。元JSONを保存する経路にはmetadataが残るが、CSV列への新規展開や仮説関連付けの完成は別の未完了工程である。既存週次workflow・頻度・原本/会計/公開条件を維持し、Workで実データの週次・forward集計を重ねない。
