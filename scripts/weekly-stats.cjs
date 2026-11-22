@@ -215,6 +215,21 @@ function buildMarkdown(r) {
   return L.join('\n');
 }
 
+// Keep the forward report's own saved identity and fixed conditions. These are
+// source metadata, not a research/candidate link or proof of current adoption.
+function projectHoldPickupForward(source) {
+  const projected = { status: source.status, period: source.period, summary: source.summary, generatedAt: source.generatedAt };
+  const metadata = {};
+  for (const key of ['schemaVersion', 'id', 'usableForPrediction', 'automaticApplication', 'adoptionGate',
+    'prospectiveStartDate', 'variant', 'checkpointRaces', 'frozenModuleSha256', 'actualModuleSha256']) {
+    if (Object.prototype.hasOwnProperty.call(source, key)) metadata[key] = source[key];
+  }
+  // Old four-field snapshots have no identity to recover. Do not backfill from
+  // today's config, code HEAD or Actions environment.
+  if (Object.keys(metadata).length) projected.sourceMetadata = metadata;
+  return projected;
+}
+
 function main() {
   const now = new Date(arg('--now', new Date().toISOString()));
   const week = lastWeek(now);
@@ -233,7 +248,7 @@ function main() {
 
   try {
     const f = JSON.parse(fs.readFileSync(arg('--forward', 'data/analysis/hold-pickup-data-shadow-forward-v1.json'), 'utf8'));
-    report.holdPickupForward = { status: f.status, period: f.period, summary: f.summary, generatedAt: f.generatedAt };
+    report.holdPickupForward = projectHoldPickupForward(f);
   } catch (err) {
     report.holdPickupForward = { error: String(err.message || err).slice(0, 200) };
   }
@@ -264,4 +279,4 @@ function main() {
 
 if (require.main === module) main();
 
-module.exports = { lastWeek, datesBetween, bootstrapRoi, evSummary, ledgerSummary, buildMarkdown, ISSUE_TITLE };
+module.exports = { lastWeek, datesBetween, bootstrapRoi, evSummary, ledgerSummary, buildMarkdown, projectHoldPickupForward, ISSUE_TITLE };

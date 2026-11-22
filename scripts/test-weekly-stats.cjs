@@ -5,7 +5,8 @@ const assert = require('node:assert');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { lastWeek, datesBetween, bootstrapRoi, evSummary, ledgerSummary, buildMarkdown } = require('./weekly-stats.cjs');
+const { execFileSync } = require('node:child_process');
+const { lastWeek, datesBetween, bootstrapRoi, evSummary, ledgerSummary, buildMarkdown, projectHoldPickupForward } = require('./weekly-stats.cjs');
 
 test('月曜の朝（日本時間）に動くと先週の月〜日になる', () => {
   // 2026-11-09(月) 06:23 JST = 2026-11-08 21:23 UTC
@@ -69,4 +70,95 @@ test('評価コードが変わったら集計停止と書く', () => {
   const ok = { races: 0, hits: 0, hitRate: null, stakeYen: 0, returnYen: 0, roi: null };
   const m = buildMarkdown({ week: { from: '20261102', to: '20261108' }, chappy: { week: ok, cumulative: ok }, holdPickupForward: { status: 'frozen-module-mismatch' }, boatraceEv: { error: 'z' } });
   assert.match(m, /集計停止/);
+});
+
+function forwardFixture() {
+  const baseline = { races: 2, tickets: 6, cost: 600, returned: 300, hits: 1, hitRate: 50, roi: 50 };
+  const data = { ...baseline, returned: 600, roi: 100 };
+  return {
+    schemaVersion: 1, id: 'hold-pickup-data-shadow-forward-v1', generatedAt: '2026-11-16T01:09:04.587Z',
+    usableForPrediction: false, automaticApplication: false, adoptionGate: null,
+    prospectiveStartDate: '20261029', variant: { dataShare: 0.3, ineligibleFloor: null }, checkpointRaces: 500,
+    frozenModuleSha256: '5'.repeat(64), actualModuleSha256: '5'.repeat(64), status: 'collecting',
+    period: { from: '20261029', to: '20261115', days: 18, races: 2, remainingToCheckpoint: 498 },
+    summary: {
+      main: { baseline, data, roiDiff: 50, roiDiffCi95: { low: 0, high: 100 } },
+      formation: { baseline: { ...baseline }, data: { ...data }, roiDiff: 50, roiDiffCi95: null },
+    },
+  };
+}
+
+const metadataKeys = ['schemaVersion', 'id', 'usableForPrediction', 'automaticApplication', 'adoptionGate',
+  'prospectiveStartDate', 'variant', 'checkpointRaces', 'frozenModuleSha256', 'actualModuleSha256'];
+const legacyProjection = source => ({ status: source.status, period: source.period, summary: source.summary, generatedAt: source.generatedAt });
+
+test('元forwardの実在10項目を保存し、false/null/0や成績を変更しない', () => {
+  const source = forwardFixture();
+  source.variant = { dataShare: 0, ineligibleFloor: null };
+  source.checkpointRaces = 0;
+  source.candidateId = 'not-a-source-metadata-field';
+  const before = JSON.parse(JSON.stringify(source));
+  Object.freeze(source.variant); Object.freeze(source);
+  const projected = projectHoldPickupForward(source);
+  assert.deepStrictEqual(projected.sourceMetadata, Object.fromEntries(metadataKeys.map(key => [key, source[key]])));
+  const { sourceMetadata, ...legacy } = projected;
+  assert.deepStrictEqual(legacy, legacyProjection(source));
+  assert.equal(sourceMetadata.usableForPrediction, false);
+  assert.equal(sourceMetadata.automaticApplication, false);
+  assert.equal(sourceMetadata.adoptionGate, null);
+  assert.equal(sourceMetadata.variant.dataShare, 0);
+  assert.equal(sourceMetadata.checkpointRaces, 0);
+  assert.equal(Object.hasOwn(sourceMetadata, 'candidateId'), false);
+  assert.deepStrictEqual(source, before);
+});
+
+test('旧4項目や欠測は設定・環境・継承propertyから補完しない', () => {
+  const legacy = legacyProjection(forwardFixture());
+  assert.deepStrictEqual(projectHoldPickupForward(legacy), legacy);
+  assert.equal(Object.hasOwn(projectHoldPickupForward(legacy), 'sourceMetadata'), false);
+  const inherited = Object.assign(Object.create({ id: 'inherited-id', checkpointRaces: 500 }), legacy);
+  assert.deepStrictEqual(projectHoldPickupForward(inherited), legacy);
+  const partial = projectHoldPickupForward({ ...legacy, id: '', adoptionGate: null });
+  assert.deepStrictEqual(partial.sourceMetadata, { id: '', adoptionGate: null });
+  assert.equal(Object.hasOwn(partial.sourceMetadata, 'variant'), false);
+  assert.equal(Object.hasOwn(partial.sourceMetadata, 'frozenModuleSha256'), false);
+});
+
+test('metadata保存は停止状態を成功へ変えず、従来Markdownも同じ', () => {
+  const shell = { week: { from: '20261109', to: '20261115' }, chappy: { error: 'fixture' }, boatraceEv: { error: 'fixture' } };
+  for (const status of ['collecting', 'checkpoint-reached', 'frozen-module-mismatch']) {
+    const source = { ...forwardFixture(), status };
+    if (status === 'frozen-module-mismatch') { source.summary = null; source.actualModuleSha256 = '6'.repeat(64); }
+    const projected = projectHoldPickupForward(source);
+    assert.equal(projected.status, status);
+    assert.equal(projected.sourceMetadata.adoptionGate, null);
+    assert.equal(projected.sourceMetadata.automaticApplication, false);
+    const oldMarkdown = buildMarkdown({ ...shell, holdPickupForward: legacyProjection(source) });
+    assert.equal(buildMarkdown({ ...shell, holdPickupForward: projected }), oldMarkdown);
+    if (status === 'frozen-module-mismatch') assert.match(oldMarkdown, /集計停止/);
+  }
+});
+
+test('小合成CLIの週次JSONとcommentにmetadataを保存し、元入力は不変', t => {
+  const area = fs.mkdtempSync(path.join(os.tmpdir(), 'weekly-metadata-'));
+  t.after(() => fs.rmSync(area, { recursive: true, force: true }));
+  const ledgerFile = path.join(area, 'ledger.json'), forwardFile = path.join(area, 'forward.json');
+  const forward = forwardFixture(), ledger = { generatedAt: '2026-11-14T23:25:33.216Z', rows: [
+    { raceKey: '20261109-01-1', hit: false, stakeYen: 300, returnYen: 0 },
+  ] };
+  fs.writeFileSync(ledgerFile, JSON.stringify(ledger)); fs.writeFileSync(forwardFile, JSON.stringify(forward));
+  const original = [fs.readFileSync(ledgerFile), fs.readFileSync(forwardFile)];
+  const evDir = path.join(area, 'ev'); fs.mkdirSync(evDir);
+  const env = { ...process.env }; delete env.GITHUB_STEP_SUMMARY;
+  const outDir = path.join(area, 'out');
+  const stdout = execFileSync(process.execPath, [path.join(__dirname, 'weekly-stats.cjs'), '--now', '2026-11-16T01:09:17.539Z',
+    '--ledger', ledgerFile, '--forward', forwardFile, '--ev-dir', evDir, '--out-dir', outDir], { cwd: area, env, encoding: 'utf8' });
+  const report = JSON.parse(fs.readFileSync(path.join(outDir, 'weekly-stats.json'), 'utf8'));
+  assert.deepStrictEqual(report.holdPickupForward, projectHoldPickupForward(forward));
+  assert.equal(stdout, buildMarkdown(report) + '\n');
+  const comment = fs.readFileSync(path.join(outDir, 'comment.md'), 'utf8');
+  const embedded = comment.match(/```json\n([^\n]+)\n```/);
+  assert.ok(embedded); assert.deepStrictEqual(JSON.parse(embedded[1]), report);
+  assert.deepStrictEqual(fs.readFileSync(ledgerFile), original[0]);
+  assert.deepStrictEqual(fs.readFileSync(forwardFile), original[1]);
 });

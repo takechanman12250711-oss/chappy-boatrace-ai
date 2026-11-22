@@ -528,3 +528,13 @@ node scripts/build-excel-p2-workbook.cjs `
 出力直前に元13fileと実行codeを読み直し、全bytes/固定HEADが不変であることを照合する。出力は両入力/Git/予想marker/受信receipt/backup管理領域から分離した既存dir内の新規.xlsxだけ。symlink/junction・既存fileを拒否し、排他作成で競合fileを上書きしない。書込失敗時は今回所有して作り始めたpartialだけを削除する。敵対的な同時processや停電への永続性を保証するものではない。元13fileのcopy/再受取、元JSONのfetch/再研究、週次再集計、予想・結果・買い目・会計・採否の変更はしない。
 
 小合成fixtureで両family全cell/独立ZIP-XML readback、pin不一致/混入/途中変更/全runtime/出力競合を検査し、既存P1の9testも回帰確認する。実ブックは固定headから別に生成し、保存値を独立照合する。Windows Excelの実開封・保存/refresh・無人配送は実機接続後の検証が必要で、構文/CI/他readerの成功へ置き換えない。これはP2の静的閲覧入口であり、未記録の仮説連携・未使用期間比較や独立長期バックアップの完成ではない。
+
+## P2の次工程：未来の週次JSONに元forwardの識別子・固定条件を保持する
+
+本人の[研究台帳・週次レポート統合依頼](https://github.com/takechanman12250711-oss/chappy-boatrace-ai/issues/1503#issuecomment-7056621365)に対し、`scripts/weekly-stats.cjs` は読み込んだforward報告自身に存在するメタデータを、今後生成する `holdPickupForward.sourceMetadata` へ保持する。既存forward生成器が保存する値を落とさないための投影であり、研究の再評価や新しいIDの採番ではない。
+
+対象は元forward JSONのown propertyである `schemaVersion` / `id` / `usableForPrediction` / `automaticApplication` / `adoptionGate` / `prospectiveStartDate` / `variant` / `checkpointRaces` / `frozenModuleSha256` / `actualModuleSha256` の10項目だけ。false・null・0・空文字を真偽判定で省略せず、そのまま保持する。元にない項目は現在のconfig・Git HEAD・Actions環境から補完しない。10項目が全て未記録の旧4項目snapshotでは、新しいnamespace自体を省略して従来の投影を保つ。元の `status` / `period` / `summary` / `generatedAt` と成績・母数・Markdown本文は変更しない。
+
+`sourceMetadata.id` は元forward比較のIDであり、研究台帳のtheory/candidate IDや共有仮説IDへ読み替えない。固定module SHAは元報告の保存値で、今回の週次実行が再認証した、または現在の本番採用が成立した証拠ではない。`frozen-module-mismatch` は停止状態のまま、falseの自動適用フラグやnullの採用gateも保持する。P7/P8研究台帳への自動join、未使用期間・同点数成績・損益の補完、封印解除・採用変更は行わない。
+
+生成済みの週次Issueコメント・JSON・CSV・ブックは書き換えない。今後のコメントに保存metadataが加われば、その本文SHAは新しい値になる。既存の46列・6行CSV契約は維持し、`candidate_id` / `generation_commit` / `generation_run` の未記録をこのIDや現在HEADで埋めない。元JSONを保存する経路にはmetadataが残るが、CSV列への新規展開や仮説関連付けの完成は別の未完了工程である。既存週次workflow・頻度・原本/会計/公開条件を維持し、Workで実データの週次・forward集計を重ねない。
