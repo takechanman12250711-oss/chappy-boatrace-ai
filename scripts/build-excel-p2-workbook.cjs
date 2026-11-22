@@ -20,6 +20,8 @@ const CODE_PATHS = [...new Set(['scripts/build-excel-p2-workbook.cjs', ...view.C
   'scripts/receive-excel-research-ledger.cjs', 'scripts/receive-excel-weekly-ledger.cjs', ...weekly.CODE_PATHS])];
 const SHEETS = ['Dashboard', 'Research', 'ResearchManifest', 'Weekly', 'WeeklyManifest'];
 const V2_SHEETS = [...SHEETS,'SameStake'];
+const FORWARD_METADATA_FIELDS = ['schemaVersion', 'id', 'usableForPrediction', 'automaticApplication', 'adoptionGate',
+  'prospectiveStartDate', 'variant', 'checkpointRaces', 'frozenModuleSha256', 'actualModuleSha256'];
 
 function builderCode(options) {
   check(/^[a-f0-9]{40}$/.test(options.builderRef || ''), 'immutable_builder_ref_required');
@@ -74,6 +76,15 @@ function buildP2Workbook(options) {
   for (const family of ['research', 'weekly']) {
     flatten(saved[family].status, family + '.producer', dashboard);
     flatten(saved[family].files, family + '.files', dashboard);
+  }
+  // Only the separately verified saved JSON supplies these values. Keep a
+  // missing own field distinct from an explicitly saved null, false or zero.
+  const forward = JSON.parse(saved.weekly.buffers['saved-report.json'].toString('utf8')).holdPickupForward;
+  const metadata = Object.hasOwn(forward, 'sourceMetadata') ? forward.sourceMetadata : {};
+  check(metadata !== null && typeof metadata === 'object' && !Array.isArray(metadata), 'saved_forward_metadata_record_required');
+  for (const field of FORWARD_METADATA_FIELDS) {
+    const recorded = Object.hasOwn(metadata, field), prefix = 'weekly.forwardMetadata.' + field;
+    dashboard.push([prefix + '.recorded', String(recorded)], [prefix + '.value_json', recorded ? JSON.stringify(metadata[field]) : '']);
   }
   const sheets = [['Dashboard', dashboard],
     csvSheet('Research', saved.research.buffers['research-ledger.csv'], research.HEADERS),

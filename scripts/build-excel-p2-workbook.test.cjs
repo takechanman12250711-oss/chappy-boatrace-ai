@@ -7,6 +7,8 @@ const research = require('./export-excel-research-ledger.cjs'), weekly = require
 const researchReceiver = require('./receive-excel-research-ledger.cjs'), weeklyReceiver = require('./receive-excel-weekly-ledger.cjs');
 const {sha256} = require('./export-excel-csv.cjs');
 const TIME = '2026-11-22T00:03:54.000Z', ID = '6904533594';
+const FORWARD_FIELDS = ['schemaVersion','id','usableForPrediction','automaticApplication','adoptionGate',
+  'prospectiveStartDate','variant','checkpointRaces','frozenModuleSha256','actualModuleSha256'];
 function reports(){
   const rows7=['wall','rejected','blocked'].map((theoryId,i)=>({theoryId,builder:'saved_'+theoryId,candidate:{present:i===0,id:i===0?'wall-frozen':null},validationStatus:'SAVED',decisionStatus:['ADOPTED_BY_USER','REJECTED','PERMANENT_BLOCKER'][i],blockerCode:i===0?null:'FROZEN',productionAdoptionStatus:i===0?'OWNER_APPROVED_PURCHASE_SKIP_ACTIVE':'CURRENT_PRODUCTION_UNCHANGED',candidateAdoptionStatus:i===0?'APPROVED_IMPLEMENTED':'NOT_ADOPTED',nextAllowedAction:'SAVED_NEXT',productionChanged:false}));
   const rows8=rows7.map((row,i)=>({theoryId:row.theoryId,builder:row.builder,decisionStatus:row.decisionStatus,blockerCode:row.blockerCode,productionAdoptionStatus:row.productionAdoptionStatus,productionChanged:false,
@@ -15,7 +17,7 @@ function reports(){
     validationHandoff:i===0?{productionAdoption:'STOP_AT_CANDIDATE_FOR_USER_APPROVAL',automaticProductionChange:false}:null,unknown:{missing:null,observed:false,count:0,instruction:'$(never execute)'}}));
   return {phase7:{schemaVersion:1,analysisId:'theory-validation-phase7-lifecycle-v1',sourceGeneratedAt:'2026-11-20T23:00:00+09:00',coreVersion:'saved',productionChanged:false,phaseComplete:true,summary:{theories:3},rows:rows7},phase8:{schemaVersion:1,analysisId:'theory-validation-phase8-cycle-v1',generatedAt:'2026-11-20T23:10:00+09:00',sourceCoverageGeneratedAt:'2026-11-20T13:00:00Z',coreVersion:'saved',productionChanged:false,phaseComplete:true,summary:{theories:3},rows:rows8}};
 }
-function fixture(t, v2 = false) {
+function fixture(t, v2 = false, alterReport = () => {}) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), '研究週次 book fixture ')), repositoryRoot = path.join(root, 'repo'); fs.mkdirSync(repositoryRoot);
   t.after(() => fs.rmSync(root, {recursive: true, force: true}));
   for (const relative of workbook.CODE_PATHS) { const file = path.join(repositoryRoot, relative); fs.mkdirSync(path.dirname(file), {recursive: true}); fs.copyFileSync(path.join(__dirname, '..', relative), file); }
@@ -34,6 +36,7 @@ function fixture(t, v2 = false) {
     chappy:{ledgerGeneratedAt:'2026-11-14T23:25:33.216Z',week:metrics,cumulative:{...metrics,profitYen:0,extra:{count:0,observed:false,missing:null,instruction:'$(never execute)'}}},
     holdPickupForward:{status:'checkpoint-reached',period:{from:'20261029',to:'20261115',days:18,races:20,remainingToCheckpoint:0},generatedAt:'2026-11-16T01:09:04.587Z',
       summary:{main:{baseline:arm,data:{...arm,roi:75,returned:3000},roiDiff:-5,roiDiffCi95:{low:-19.4,high:14.8}},formation:{baseline:arm,data:arm,roiDiff:0,roiDiffCi95:{low:0,high:0}}}}};
+  alterReport(report);
   const body = 'Saved weekly.\n\n<details><summary>集計データ（JSON）</summary>\n\n```json\n' + JSON.stringify(report) + '\n```\n</details>\n';
   const comment = {id:Number(ID),url:'https://api.github.com/repos/'+weekly.SOURCE_REPOSITORY+'/issues/comments/'+ID,issue_url:'https://api.github.com/repos/'+weekly.SOURCE_REPOSITORY+'/issues/1442',html_url:'https://github.com/'+weekly.SOURCE_REPOSITORY+'/issues/1442#issuecomment-'+ID,user:{login:'github-actions[bot]',type:'Bot'},created_at:'2026-11-16T01:09:21Z',updated_at:'2026-11-16T01:09:21Z',body};
   const sourceComment = path.join(root, 'comment.json'); fs.writeFileSync(sourceComment, JSON.stringify(comment, null, 2) + '\n');
@@ -81,11 +84,46 @@ test('one book preserves both families independently, all saved CSV cells and mi
   assert.equal(d['research.producer.reportGenerationCommit'],'null'); assert.equal(d['weekly.producer.reportGenerationRun'],'null');
   assert.equal(d['research.producer.readRef'],f.researchReadRef); assert.equal(d['weekly.producer.sourceComment.bodySha256'],f.weeklyBodySha256);
   assert.equal(d['research.files.status.json.sha256'],f.researchStatusSha256); assert.equal(d['weekly.files.status.json.sha256'],f.weeklyStatusSha256);
+  assert.equal(sheets.Dashboard.filter(row=>row[0].startsWith('weekly.forwardMetadata.')).length,20);
+  for(const field of FORWARD_FIELDS){assert.equal(d['weekly.forwardMetadata.'+field+'.recorded'],'false');assert.equal(d['weekly.forwardMetadata.'+field+'.value_json'],'');}
   assert.equal(JSON.parse(d['workbook.builder.files']).length,15);
   assert.ok(sheets.Research.some(row=>row.includes('OWNER_APPROVED_PURCHASE_SKIP_ACTIVE'))); assert.ok(sheets.Research.some(row=>row.includes('STOP_AT_CANDIDATE_FOR_USER_APPROVAL')));
   assert.ok(sheets.Research.some(row=>row.includes('PERMANENT_BLOCKER'))); assert.ok(sheets.Research.some(row=>row.includes('false'))); assert.ok(sheets.Research.some(row=>row.includes('0')));
   assert.ok(sheets.Weekly.some(row=>row.includes('-300'))); assert.equal(result.builder.files.length,15);
   assert.equal(result.workbookSha256,sha256(fs.readFileSync(f.output))); unchanged(f,before);
+});
+test('saved forward metadata round-trips as text with its recorded types and no inferred linkage', t => {
+  const metadata={schemaVersion:0,id:'=SUM(1,2)\n_x0041_ 日本語🚤&<>',usableForPrediction:false,automaticApplication:false,
+    adoptionGate:null,prospectiveStartDate:'',variant:{observed:false,values:[0,null,'$(never execute)']},checkpointRaces:0,
+    frozenModuleSha256:[],actualModuleSha256:{id:'saved nested value'},unknown:'do not display'};
+  const f=fixture(t,true,report=>{report.holdPickupForward.sourceMetadata=metadata;report.sourceMetadata={id:'wrong namespace'};report.holdPickupForward.id='wrong level';});
+  const before=snapshot(f),result=workbook.buildP2Workbook(f),sheets=read(f.output),rows=sheets.Dashboard.filter(row=>row[0].startsWith('weekly.forwardMetadata.'));
+  assert.deepEqual(rows.map(row=>row[0]),FORWARD_FIELDS.flatMap(field=>['weekly.forwardMetadata.'+field+'.recorded','weekly.forwardMetadata.'+field+'.value_json']));
+  const d=Object.fromEntries(rows);
+  for(const field of FORWARD_FIELDS){assert.equal(d['weekly.forwardMetadata.'+field+'.recorded'],'true');assert.deepEqual(JSON.parse(d['weekly.forwardMetadata.'+field+'.value_json']),metadata[field]);}
+  assert.equal(d['weekly.forwardMetadata.adoptionGate.value_json'],'null');assert.equal(d['weekly.forwardMetadata.prospectiveStartDate.value_json'],'""');
+  assert.equal(d['weekly.forwardMetadata.usableForPrediction.value_json'],'false');assert.equal(d['weekly.forwardMetadata.checkpointRaces.value_json'],'0');
+  assert.equal(Object.fromEntries(sheets.Dashboard)['workbook.crossLedgerRelation'],'not-recorded-no-inference');assert.equal(result.adoptionChange,'none');
+  for(const [name,dir,file,headers] of [['Research',f.researchInputDir,'research-ledger.csv',research.HEADERS],['ResearchManifest',f.researchInputDir,'manifest.csv',research.MANIFEST_HEADERS],['Weekly',f.weeklyInputDir,'weekly-ledger.csv',weekly.HEADERS],['WeeklyManifest',f.weeklyInputDir,'manifest.csv',weekly.MANIFEST_HEADERS],['SameStake',f.researchInputDir,research.SAME_STAKE_FILE,research.SAME_STAKE_HEADERS]])assert.deepEqual(sheets[name],csvRows(dir,file,headers));
+  for(const row of weeklyReceiver.parseCsv(before.weekly['weekly-ledger.csv'],weekly.HEADERS)){assert.equal(row.candidate_id,'');assert.equal(row.generation_commit,'');assert.equal(row.generation_run,'');}
+  assert.deepEqual(result.sheets,workbook.V2_SHEETS);assert.equal(result.version,workbook.V2_VERSION);unchanged(f,before);
+});
+test('partial metadata preserves explicit null without borrowing unknown or other namespace fields', t => {
+  const f=fixture(t,false,report=>{report.holdPickupForward.sourceMetadata={id:null,unknown:{schemaVersion:99}};report.sourceMetadata={schemaVersion:3};report.holdPickupForward.schemaVersion=4;});
+  const before=snapshot(f);workbook.buildP2Workbook(f);const d=Object.fromEntries(read(f.output).Dashboard);
+  assert.equal(d['weekly.forwardMetadata.id.recorded'],'true');assert.equal(d['weekly.forwardMetadata.id.value_json'],'null');
+  for(const field of FORWARD_FIELDS.filter(field=>field!=='id')){assert.equal(d['weekly.forwardMetadata.'+field+'.recorded'],'false');assert.equal(d['weekly.forwardMetadata.'+field+'.value_json'],'');}
+  unchanged(f,before);
+});
+test('non-record saved metadata and modified saved report cannot produce a workbook', t => {
+  for(const value of [null,false,0,'invalid',[]]){
+    const f=fixture(t,false,report=>{report.holdPickupForward.sourceMetadata=value;}),before=snapshot(f);
+    assert.throws(()=>workbook.buildP2Workbook(f),/saved_forward_metadata_record_required/);assert.equal(fs.existsSync(f.output),false);unchanged(f,before);
+  }
+  const f=fixture(t,false,report=>{report.holdPickupForward.sourceMetadata={id:'saved-a'};}),before=snapshot(f);
+  const file=path.join(f.weeklyInputDir,'saved-report.json');fs.writeFileSync(file,before.weekly['saved-report.json'].toString().replace('saved-a','saved-b'));
+  assert.throws(()=>workbook.buildP2Workbook(f),/fingerprint/);assert.equal(fs.existsSync(f.output),false);
+  fs.writeFileSync(file,before.weekly['saved-report.json']);unchanged(f,before);
 });
 test('both external status/read/code sets, weekly body/comment and builder pins are required', t => {
   const f=fixture(t), before=snapshot(f);
