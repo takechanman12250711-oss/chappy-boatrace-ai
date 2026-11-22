@@ -1,44 +1,44 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-11-20T22:25:02.123Z",
+  "generatedAt": "2026-11-22T21:17:19.616Z",
   "source": "scenario-ai-v6-ab-report + scenario-ai-v6-reproducibility-gate",
   "status": "collecting-evidence",
   "summary": {
-    "comparableCount": 26,
-    "aWins": 7,
-    "bWins": 15,
+    "comparableCount": 29,
+    "aWins": 8,
+    "bWins": 17,
     "ties": 4,
-    "bWinLead": 8,
-    "bExactLift": 0,
-    "bFirstHitLift": 8
+    "bWinLead": 9,
+    "bExactLift": 1,
+    "bFirstHitLift": 9
   },
   "firstHalf": {
-    "comparableCount": 13,
-    "changedComparableCount": 13,
+    "comparableCount": 15,
+    "changedComparableCount": 15,
     "aWins": 3,
-    "bWins": 8,
+    "bWins": 10,
     "ties": 2,
     "aExactCount": 0,
-    "bExactCount": 0,
+    "bExactCount": 1,
     "aFirstHitCount": 3,
-    "bFirstHitCount": 8,
-    "bWinRate": 61.5,
-    "bExactLift": 0,
-    "bFirstHitLift": 5
+    "bFirstHitCount": 10,
+    "bWinRate": 66.7,
+    "bExactLift": 1,
+    "bFirstHitLift": 7
   },
   "secondHalf": {
-    "comparableCount": 13,
-    "changedComparableCount": 13,
-    "aWins": 4,
+    "comparableCount": 14,
+    "changedComparableCount": 14,
+    "aWins": 5,
     "bWins": 7,
     "ties": 2,
     "aExactCount": 2,
     "bExactCount": 2,
-    "aFirstHitCount": 4,
+    "aFirstHitCount": 5,
     "bFirstHitCount": 7,
-    "bWinRate": 53.8,
+    "bWinRate": 50,
     "bExactLift": 0,
-    "bFirstHitLift": 3
+    "bFirstHitLift": 2
   },
   "majorVenueRegression": [],
   "approvedAdjustments": [
@@ -69,31 +69,31 @@
       "key": "minimum-comparisons",
       "label": "比較可能100R以上",
       "passed": false,
-      "actual": 26
+      "actual": 29
     },
     {
       "key": "minimum-b-wins",
       "label": "B勝ち30R以上",
       "passed": false,
-      "actual": 15
+      "actual": 17
     },
     {
       "key": "b-win-lead",
       "label": "B勝ちがA勝ちを5勝以上上回る",
       "passed": true,
-      "actual": 8
+      "actual": 9
     },
     {
       "key": "first-half",
       "label": "前半でB優勢",
       "passed": true,
-      "actual": "3-8"
+      "actual": "3-10"
     },
     {
       "key": "second-half",
       "label": "後半でB優勢",
       "passed": true,
-      "actual": "4-7"
+      "actual": "5-7"
     },
     {
       "key": "venue-regression",
