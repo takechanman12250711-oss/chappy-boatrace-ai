@@ -568,7 +568,44 @@ v2出力は `research-ledger.csv` / **`same-stake-ledger.csv`** / `manifest.csv`
 
 `build-excel-p2-workbook.cjs` は旧引数と外部pinsで `verifyResearch` / `verifyWeekly` を使う。v1は従来13file入力・5sheet、v2は研究6+週次8の14file入力から `chappy-excel-p2-static-workbook-v2` の **Dashboard / Research / ResearchManifest / Weekly / WeeklyManifest / SameStake** 6sheetへ写す。CSV全lexemeは文字列で保持し、保存時刻とブック作成時刻を分け、出力前に全入力/codeを再読照合する。原本コピー・新集計・自動接続・元file上書きはしない。
 
-既存 `excel-research-backup.cjs` は**旧v1受取6fileだけを維持**する。v2受取7fileはexact集合不一致で拒否し、v2 backup/restoreは未対応。旧v1 receiptや保存backupをv2へ読み替えない。
+PR #1521完了時点の `excel-research-backup.cjs` は**旧v1受取6fileだけ**に対応し、v2受取7fileを拒否していた。このP3互換残件への対応は次節。旧v1 receiptや保存backupをv2へ読み替えない。
+
+## P3保存研究v2：元受取7fileのbackup・復元互換
+
+作業ID `staff-20261122T080241Z-v2-research-backup`。開始baseは `48e565b2a39e04522ab667ae47db9ec3a9f855a1`（2026-11-22T08:02:08Z）。[本人P3依頼](https://github.com/takechanman12250711-oss/chappy-boatrace-ai/issues/1503#issuecomment-7056621365)の既存backup/restoreを、PR #1521で完成した受取済みv2 snapshotへ接続する。export/receive/元ブックを再生成せず、必要な受取snapshotだけをcopyする。
+
+```mermaid
+flowchart TD
+    A[正規受取記録の外部receipt SHA] --> B[bounded receipt bytesを認証]
+    B --> C[既知receiptとproducerの版からexact6または7fileを選択]
+    C --> D[元hash・identity・保存件数・検査宣言を照合]
+    D --> E[別の新規dirへcopyと全file読戻し]
+    E --> F[対応版backup.jsonを最後に保存しSHAを外部記録]
+    F --> G[外部manifest SHAと対応版全fileを検証]
+    G --> H[別の新規dirへ復元し元receiptを最後にexact copy]
+```
+
+| 対象 | 旧v1（保持） | v2 |
+| --- | --- | --- |
+| producer / receipt | `excel-research-ledger-v1-prototype` / `chappy-research-receipt-v1` | `excel-research-ledger-v2-saved-same-stake` / `chappy-research-receipt-v2` |
+| 元受取file | payload5 + 元receipt = exact6 | payload6 + 元receipt = exact7 |
+| backup version / 全file | `chappy-research-backup-v1` / 元6 + backup.json = exact7 | `chappy-research-backup-v2` / 元7 + backup.json = exact8 |
+| scopeの先頭 | `received-research-six-files-only` | `received-research-seven-files-only` |
+| 元receiptのhash検査宣言 | `allFiveFilesSha256=true` | `allSixFilesSha256=true` |
+| backup/restoreのhash検査 | `allSixFilesSha256=true` | `allSevenFilesSha256=true` |
+| 保存件数の照合 | 研究行数 / manifest12 | 研究行数 / manifest14 / sameStake6、status.sameStakeRows6 |
+
+コマンド・引数は前のP3節と同じ。v2 backupでは `--source-dir` に検査済み受取7fileのdir、`--receipt-sha256` に**正規の受取・独立照合記録から得た外部期待値**を指定する。v2 restoreでは `--backup-dir` に完成した8fileのdir、`--manifest-sha256` にbackup結果を外部記録・読戻しした `backupManifestSha256` を指定する。入力dir内で計算した値だけを、正規記録由来の期待値へ置き換えない。
+
+先に128KiB以内のreceipt、またはbackup.jsonをSHA256照合し、その**認証済みの既知version**だけで固定file集合を選ぶ。不正pin・不明version・別familyでは追加の同点数CSVを読まない。v1/v2のproducer・status・receipt・backup versionとscopeを混合せず、欠損・余剰file・hash/bytes/identity/件数・必須validation宣言の不一致は停止する。版の推測や旧版fallbackはしない。既存v1のscope・manifest・10fileのcode依存契約を保持し、旧保存backupのrestoreも維持する。
+
+v2は `README.txt` / `SHA256SUMS` / `manifest.csv` / `research-ledger.csv` / `same-stake-ledger.csv` / `status.json` / **元receipt.jsonの全bytes**を保持する。statusの3CSV hash、元receiptのpayload6記述、sameStake6行と保存projection宣言を照合し、各出力fileを読戻す。backup.jsonは全7fileの読戻し後、restoreの元receiptは他6fileの読戻し後に最後に書く。restore先は元7fileだけで、新receiptや再受取の時刻を作らない。元CSVにある負の保存損益・百分値・元JSON・未知field・null/0/falseや棄却・封印・falseの安全flagもbyte不変のまま保持する。
+
+信頼境界は旧P3と同じく、**外部receipt pinで認証された元receiverの検査宣言とsnapshotのbyte保存**。backup側はCSVの意味・列schema・保存JSONからの再投影を再実行せず、元report JSONのfetch/byte再構築/再認証も行わない。`savedRowsAndManifestProjection` / `savedSameStakeProjection` は元受取時の保存宣言を照合するもので、今回新たに意味検証を実行した証拠ではない。現在codeをHEADと照合するが、source/codeの直前二重読取や一般の同時変更耐性を追加したとはしない。
+
+payload合計8MiB＋receipt128KiB、backup metadata128KiB、regular single-link、symlink/junction/hardlink入力拒否、既存/partial dir・Git・入力重複・予想/receipt/backup管理rootへの出力拒否、排他新dir・`wx`・全file読戻し・中断停止を維持する。partial dirは保持し再利用・上書き・自動削除しない。親による実原本・codeの前後一致確認は個別の操作証拠として記録し、実装による競合保証へ読み替えない。
+
+このcopyが同じhostやWorkの一時領域にある場合、独立した長期保管先とは限らない。`independentLongTermBackup=not_verified` / `windowsExcelRefresh=not_verified` を維持する。fixture合格、固定headでの実backup、実restore、外部期待値の保存確認は別工程。元予想・公式結果・買い目・会計・採用gate・研究封印・note/Xを変更せず、新workflow/job/cron・有料API・外部配信を追加しない。
 
 今回の接続は **offline producer→検証受取→CSV / M入口 / 静的第6sheet**。P1専用Actions artifact、研究/収集workflow、weekly、cronは変更しない。P2のActions自動生成・無人配送・Windows/Power Query実refreshは未接続/未確認であり、CSV生成や静的ブックの成功で自動取込完成とは報告しない。
 
