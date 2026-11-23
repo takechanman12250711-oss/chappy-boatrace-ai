@@ -204,11 +204,25 @@ function report(root){
   const pairCohort=cohort(root,p,null,{pairOnly:true});
   const allRows=[...c.rows,...flowCohort.rows,...partnerCohort.rows,...waterCohort.rows,...weatherCohort.rows,...weatherV2Cohort.rows];
   const wanted=new Set(allRows.map(r=>r.snapshot.input.raceKey)),results=new Map(),conflicts=new Set();
-  const add=r=>{const key=contract.raceKey(r);if(!wanted.has(key))return;
+  const flowWanted=new Set(flowCohort.rows.map(r=>r.snapshot.input.raceKey)),officialDailyRows=new Map();
+  const add=r=>{const key=contract.raceKey(r);if(!wanted.has(key)||
+    (r.starts!=null&&(!Array.isArray(r.starts)||r.starts.some(start=>!start))))return;
     const a=resultOf(results.get(key)),b=resultOf(r);
     if(a&&b&&json([a.actual,a.payout,a.excluded])!==json([b.actual,b.payout,b.excluded]))conflicts.add(key);
     results.set(key,chooseOfficialResult(results.get(key),r));};
-  for(const date of new Set(allRows.map(r=>r.snapshot.input.date))){const file=path.join(root,'data/results',date+'.json');if(fs.existsSync(file))(read(file).races||[]).forEach(add);}
+  for(const date of new Set(allRows.map(r=>r.snapshot.input.date))){
+    const file=path.join(root,'data/results',date+'.json');
+    if(!fs.existsSync(file))continue;
+    const day=read(file);
+    for(const row of day.races||[]){
+      add(row);
+      const key=contract.raceKey(row);
+      if(!flowWanted.has(key)||key.slice(0,8)!==date||(day.date!==undefined&&day.date!==date)||
+         (row.date!==undefined&&row.date!==date)||(row.raceKey!==undefined&&row.raceKey!==key))continue;
+      if(!officialDailyRows.has(key))officialDailyRows.set(key,[]);
+      officialDailyRows.get(key).push(row);
+    }
+  }
   const ledger=path.join(root,'data/stats/race-review-results.json');if(fs.existsSync(ledger))Object.values(read(ledger).races||{}).forEach(add);
   const skipped={},groups={};
   for(const r of c.rows)if(r.snapshot.candidate.status==='skipped'){
@@ -232,7 +246,7 @@ function report(root){
     judgmentContext:{captured:c.rows.filter(r=>r.snapshot.version!=='independent-autonomous-snapshot-v1').length,
       legacyWithoutContext:c.rows.filter(r=>r.snapshot.version==='independent-autonomous-snapshot-v1').length,
       judgmentImplemented:false,usedForCandidateSelection:false},
-    flowStudy:require('./independent-flow-study-report.cjs').build(flowCohort,p.study,results,conflicts,resultOf),
+    flowStudy:require('./independent-flow-study-report.cjs').build(flowCohort,p.study,results,conflicts,resultOf,officialDailyRows),
     partnerStudy:require('./independent-partner-study-report.cjs').build(partnerCohort,p.partner,results,conflicts,resultOf),
     routeWaterStudy:require('./independent-route-water-report.cjs').build(waterCohort,p.water,results,conflicts,resultOf),
     weatherHistoryStudy:weatherHistory.report(weatherCohort),
