@@ -4,6 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { createHash } = require('node:crypto');
 const { execFileSync } = require('node:child_process');
+const { setTimeout: delay } = require('node:timers/promises');
 const { assess } = require('./build-race-review-progress');
 const input = require('./analysis-input-contract');
 const { courseMap } = require('./research-escape-partners.cjs');
@@ -17,6 +18,7 @@ const RECEIPTS = 'data/escape-third-rank-forward';
 const VERSION = 'escape-third-rank-forward-v1';
 const CONFIG = 'config/escape-third-forward-v1.json';
 const ARMS = ['current', 'allMethods', 'escapeOnly'];
+const ARTIFACT_RETRY_MS = [2000, 4000];
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
 const json = value => JSON.stringify(value) + '\n';
 const hex = /^[0-9a-f]{64}$/;
@@ -186,7 +188,7 @@ function capture(root, out, env = process.env, clock = Date.now) {
   return { captured: snapshots.length };
 }
 
-async function seal(root, out, env = process.env, fetcher = fetch) {
+async function seal(root, out, env = process.env, fetcher = fetch, sleep = delay) {
   const expected = mainContext(env);
   const spec = protocol(root);
   const bytes = fs.readFileSync(path.join(out, 'batch.json'));
@@ -205,10 +207,18 @@ async function seal(root, out, env = process.env, fetcher = fetch) {
     throw new Error('escape_third_artifact_bytes_unverified');
   }
   // Query the GitHub clock only after reading back and comparing the payload.
-  const response = await fetcher(`https://api.github.com/repos/${REPO}/actions/artifacts/${id}`, {
-    signal: AbortSignal.timeout(10000), cache: 'no-store',
-    headers: { Authorization: `Bearer ${env.GH_TOKEN}`, Accept: 'application/vnd.github+json' },
-  });
+  // Metadata may lag the download. Three requests and the delays fit within the step timeout.
+  const url = `https://api.github.com/repos/${REPO}/actions/artifacts/${id}`;
+  let response;
+  for (let attempt = 0; ; attempt++) {
+    response = await fetcher(url, {
+      signal: AbortSignal.timeout(10000), cache: 'no-store',
+      headers: { Authorization: `Bearer ${env.GH_TOKEN}`, Accept: 'application/vnd.github+json' },
+    });
+    const retryable = response.status === 404 || (response.status >= 500 && response.status < 600);
+    if (response.ok || !retryable || attempt === ARTIFACT_RETRY_MS.length) break;
+    await sleep(ARTIFACT_RETRY_MS[attempt]);
+  }
   if (!response.ok) throw new Error('escape_third_artifact_unavailable');
   const artifact = await response.json();
   const rawDate = response.headers.get('date');

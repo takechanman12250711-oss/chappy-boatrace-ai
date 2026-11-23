@@ -87,7 +87,20 @@ test('only unchanged remote bytes with matching artifact metadata before deadlin
     ESCAPE_THIRD_ARTIFACT_ID: '7', ESCAPE_THIRD_ARTIFACT_DIGEST: `sha256:${'d'.repeat(64)}`, GH_TOKEN: 'local-test-token' };
   const metadata = { id: 7, expired: false, digest: env.ESCAPE_THIRD_ARTIFACT_DIGEST, name: 'escape-third-rank-forward-11-1',
     created_at: '2030-01-01T03:01:04.000Z', workflow_run: { id: 11, head_sha: meta.workflowHead } };
-  const server = (when, body = metadata) => async () => new Response(json(body), { headers: { date: new Date(when).toUTCString() } });
+  const server = (when, body = metadata) => new Response(json(body), { headers: { date: new Date(when).toUTCString() } });
+  const early = '2030-01-01T03:01:08Z';
+  function sealAfter(...responses) {
+    const waits = [];
+    let calls = 0;
+    const promise = forward.seal(dir, dir, env, async (url, options) => {
+      assert.equal(url, `https://api.github.com/repos/${env.GITHUB_REPOSITORY}/actions/artifacts/7`);
+      assert.equal(options.cache, 'no-store');
+      const response = responses[Math.min(calls++, responses.length - 1)];
+      // An unsuccessful reply has no metadata or timestamp to use for a receipt.
+      return typeof response === 'number' ? { ok: false, status: response } : response;
+    }, async ms => { waits.push(ms); });
+    return { promise, waits, calls: () => calls };
+  }
   const archive = path.join(dir, 'downloaded', 'batch.json');
   const rejectUnverified = () => assert.rejects(forward.seal(dir, dir, env, () => assert.fail('Clock queried before byte verification')), /artifact_bytes_unverified/);
   await rejectUnverified();
@@ -95,16 +108,30 @@ test('only unchanged remote bytes with matching artifact metadata before deadlin
   fs.writeFileSync(archive, json({ snapshots: [] }));
   await rejectUnverified();
   fs.copyFileSync(path.join(dir, 'batch.json'), archive);
-  await assert.rejects(forward.seal(dir, dir, env, server('2030-01-01T03:01:08Z', { ...metadata, id: 8 })), /artifact_identity/);
-  assert.deepEqual(await forward.seal(dir, dir, env, server('2030-01-01T03:05:59Z')), { sealed: 0, late: 1 });
+  for (const status of [404, 503, 403]) {
+    const unavailable = sealAfter(status);
+    await assert.rejects(unavailable.promise, /artifact_unavailable/);
+    assert.deepEqual(unavailable.waits, status === 403 ? [] : [2000, 4000]);
+    assert.equal(unavailable.calls(), unavailable.waits.length + 1);
+  }
+  const mismatch = sealAfter(404, server(early, { ...metadata, id: 8 }), server(early));
+  await assert.rejects(mismatch.promise, /artifact_identity/);
+  assert.equal(mismatch.calls(), 2);
+  const arrivalAfterDeadline = sealAfter(404, server('2030-01-01T03:05:59Z'));
+  assert.deepEqual(await arrivalAfterDeadline.promise, { sealed: 0, late: 1 });
+  assert.equal(arrivalAfterDeadline.calls(), 2);
   assert.equal(fs.existsSync(path.join(dir, 'data')), false);
-  assert.deepEqual(await forward.seal(dir, dir, env, server('2030-01-01T03:01:08Z')), { sealed: 1, late: 0 });
+  const delayed = sealAfter(404, 503, server(early));
+  assert.deepEqual(await delayed.promise, { sealed: 1, late: 0 });
+  assert.equal(delayed.calls(), 3);
+  assert.deepEqual(delayed.waits, [2000, 4000]);
   const destination = path.join(dir, 'data/escape-third-rank-forward', snapshot.date);
   const [file] = fs.readdirSync(destination);
   const bytes = fs.readFileSync(path.join(destination, file));
   assert.equal(file, `${snapshot.raceKey}-${hash(bytes)}.json`);
   const receipt = JSON.parse(bytes);
   assert.equal(forward.validReceipt(receipt, spec), true);
+  assert.equal(receipt.artifact.confirmedAt, '2030-01-01T03:01:09.000Z');
   assert.equal(receipt.archiveContentsVerified, true);
   assert.equal(forward.validReceipt({ ...receipt, archiveContentsVerified: false }, spec), false);
 
