@@ -204,11 +204,6 @@ jobs:
       - name: Keep head forward v2 report unchanged after failure
         if: steps.head_forward_v2.outcome == 'failure'
         run: git checkout -- data/stats/independent-head-forward-v2-report.json
-      - name: Report sealed escape third-place ranks
-        id: escape-third-rank-report
-        if: ${{ !cancelled() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
-        continue-on-error: true
-        run: node scripts/escape-third-forward.cjs report
       - uses: actions/upload-artifact@v4
         with:
           name: escape-main-audit
@@ -223,12 +218,10 @@ jobs:
             data/stats/independent-weather-history.json
             data/stats/independent-weather-history-v2.json
             data/stats/independent-head-forward-v2-report.json
-            ${{ steps.escape-third-rank-report.outcome == 'success' && 'data/stats/escape-third-rank-forward-report.json' || '' }}
       - name: Save derived report only
         if: github.event_name != 'pull_request'
         env:
           TARGET_BRANCH: ${{ github.ref_name }}
-          ESCAPE_THIRD_RANK_REPORT_OUTCOME: ${{ steps.escape-third-rank-report.outcome }}
         run: |
           git restore --worktree -- data/predictions
           git config user.name 'github-actions[bot]'
@@ -236,9 +229,6 @@ jobs:
           git add data/stats/independent-weather-history.json data/stats/independent-weather-history-v2.json data/stats/independent-autonomous-report.json data/stats/escape-main-audit.json data/stats/escape-partner-history-research.json data/stats/escape-partner-structured-forward.json data/stats/partner-forward-report.json data/stats/independent-rule-report.json data/stats/independent-head-forward-v2-report.json
           if [ -f data/stats/promotion-head-priority-report.json ]; then
             git add -- data/stats/promotion-head-priority-report.json
-          fi
-          if [ "$ESCAPE_THIRD_RANK_REPORT_OUTCOME" = success ]; then
-            git add -- data/stats/escape-third-rank-forward-report.json
           fi
           if git diff --cached --quiet; then exit 0; fi
           git commit -m 'Update all-venue escape main audit'
@@ -261,6 +251,65 @@ jobs:
       - name: Report head-priority failure after preserving other derived reports
         if: always() && steps.promotion_head_report.outcome == 'failure'
         run: exit 1
-      - name: Report escape third-place rank failure after preserving other derived reports
-        if: ${{ !cancelled() && steps.escape-third-rank-report.outcome == 'failure' }}
-        run: exit 1
+
+  escape-third-rank:
+    if: ${{ github.event_name != 'pull_request' && github.repository == 'takechanman12250711-oss/chappy-boatrace-ai' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 1
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.github/workflows/escape-main-audit.yml
+            /scripts/
+            /js/
+            /config/
+            /data/escape-third-rank-forward/
+            /data/stats/escape-third-rank-forward-report.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Build and save the Stage4 report from current main
+        id: escape-third-rank-report
+        run: |
+          set -euo pipefail
+          report=data/stats/escape-third-rank-forward-report.json
+          sparse_base="$RUNNER_TEMP/escape-third-rank-sparse-base"
+          sparse_inputs="$RUNNER_TEMP/escape-third-rank-sparse-inputs"
+          git sparse-checkout list > "$sparse_base"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          for attempt in 1 2 3; do
+            node scripts/escape-third-forward.cjs report-inputs > "$sparse_inputs"
+            if [ -s "$sparse_inputs" ]; then
+              git sparse-checkout add --stdin < "$sparse_inputs"
+            fi
+            node scripts/escape-third-forward.cjs report
+            test -s "$report"
+            cp -- "$report" "$RUNNER_TEMP/escape-third-rank-report.json"
+            echo 'report_ready=true' >> "$GITHUB_OUTPUT"
+
+            git add --sparse -- "$report"
+            if git diff --cached --quiet -- "$report"; then exit 0; fi
+            git commit --only -m 'Update escape third-place rank report' -- "$report"
+            if git push origin HEAD:refs/heads/main; then exit 0; fi
+            if [ "$attempt" = 3 ]; then exit 1; fi
+
+            # A concurrent writer can add receipts or results. Rebuild on fresh
+            # main, keeping only receipt-referenced files in the sparse input set.
+            git sparse-checkout set --no-cone --stdin < "$sparse_base"
+            git fetch --no-tags --depth=1 --filter=blob:none origin refs/heads/main
+            git checkout --detach FETCH_HEAD
+          done
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() && steps.escape-third-rank-report.outputs.report_ready == 'true' }}
+        with:
+          name: escape-third-rank-forward-report-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/escape-third-rank-report.json
+          if-no-files-found: error

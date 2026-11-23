@@ -233,6 +233,18 @@ async function seal(root, out, env = process.env, fetcher = fetch) {
   return { sealed, late };
 }
 
+function reportInputs(root) {
+  const spec = protocol(root);
+  const paths = new Set();
+  for (const receipt of readReceipts(root)) {
+    if (!validReceipt(receipt, spec)) continue;
+    const { sourcePath, date } = receipt.snapshot;
+    paths.add('/' + sourcePath);
+    paths.add(`/data/results/${date}.json`);
+  }
+  return [...paths].sort();
+}
+
 function report(root) {
   const spec = protocol(root);
   const receipts = readReceipts(root);
@@ -278,9 +290,16 @@ if (require.main === module) {
   Promise.resolve().then(() => {
     if (mode === 'capture' && out) return capture(process.cwd(), out);
     if (mode === 'seal' && out) return seal(process.cwd(), out);
+    if (mode === 'report-inputs' && !out) return reportInputs(process.cwd());
     if (mode === 'report' && !out) return report(process.cwd());
-    throw new Error('Usage: node scripts/escape-third-forward.cjs capture|seal DIR or report');
-  }).then(value => console.log(JSON.stringify(value))).catch(error => { console.error(error.message); process.exitCode = 1; });
+    throw new Error('Usage: node scripts/escape-third-forward.cjs capture|seal DIR or report-inputs|report');
+  }).then(value => {
+    if (mode === 'report-inputs') {
+      if (value.length) process.stdout.write(value.join('\n') + '\n');
+    } else {
+      console.log(JSON.stringify(value));
+    }
+  }).catch(error => { console.error(error.message); process.exitCode = 1; });
 }
 
-module.exports = { protocol, candidateGroups, validSnapshot, validReceipt, makeSnapshot, capture, seal, report };
+module.exports = { protocol, candidateGroups, validSnapshot, validReceipt, makeSnapshot, capture, seal, reportInputs, report };
