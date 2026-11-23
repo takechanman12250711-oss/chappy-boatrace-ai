@@ -89,3 +89,140 @@ test('forward report separates missing/void/conflicting results and never claims
   r=build(cohort,p,new Map([[key,{excluded:'refund-or-void'}]]),new Set(),x=>x);assert.equal(r.excluded.length,1);assert.equal(r.headReference.settled,0);
   r=build(cohort,p,new Map([[key,{actual:'1-2-3'}]]),new Set([key]),x=>x);assert.equal(r.excluded[0].reason,'conflicting_official_results');
 });
+
+function rotatedFixture({attackCourse,marker=false}={}) {
+  const data=fixture();
+  if(attackCourse)attack(data,attackCourse);
+  if(marker)data.startExhibition[5].marker='F';
+  const boatAtCourse={1:2,2:4,3:1,4:6,5:3,6:5};
+  data.entries.forEach(entry=>{entry.boat=boatAtCourse[entry.boat];});
+  data.startExhibition.forEach(row=>{row.boat=boatAtCourse[row.course];});
+  return run(data);
+}
+
+function officialFlowResult({input},order,winningMethod) {
+  return {
+    ok:true,source:'boatrace-official',date:'20301006',jcd:'14',raceNo:5,raceKey:input.raceKey,
+    resultUrl:'https://www.boatrace.jp/owpc/pc/race/raceresult?jcd=14&rno=5&hd=20301006',
+    checkedAt:'2030-10-06T01:30:00Z',status:'finished',resultAvailable:true,void:false,winningMethod,
+    starts:input.rows.map(row=>({boat:row.boat,course:row.course,st:.13,marker:'',falseStart:false,lateStart:false})),
+    finishers:order.map((boat,index)=>({boat,rank:index+1,registerNo:input.rows.find(row=>row.boat===boat).registerNo})),
+    trifecta:{combination:order.slice(0,3).join('-'),payout:1820}
+  };
+}
+
+function flowReport(frozen,rawResults,{legacy={actual:'6-2-1'},conflicts=new Set()}={}) {
+  const {input,result:judgment}=frozen;
+  const snapshot={input,selectedAt:new Date(clock).toISOString(),candidate:select(input),flowStudy:{judgment}};
+  const cohort={rows:[{snapshot,snapshotHash:'b'.repeat(64),artifact:{confirmedAt:new Date(clock+2000).toISOString()}}],rejected:{}};
+  const protocol={value:{method:flow.VERSION},hash:'c'.repeat(64)};
+  return build(cohort,protocol,new Map([[input.raceKey,legacy]]),conflicts,result=>result,
+    rawResults===undefined?undefined:new Map([[input.raceKey,rawResults]]));
+}
+
+test('4カド outcomes distinguish win methods without changing frozen references or legacy counts',()=>{
+  const frozen=rotatedFixture({attackCourse:4});
+  assert.equal(frozen.result.decision.scenarioId,'makuri:6');
+  assert.equal(frozen.result.scenarios.find(s=>s.id==='makuri-sashi:6').status,'conditional');
+  const baseline=structuredClone(frozen);
+  const fields=[['まくり','c4Makuri'],['まくり差し','c4MakuriSashi'],['差し','c4OtherWin']];
+  const reports=fields.map(([method,outcome])=>{
+    const report=flowReport(frozen,[officialFlowResult(frozen,[6,2,1,3,4,5],method)]);
+    const value=report.fourKadoOutcomes, branch=value.byBranch.c4MakuriReference;
+    assert.equal(value.sealed,1);
+    assert.equal(value.statuses.comparable,1);
+    assert.equal(branch.sealed,1);
+    assert.deepEqual(branch.statuses,value.statuses);
+    for(const [,field] of fields)assert.equal(value.outcomes[field],Number(field===outcome));
+    assert.equal(value.outcomes.c1Second,1);
+    assert.equal(value.outcomes.c1Third,0);
+    assert.deepEqual(branch.outcomes,value.outcomes);
+    assert.deepEqual(value.insideByC4Method[outcome],{races:1,c1Second:1,c1Third:0});
+    assert.deepEqual(branch.insideByC4Method,value.insideByC4Method);
+    assert.equal(value.byBranch.c1EscapeReference.sealed,0);
+    assert.equal(value.c4MakuriSashiEvidence.conditional,1);
+    assert.equal(value.c4MakuriSashiEvidence.unknown,0);
+    assert.equal(report.actualTacticsInferred,false);
+    assert.equal(report.ticketPerformanceAvailable,false);
+    assert.equal(report.usableForPrediction,false);
+    const {fourKadoOutcomes,...legacy}=report;
+    return legacy;
+  });
+  assert.deepEqual(reports[0],reports[1]);
+  assert.deepEqual(reports[0],reports[2]);
+  const third=flowReport(frozen,[officialFlowResult(frozen,[6,1,2,3,4,5],'まくり差し')],
+    {legacy:{actual:'6-1-2'}}).fourKadoOutcomes;
+  assert.deepEqual(third.insideByC4Method.c4MakuriSashi,{races:1,c1Second:0,c1Third:1});
+  const fifth=flowReport(frozen,[officialFlowResult(frozen,[6,1,3,4,2,5],'まくり')]).fourKadoOutcomes;
+  assert.equal(fifth.c4MakuriReferenceCases[0].c1Finish,5);
+  assert.deepEqual(frozen,baseline);
+});
+
+test('frozen branch is independent of result-based C1 escape and placement observations',()=>{
+  const frozen=rotatedFixture();
+  assert.equal(frozen.result.decision.scenarioId,'escape:2');
+  const escape=flowReport(frozen,[officialFlowResult(frozen,[2,6,1,3,4,5],'逃げ')],{legacy:{actual:'2-6-1'}}).fourKadoOutcomes;
+  assert.equal(escape.byBranch.c1EscapeReference.sealed,1);
+  assert.equal(escape.byBranch.c1EscapeReference.outcomes.c1Escape,1);
+  assert.equal(escape.byBranch.c4MakuriReference.sealed,0);
+  assert.equal(escape.outcomes.c1Second,0);
+  assert.equal(escape.outcomes.c1Third,0);
+  const third=flowReport(frozen,[officialFlowResult(frozen,[1,6,2,3,4,5],'まくり')],{legacy:{actual:'1-6-2'}}).fourKadoOutcomes;
+  assert.equal(third.byBranch.c1EscapeReference.sealed,1);
+  assert.equal(third.outcomes.c4Makuri,0);
+  assert.equal(third.outcomes.c1Escape,0);
+  assert.equal(third.outcomes.c1Second,0);
+  assert.equal(third.outcomes.c1Third,1);
+  assert.deepEqual(third.insideByC4Method.c4Makuri,{races:0,c1Second:0,c1Third:0});
+  const other=rotatedFixture({attackCourse:3});
+  assert.equal(other.result.decision.scenarioId,'makuri:1');
+  const otherReference=flowReport(other,[officialFlowResult(other,[1,6,2,3,4,5],'まくり')]).fourKadoOutcomes;
+  assert.equal(otherReference.byBranch.otherReference.sealed,1);
+  const marker=rotatedFixture({attackCourse:4,marker:true});
+  assert.equal(marker.result.decision.status,'unresolved');
+  const unresolved=flowReport(marker,[officialFlowResult(marker,[6,2,1,3,4,5],'まくり差し')]);
+  assert.equal(unresolved.references,0);
+  assert.equal(unresolved.fourKadoOutcomes.byBranch.unresolved.sealed,1);
+  assert.equal(unresolved.fourKadoOutcomes.byBranch.unresolved.outcomes.c4MakuriSashi,1);
+  assert.equal(unresolved.fourKadoOutcomes.c4MakuriSashiEvidence.unknown,1);
+  assert.equal(unresolved.fourKadoOutcomes.c4MakuriSashiEvidence.conditional,0);
+});
+
+test('4カド course comparison requires compatible canonical official rows',()=>{
+  const frozen=rotatedFixture({attackCourse:4});
+  const official=officialFlowResult(frozen,[6,2,1,3,4,5],'まくり');
+  const changed=structuredClone(official);
+  const c3=changed.starts.find(row=>row.course===3),c4=changed.starts.find(row=>row.course===4);
+  [c3.course,c4.course]=[c4.course,c3.course];
+  const missing=flowReport(frozen);
+  assert.equal(missing.headReference.matches,1);
+  assert.equal(missing.fourKadoOutcomes.statuses.missing,1);
+  const pending={...official,status:'pending',resultAvailable:false,starts:[],finishers:[],trifecta:null,winningMethod:''};
+  const voided={...pending,status:'void',void:true};
+  const invalid={...official,starts:official.starts.slice(0,5)};
+  const wrongUrl={...official,resultUrl:official.resultUrl.replace('rno=5','rno=6')};
+  const malformedUrl={...official,resultUrl:official.resultUrl.replace('jcd=14','jcd=114')};
+  const early={...official,checkedAt:new Date(clock).toISOString()};
+  const unfinished={...official,status:'not_finished'};
+  const missingTrifecta={...official,trifecta:null};
+  const unknownMethod={...official,winningMethod:''};
+  const conflictingTrifecta={...official,trifecta:{...official.trifecta,combination:'6-1-2'}};
+  const conflictingFourth=officialFlowResult(frozen,[6,2,1,4,3,5],'まくり');
+  for(const [status,rows] of [
+    ['pending',[pending]],['voidOrRefund',[voided]],['invalidEvidence',[invalid]],
+    ['invalidEvidence',[unknownMethod]],['invalidEvidence',[conflictingTrifecta]],['courseChanged',[changed]],
+    ['invalidEvidence',[wrongUrl]],['invalidEvidence',[malformedUrl]],['invalidEvidence',[early]],['invalidEvidence',[unfinished]],
+    ['invalidEvidence',[missingTrifecta]],['invalidEvidence',[{...official,starts:{}}]],
+    ['conflicting',[official,{...official,winningMethod:'まくり差し'}]],
+    ['conflicting',[official,conflictingFourth]]
+  ]) {
+    const {fourKadoOutcomes:value}=flowReport(frozen,rows);
+    assert.equal(value.statuses[status],1,status);
+    assert.equal(value.statuses.comparable,0,status);
+    assert.equal(value.byBranch.c4MakuriReference.statuses[status],1,status);
+    assert(Object.values(value.outcomes).every(count=>count===0),status);
+  }
+  const rerun=flowReport(frozen,[official,{...official,checkedAt:'2030-10-06T01:32:00Z'}]);
+  assert.equal(rerun.fourKadoOutcomes.statuses.comparable,1);
+  assert.equal(rerun.fourKadoOutcomes.outcomes.c4Makuri,1);
+});
