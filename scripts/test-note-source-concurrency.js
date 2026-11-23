@@ -186,6 +186,22 @@ try {
   fs.writeFileSync(path.join(worker, forward), 'sealed partner candidate');
   assert.equal(save(saveArgs).saved, 1, 'partner evidence shares immutable-only persistence');
   assert.equal(git(root, ['--git-dir', bare, 'show', `main:${forward}`]), 'sealed partner candidate');
+  const escapeThirdPath = 'data/escape-third-rank-forward/20300914';
+  const escapeThirdReceipt = `${escapeThirdPath}/20300914-24-6-${'4'.repeat(64)}.json`;
+  fs.mkdirSync(path.join(worker, escapeThirdPath), { recursive: true });
+  fs.writeFileSync(path.join(worker, escapeThirdReceipt), 'sealed escape third-place rank');
+  assert.equal(save(saveArgs).saved, 1, 'escape third-place rank receipt shares source-only persistence');
+  assert.equal(git(root, ['--git-dir', bare, 'show', `main:${escapeThirdReceipt}`]), 'sealed escape third-place rank');
+  assert.equal(save(saveArgs).saved, 0, 'do not commit the same rank receipt twice');
+  fs.writeFileSync(path.join(worker, escapeThirdReceipt), 'attempted overwrite');
+  assert.throws(() => save(saveArgs), /escape_third_receipt_changed/);
+  git(worker, ['restore', '--', escapeThirdReceipt]);
+  for (const name of ['report.json', `20300915-24-6-${'5'.repeat(64)}.json`]) {
+    const invalid = path.join(worker, escapeThirdPath, name);
+    fs.writeFileSync(invalid, 'must not admit reports or a mismatched race date');
+    assert.throws(() => save(saveArgs), /unrelated_changes/);
+    fs.unlinkSync(invalid);
+  }
   const pairedAttempt = 'data/independent-head-forward-v2/20300914/20300914-24-6-' + 'e'.repeat(64) + '.json';
   const pairedReceipt = 'data/independent-head-forward-v2/20300914/20300914-24-6-' + 'f'.repeat(64) + '.json';
   fs.mkdirSync(path.dirname(path.join(worker, pairedAttempt)), { recursive: true });
