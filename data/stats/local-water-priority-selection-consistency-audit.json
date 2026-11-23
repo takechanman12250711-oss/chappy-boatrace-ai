@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
   "version": "local-water-priority-selection-consistency-audit-v1",
-  "generatedAt": "2026-11-20T08:33:11.521Z",
+  "generatedAt": "2026-11-23T04:36:02.916Z",
   "productionChanged": false,
   "automaticApplication": false,
   "usableForPrediction": false,
   "methodology": "当地・水面の同一確定コホートで、実5・6号艇勝ちが同じ保存済み候補配列内で最終頭以上のpriorityScoreを持ちながら未選択だった例だけを対象に、締切前保存済みの選択フラグ・除外理由・配列順・役割・重複信号を監査する。",
   "sourceVersion": "local-water-outer-head-priority-score-audit-v1",
-  "sourceGeneratedAt": "2026-11-20T07:55:57.548Z",
+  "sourceGeneratedAt": "2026-11-23T02:09:26.801Z",
   "sourceNextStep": "audit-local-water-priority-selection-consistency",
   "applicable": true,
   "fixedDecisionRules": {
@@ -20,47 +20,47 @@
     "explicitRejectionCountForContractAudit": 5
   },
   "metrics": {
-    "sourceComparableCount": 250,
-    "targetCount": 74,
-    "predictionMatchedCount": 74,
-    "resolvedPairCount": 74,
+    "sourceComparableCount": 258,
+    "targetCount": 77,
+    "predictionMatchedCount": 77,
+    "resolvedPairCount": 77,
     "strictInversionCount": 9,
-    "tiedCount": 65,
+    "tiedCount": 68,
     "explicitWinnerRejectionCount": 0,
     "explicitWinnerSelectedCount": 0,
     "explicitFinalSelectedCount": 0,
-    "duplicateSignalCount": 28,
-    "tieFinalEarlierCount": 65,
+    "duplicateSignalCount": 29,
+    "tieFinalEarlierCount": 68,
     "tieWinnerEarlierCount": 0,
     "tieSameIndexCount": 0,
     "winnerRoleLowerPriorityCount": 0,
     "resolvedPairCoverageRate": 100,
-    "strictInversionRate": 12.2,
-    "tiedRate": 87.8,
-    "duplicateSignalShare": 37.8,
+    "strictInversionRate": 11.7,
+    "tiedRate": 88.3,
+    "duplicateSignalShare": 37.7,
     "tieFinalEarlierShare": 100,
     "winnerRoleLowerPriorityShare": 0
   },
   "classifications": {
-    "tie-final-earlier-order": 65,
+    "tie-final-earlier-order": 68,
     "winner-ahead-selector-inversion": 9
   },
   "signalCounts": {
-    "same-role-class": 74,
-    "final-earlier": 73,
-    "priority-score-tied": 65,
-    "duplicate-overlap": 28,
+    "same-role-class": 77,
+    "final-earlier": 76,
+    "priority-score-tied": 68,
+    "duplicate-overlap": 29,
     "winner-score-ahead": 9,
     "winner-earlier": 1
   },
   "comparisonPathCounts": {
-    "practicalSelection.frameRiseFallReplayBasis.raceScenarios.mainScenario.branches": 28,
-    "practicalSelection.targetDecisions[1].candidateDecisions": 15,
+    "practicalSelection.frameRiseFallReplayBasis.raceScenarios.mainScenario.branches": 29,
+    "practicalSelection.targetDecisions[1].candidateDecisions": 16,
     "practicalSelection.targetDecisions[0].candidateDecisions": 13,
     "practicalSelection.targetDecisions[4].candidateDecisions": 7,
     "practicalSelection.targetDecisions[2].candidateDecisions": 6,
     "practicalSelection.targetDecisions[5].candidateDecisions": 4,
-    "practicalSelection.targetDecisions[3].candidateDecisions": 1
+    "practicalSelection.targetDecisions[3].candidateDecisions": 2
   },
   "nextStep": "build-local-water-priority-selector-shadow-replay",
   "decisionReason": "勝ち艇のpriorityScoreが上なのに未選択が9Rあり、固定条件2R以上を満たした。",
@@ -3304,6 +3304,137 @@
       ],
       "finalReasons": [
         "最有力展開は1号艇逃げ。1号艇を1着軸に、2着残しは2・4・3号艇、3着拾いは3・4・5・6号艇を評価する。 / 6号艇のpickup・100点・荒れ水面で当地・道中重視 / 6コース最内差し・道中拾い / 道中指数上位 / 水面荒れで拾い上昇 / 既存フォーメーションに同一買い目あり"
+      ],
+      "classification": "tie-final-earlier-order",
+      "signals": [
+        "priority-score-tied",
+        "duplicate-overlap",
+        "final-earlier",
+        "same-role-class"
+      ]
+    },
+    {
+      "date": "20261120",
+      "jcd": "17",
+      "raceNo": 5,
+      "actualHead": 5,
+      "finalHead": 4,
+      "comparisonPath": "practicalSelection.targetDecisions[1].candidateDecisions",
+      "upstreamWinnerScore": 98,
+      "upstreamFinalScore": 98,
+      "upstreamGap": 0,
+      "upstreamWinnerAhead": false,
+      "upstreamTied": true,
+      "upstreamDuplicateReason": false,
+      "resolved": true,
+      "rankingArrayLength": 8,
+      "resolvedWinnerScore": 98,
+      "resolvedFinalScore": 98,
+      "resolvedGap": 0,
+      "winnerIndex": 6,
+      "finalIndex": 0,
+      "orderRelation": "final-earlier",
+      "winnerRole": "unclassified",
+      "finalRole": "unclassified",
+      "winnerSelectionState": {
+        "selected": false,
+        "rejected": false,
+        "duplicate": false
+      },
+      "finalSelectionState": {
+        "selected": false,
+        "rejected": false,
+        "duplicate": false
+      },
+      "winnerReasons": [],
+      "finalReasons": [],
+      "classification": "tie-final-earlier-order",
+      "signals": [
+        "priority-score-tied",
+        "final-earlier",
+        "same-role-class"
+      ]
+    },
+    {
+      "date": "20261121",
+      "jcd": "14",
+      "raceNo": 10,
+      "actualHead": 5,
+      "finalHead": 4,
+      "comparisonPath": "practicalSelection.targetDecisions[3].candidateDecisions",
+      "upstreamWinnerScore": 100,
+      "upstreamFinalScore": 100,
+      "upstreamGap": 0,
+      "upstreamWinnerAhead": false,
+      "upstreamTied": true,
+      "upstreamDuplicateReason": false,
+      "resolved": true,
+      "rankingArrayLength": 4,
+      "resolvedWinnerScore": 100,
+      "resolvedFinalScore": 100,
+      "resolvedGap": 0,
+      "winnerIndex": 3,
+      "finalIndex": 0,
+      "orderRelation": "final-earlier",
+      "winnerRole": "unclassified",
+      "finalRole": "unclassified",
+      "winnerSelectionState": {
+        "selected": false,
+        "rejected": false,
+        "duplicate": false
+      },
+      "finalSelectionState": {
+        "selected": false,
+        "rejected": false,
+        "duplicate": false
+      },
+      "winnerReasons": [],
+      "finalReasons": [],
+      "classification": "tie-final-earlier-order",
+      "signals": [
+        "priority-score-tied",
+        "final-earlier",
+        "same-role-class"
+      ]
+    },
+    {
+      "date": "20261122",
+      "jcd": "14",
+      "raceNo": 3,
+      "actualHead": 5,
+      "finalHead": 4,
+      "comparisonPath": "practicalSelection.frameRiseFallReplayBasis.raceScenarios.mainScenario.branches",
+      "upstreamWinnerScore": 100,
+      "upstreamFinalScore": 100,
+      "upstreamGap": 0,
+      "upstreamWinnerAhead": false,
+      "upstreamTied": true,
+      "upstreamDuplicateReason": true,
+      "resolved": true,
+      "rankingArrayLength": 179,
+      "resolvedWinnerScore": 100,
+      "resolvedFinalScore": 100,
+      "resolvedGap": 0,
+      "winnerIndex": 129,
+      "finalIndex": 3,
+      "orderRelation": "final-earlier",
+      "winnerRole": "unclassified",
+      "finalRole": "unclassified",
+      "winnerSelectionState": {
+        "selected": false,
+        "rejected": false,
+        "duplicate": true
+      },
+      "finalSelectionState": {
+        "selected": false,
+        "rejected": false,
+        "duplicate": true
+      },
+      "winnerReasons": [
+        "最有力展開は4カド攻め。4号艇を1着軸に、2着残しは3・1・5号艇、3着拾いは5・6・2号艇を評価する。 / 6号艇のpickup・100点・荒れ水面で当地・道中重視 / 6コース最内差し・道中拾い / 道中指数上位 / 水面荒れで拾い上昇 / 既存フォーメーションに同一買い目あり"
+      ],
+      "finalReasons": [
+        "最有力展開は4カド攻め。4号艇を1着軸に、2着残しは3・1・5号艇、3着拾いは5・6・2号艇を評価する。 / 5号艇のpickup・100点・最有力展開連動40/40 / 差し場・空き水面20/25 / 実進入・位置関係25/15 / バック・2マーク到達10/15 / 取得信頼度5/5 / 既存フォーメーションに同一買い目あり"
       ],
       "classification": "tie-final-earlier-order",
       "signals": [
