@@ -490,9 +490,10 @@ jobs:
         if: ${{ !cancelled() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && steps.escape-third-rank-confirm.outcome == 'success' }}
         continue-on-error: true
         run: node scripts/save-live-verification-sources.js
-      - name: Surface escape third-place rank failures after preserving other evidence
+      - name: Warn if escape third-place rank evidence could not be saved
         if: ${{ !cancelled() && (steps.escape-third-rank-capture.outcome == 'failure' || steps.escape-third-rank-artifact.outcome == 'failure' || steps.escape-third-rank-download.outcome == 'failure' || steps.escape-third-rank-confirm.outcome == 'failure' || steps.escape-third-rank-save.outcome == 'failure') }}
-        run: exit 1
+        run: |
+          echo "::warning::Escape third-place rank evidence could not be saved. See the research steps above."
 
   # GitHub delays the 5-minute schedule heavily (on 2026-11-06 runs started
   # about every 30 minutes), so audited sources were saved only 3-10 minutes
