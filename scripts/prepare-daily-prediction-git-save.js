@@ -449,8 +449,11 @@ function main() {
 
   result.archiveResults.forEach(item => {
     if (item.status === "archived") {
+      const action = item.reused === true
+        ? "日次予想原本archiveを再利用"
+        : "日次予想原本を新規圧縮保存";
       console.log(
-        `日次予想原本を圧縮保存：${item.date}・` +
+        `${action}：${item.date}・` +
         `${item.sourceBytes} → ${item.archiveBytes} bytes` +
         "（生JSONはGit commit対象外）"
       );

@@ -580,6 +580,61 @@ try {
   fs.rmSync(stagingRoot, { recursive: true, force: true });
 }
 
+// The real CLI must distinguish new compression from reusing the same archive,
+// while preserving the archive bytes, metadata and prepared Git stage.
+const cliRoot = fs.mkdtempSync(
+  path.join(os.tmpdir(), "chappy-archive-cli-")
+);
+try {
+  const date = "20300101";
+  const raw = Buffer.from(`${JSON.stringify({
+    date, predictions: [{ evidence: "small-fixture".repeat(150) }]
+  })}\n`);
+  const sourcePath = archiveApi.sourcePathFor(cliRoot, date);
+  const archivePath = archiveApi.archivePathFor(cliRoot, date);
+  const metadataPath = archiveApi.metadataPathFor(cliRoot, date);
+  fs.mkdirSync(path.dirname(sourcePath), { recursive: true });
+  git(cliRoot, ["init", "-b", "main"]);
+  git(cliRoot, [
+    "-c", "user.name=archive-test", "-c", "user.email=archive@example.invalid",
+    "commit", "--allow-empty", "-qm", "CLI fixture"
+  ]);
+  const runCli = () => execFileSync(process.execPath, [
+    path.join(__dirname, "prepare-daily-prediction-git-save.js"), "--all"
+  ], {
+    cwd: cliRoot,
+    encoding: "utf8",
+    env: { ...process.env, DAILY_PREDICTION_RAW_SAVE_LIMIT_BYTES: "1024" }
+  });
+
+  fs.writeFileSync(sourcePath, raw);
+  const created = runCli();
+  assert.match(created, /日次予想原本を新規圧縮保存：20300101・2002 → \d+ bytes/);
+  assert.doesNotMatch(created, /再利用/);
+  const archiveBytes = fs.readFileSync(archivePath);
+  const metadataBytes = fs.readFileSync(metadataPath);
+  assert.deepEqual(zlib.gunzipSync(archiveBytes), raw);
+  assert.equal(fs.existsSync(sourcePath), false);
+  const staged = git(cliRoot, ["ls-files", "-s"]);
+  assert.deepEqual(git(cliRoot, ["diff", "--cached", "--name-only"])
+    .trim().split("\n").sort(), [
+    `data/predictions/source-archives/${date}.json.gz`,
+    `data/predictions/source-archives/${date}.meta.json`
+  ]);
+
+  fs.writeFileSync(sourcePath, raw);
+  const reused = runCli();
+  assert.match(reused, /日次予想原本archiveを再利用：20300101・2002 → \d+ bytes/);
+  assert.doesNotMatch(reused, /新規圧縮保存/);
+  assert.deepEqual(fs.readFileSync(archivePath), archiveBytes);
+  assert.deepEqual(fs.readFileSync(metadataPath), metadataBytes);
+  assert.equal(git(cliRoot, ["ls-files", "-s"]), staged);
+  assert.equal(fs.existsSync(sourcePath), false);
+  console.log("archive CLI fixtures: passed (new compression, reuse, unchanged bytes/stage)");
+} finally {
+  fs.rmSync(cliRoot, { recursive: true, force: true });
+}
+
 const repositoryRoot = path.resolve(
   __dirname,
   ".."
