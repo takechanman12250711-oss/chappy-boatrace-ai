@@ -7,7 +7,11 @@ on:
       - 'purchase-import.html'
       - 'js/teleboat-history-parser.js'
       - 'js/purchase-import.js'
+      - 'js/purchase-settlement-core.js'
+      - 'api/settle-purchases.js'
       - 'scripts/test-purchase-import.cjs'
+      - 'scripts/test-purchase-settlement-core.js'
+      - 'scripts/test-purchase-auto-settle-api.js'
       - '.github/workflows/check-purchase-import.yml'
 
 jobs:
@@ -19,3 +23,5 @@ jobs:
         with:
           node-version: '20'
       - run: node scripts/test-purchase-import.cjs
+      - run: node scripts/test-purchase-settlement-core.js
+      - run: node scripts/test-purchase-auto-settle-api.js

@@ -2,7 +2,13 @@
 
 function settlePurchase(purchase = {}, result = {}) {
   const trifecta = result?.trifecta || null;
-  if (!result?.resultAvailable || !trifecta?.combination) {
+  if (
+    !result?.resultAvailable ||
+    !trifecta?.combination ||
+    trifecta.payout == null ||
+    (typeof trifecta.payout === "string" && trifecta.payout.trim() === "") ||
+    !Number.isFinite(Number(trifecta.payout))
+  ) {
     return {
       ...purchase,
       settlementStatus: "pending",
