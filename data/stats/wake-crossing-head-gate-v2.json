@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "analysisId": "wake-crossing-head-gate-v2",
-  "generatedAt": "2026-11-23T09:28:12.245Z",
+  "generatedAt": "2026-11-23T16:19:16.947Z",
   "productionChanged": false,
   "automaticApplication": false,
   "usableForPrediction": false,
@@ -39,9 +39,12 @@
     },
     "excluded": {
       "reasons": {
-        "refund-or-missing-start": 27
+        "refund-or-missing-start": 27,
+        "incomplete-result-day": 41
       },
-      "incompleteResultDays": []
+      "incompleteResultDays": [
+        "20261123"
+      ]
     },
     "verdict": {
       "status": "supports-b",
@@ -60,24 +63,24 @@
   },
   "note": "B案は降格艇が頭の実戦厳選券を除外。C案は降格艇を2着へ回した券に置き換え（x-h-y）。いずれも採用には本人承認が必要。",
   "cohort": {
-    "canonicalPredictionCount": 5224,
-    "preDeadlinePredictionCount": 5205,
+    "canonicalPredictionCount": 5239,
+    "preDeadlinePredictionCount": 5220,
     "excludedPredictionCount": 19,
     "excludedReasons": {
       "captured-at-or-after-deadline": 6,
       "source-fetched-at-or-after-deadline": 6,
       "timestamp-missing": 7
     },
-    "officialResultCount": 5127,
-    "settledJoinCount": 5127,
+    "officialResultCount": 5168,
+    "settledJoinCount": 5168,
     "deduplication": "predictions-preferred-over-verificationPredictions",
     "sourceFiles": "data/predictions/YYYYMMDD.json + data/results/YYYYMMDD.json"
   },
   "resultIndex": {
-    "races": 180074
+    "races": 180204
   },
   "counts": {
-    "settled": 5127,
+    "settled": 5168,
     "basisValid": 5098,
     "basisInvalid": {
       "practical-tickets-missing": 2
