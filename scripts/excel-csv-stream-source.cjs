@@ -85,6 +85,10 @@ function normalizeLimits(options = {}) {
 class ProjectionParser {
   constructor(options = {}) {
     this.limits = normalizeLimits(options.limits); this.audit = options.auditRecord;
+    this.recordProjector = options.recordProjector === undefined ? projectRecord : options.recordProjector;
+    if (typeof this.recordProjector !== 'function') fail('invalid_record_projector');
+    this.collections = options.collections === undefined ? COLLECTIONS : options.collections;
+    if (!Array.isArray(this.collections) || this.collections.some(key => !COLLECTIONS.includes(key)) || new Set(this.collections).size !== this.collections.length) fail('invalid_collections');
     this.predictions = {}; this.ignored = new Map(); this.stack = []; this.lex = null;
     this.started = false; this.done = false; this.capture = null; this.projected = new Map();
     this.metrics = {records:0,maxRecordBytes:0,retainedProjectionBytes:0,maxRetainedProjectionBytes:0,auditedRecords:0};
@@ -96,7 +100,7 @@ class ProjectionParser {
     if (parent.collection) this.startCapture(i, 'record', parent);
     if (this.stack.length === 1) {
       const key = parent.key; this.ignored.delete(key);
-      if (COLLECTIONS.includes(key)) {
+      if (this.collections.includes(key)) {
         this.projected.set(key,0); Object.defineProperty(this.predictions,key,{value:undefined,writable:true,enumerable:true,configurable:true});
         if (c === '[') this.predictions[key] = []; else this.startCapture(i,'root',parent);
       } else if (key === 'date') this.startCapture(i,'root',parent);
@@ -120,7 +124,7 @@ class ProjectionParser {
       const capture = this.capture; this.capture = null;
       const value = JSON.parse(capture.parts.join(''));
       if (capture.kind === 'record') {
-        const projected = projectRecord(value), key = parent.collection;
+        const key = parent.collection, projected = this.recordProjector(value);
         if (this.audit) { this.audit(value,projected,key,parent.count); this.metrics.auditedRecords++; }
         const size = v8.serialize(projected).length;
         this.projected.set(key,(this.projected.get(key)||0)+size);
@@ -130,12 +134,12 @@ class ProjectionParser {
         this.metrics.maxRetainedProjectionBytes = Math.max(retained,this.metrics.maxRetainedProjectionBytes);
         this.metrics.maxRecordBytes = Math.max(capture.bytes,this.metrics.maxRecordBytes); this.metrics.records++;
         this.predictions[key].push(projected);
-        if (COLLECTIONS.reduce((n,k)=>n+(Array.isArray(this.predictions[k])?this.predictions[k].length:0),0)>this.limits.snapshots) fail('snapshot_count_limit');
+        if (this.collections.reduce((n,k)=>n+(Array.isArray(this.predictions[k])?this.predictions[k].length:0),0)>this.limits.snapshots) fail('snapshot_count_limit');
       } else Object.defineProperty(this.predictions,parent.key,{value,writable:true,enumerable:true,configurable:true});
     }
     if (parent.type === 'array') { parent.count++; parent.state = 'commaOrEnd'; }
     else {
-      if (this.stack.length === 1 && type === 'array' && !COLLECTIONS.includes(parent.key)) this.ignored.set(parent.key,count);
+      if (this.stack.length === 1 && type === 'array' && !this.collections.includes(parent.key)) this.ignored.set(parent.key,count);
       parent.state = 'commaOrEnd';
     }
   }
@@ -181,7 +185,7 @@ class ProjectionParser {
       this.begin(i,c);
       if(c==='{'||c==='['){
         if(this.stack.length>=this.limits.depth)fail('depth_limit');
-        const collection=c==='['&&this.stack.length===1&&COLLECTIONS.includes(parent.key)?parent.key:null;
+        const collection=c==='['&&this.stack.length===1&&this.collections.includes(parent.key)?parent.key:null;
         this.stack.push({type:c==='{'?'object':'array',state:c==='{'?'keyOrEnd':'valueOrEnd',count:0,collection});continue;
       }
       if(c==='"'){this.lex={kind:'string',key:false,raw:null};continue;}
@@ -203,7 +207,7 @@ async function readArchive(file, metadata, options={}) {
   if(Number(metadata.sourceBytes)>limits.sourceBytes)fail('source_bytes_limit');
   if(Number(metadata.archiveBytes)>limits.archiveBytes)fail('archive_bytes_limit');
   const started=process.hrtime.bigint();
-  const scanner=new ProjectionParser({limits,auditRecord:options.auditRecord});
+  const scanner=new ProjectionParser({limits,auditRecord:options.auditRecord,recordProjector:options.recordProjector,collections:options.collections});
   const compressedHash=crypto.createHash('sha256'),rawHash=crypto.createHash('sha256');
   let compressedBytes=0,sourceBytes=0;
   const source=fs.createReadStream(file,{highWaterMark:64*1024}),inflate=zlib.createGunzip({chunkSize:64*1024});

@@ -6,6 +6,9 @@ const engine = require("../js/improvement-proposal-engine");
 const missCauseAnalysis = require("../js/miss-cause-analysis");
 const resultReview = require("./build-result-review");
 const theoryPerformance = require("./build-theory-performance-report");
+const inputContract = require("./analysis-input-contract");
+const readJsonProjectionSync = require("./read-json-projection-sync.cjs");
+const createPhase3Collector = require("./phase3-input-collector.cjs");
 
 const root = path.resolve(__dirname, "..");
 const output = path.join(root, "data", "stats", "improvement-proposal-phase3.json");
@@ -105,9 +108,18 @@ function normalizeAnalysisRecord(record) {
 }
 
 function collectAnalysis(options = {}) {
-  const collected = theoryPerformance.collect({
+  const collector = createPhase3Collector({
+    inputContract,
+    theoryPerformance,
+    phase3: { compactPredictionRecord, normalizeAnalysisRecord },
+    readPredictionDocument: file => readJsonProjectionSync(file, {
+      recordProjector: compactPredictionRecord,
+      collections: ["predictions", "verificationPredictions"]
+    }).predictions
+  });
+  const collected = collector.collectTheory({
     ...options,
-    compactPredictionRecord
+    root: options.root || root
   });
   return {
     records: collected.records

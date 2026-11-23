@@ -104,6 +104,40 @@ test('result provenance, missing payout, refunds and duplicate results quarantin
   assert.equal(exporter.resultView(result()).reason,'result-deadline-unverified');
   const f=fixture(t,d=>{d.results.races.push(copy(d.results.races[0]));}),out=tables(f);assert.equal(out.diagnostics.duplicateResultKeys,1);assert.equal(out.tables.races[0].result_validation_status,'review_required');assert.equal(out.tables.races[0].legacy_ledger_basis_eligible,true);assert.equal(out.tables.races[0].csv_analysis_eligible,false);
 });
+test('explicit official start flags quarantine finished refunds without rewriting results',()=>{
+  const deadline='2026-11-20T02:00:00Z';
+  for(const [flag,marker] of [['falseStart','F'],['lateStart','L']]){
+    const record={...result(),starts:[{course:1,boat:4,st:0.01,marker,falseStart:false,lateStart:false,[flag]:true,raw:marker+'.01'}]},before=copy(record);
+    const view=exporter.resultView(record,false,deadline);
+    assert.equal(view.status,'review_required',flag);assert.equal(view.reason,'refund-or-dead-heat');assert.equal(view.ticket,'');assert.equal(view.payout,null);
+    assert.equal(view.checkedAt,record.checkedAt);assert.equal(view.url,record.resultUrl);assert.deepEqual(record,before);
+    const voidView=exporter.resultView({...record,void:true,status:'void',resultAvailable:false,trifecta:null},false,deadline);
+    assert.equal(voidView.status,'void');assert.equal(voidView.reason,'void-not-a-losing-ticket');assert.equal(voidView.payout,null);
+  }
+});
+test('non-refund starts keep missing, null and false flags distinct from explicit true',()=>{
+  const ordinary={course:1,boat:1,st:0.12,marker:'',raw:'.12'};
+  const startsCases=[undefined,null,false,{},[],[null,ordinary],[ordinary],[{...ordinary,falseStart:false,lateStart:false}]];
+  for(const marker of ['F','L'])startsCases.push([{...ordinary,marker}],[{...ordinary,marker,falseStart:false,lateStart:false}]);
+  for(const value of [null,false,0,1,'false','true'])for(const flag of ['falseStart','lateStart'])startsCases.push([{...ordinary,[flag]:value}]);
+  for(const starts of startsCases){
+    const record={...result(),starts},view=exporter.resultView(record,false,'2026-11-20T02:00:00Z');
+    assert.equal(view.status,'finished');assert.equal(view.ticket,'1-2-3');assert.equal(view.payout,1200);
+  }
+});
+test('start refunds quarantine CSV coverage and snapshots while retaining ticket ledgers',t=>{
+  const baseline=tables(fixture(t));
+  for(const flag of ['falseStart','lateStart']){
+    const f=fixture(t,d=>{d.results.races[0].starts=[{course:1,boat:4,[flag]:true}];}),original=copy(f.d.results.races[0]),out=tables(f);
+    const coverage=out.tables.coverage.find(row=>row.race_no===1),snapshots=out.tables.races.filter(row=>row.race_no===1);
+    assert.equal(coverage.result_status,'finished');assert.equal(coverage.result_validation_status,'review_required');assert.equal(coverage.result_reason,'refund-or-dead-heat');
+    assert.equal(snapshots.length,3);
+    for(const row of snapshots){assert.equal(row.result_status,'finished');assert.equal(row.result_validation_status,'review_required');assert.equal(row.result_reason,'refund-or-dead-heat');assert.equal(row.official_trifecta,'');assert.equal(row.payout_yen_per_100,null);assert.equal(row.csv_analysis_eligible,false);assert.equal(row.accounting_kind,'model-input-not-actual-purchase');}
+    assert.equal(snapshots.find(row=>row.canonical).legacy_ledger_basis_eligible,true);assert.equal(out.diagnostics.legacyLedgerBasisCount,baseline.diagnostics.legacyLedgerBasisCount);assert.equal(out.diagnostics.csvAnalysisEligibleCount,0);
+    assert.deepEqual(out.tables.tickets,baseline.tables.tickets);assert.deepEqual(out.tables.boats,baseline.tables.boats);
+    assert.deepEqual(JSON.parse(fs.readFileSync(path.join(f.inputRoot,'data/results/'+DATE+'.json'),'utf8')).races[0],original);
+  }
+});
 test('coverage and snapshot agree on before-deadline result quarantine',t=>{
   const f=fixture(t,d=>{d.results.races[0].checkedAt='2026-11-20T01:59:59Z';}),out=tables(f);
   assert.equal(out.tables.coverage[0].result_reason,'result-checked-before-deadline');assert.equal(out.tables.races[0].result_reason,'result-checked-before-deadline');

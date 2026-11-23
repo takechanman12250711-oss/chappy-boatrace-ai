@@ -141,8 +141,9 @@ function resultView(result, duplicate = false, deadline = '') {
   }
   if (voidResult) return { ...base,status:'void',reason:'void-not-a-losing-ticket' };
   const refundDetails=result.refunds && typeof result.refunds==='object' && Object.keys(result.refunds).length>0;
+  const startRefund=Array.isArray(result.starts) && result.starts.some(row=>row?.falseStart===true || row?.lateStart===true);
   const ranks=(Array.isArray(result.finishers)?result.finishers:[]).map(row=>Number(row.rank)).filter(rank=>rank>=1&&rank<=3);
-  if (/refund|返還|同着|dead.?heat/i.test(String(result.status || '')) || result.refund === true || result.deadHeat === true || refundDetails || new Set(ranks).size!==ranks.length) return { ...base,status:'review_required',reason:'refund-or-dead-heat' };
+  if (/refund|返還|同着|dead.?heat/i.test(String(result.status || '')) || result.refund === true || result.deadHeat === true || refundDetails || startRefund || new Set(ranks).size!==ranks.length) return { ...base,status:'review_required',reason:'refund-or-dead-heat' };
   if (result.resultAvailable !== true) return { ...base,status: result.status === 'not_finished' || result.status === 'pending' ? 'pending' : 'fetch_error',reason: text(result.status) || 'result-unavailable' };
   const ticket = input.actualTicket(result), payout = finite(result.trifecta?.payout);
   if (!ticket || payout === null || payout < 0) return { ...base,status:'review_required',reason:'finished-result-incomplete' };
