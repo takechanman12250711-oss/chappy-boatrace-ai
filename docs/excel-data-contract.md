@@ -114,6 +114,8 @@ GitHub Pagesの公開アプリは [`js/api-origin-fallback.js`](https://github.c
 
 [`analysis-input-contract.js`](https://github.com/takechanman12250711-oss/chappy-boatrace-ai/blob/e31a5a3f1198b00bfe85e1ebd51074173065e7ab/scripts/analysis-input-contract.js) はraceKey整合、primary優先、締切前時刻、公式出典・結果との結合を既に行う。schema4以降はsource/sourceFetchedAtを検査し、締切以降・capture後の取得、retrospective、結果利用フラグ等を除外する。この既存契約を再実装・緩和しない。一方、未開催との区別、取得対象全Rの被覆、平均ST・展示ST等の列別欠測、返還・同着を含む全券区分の会計をすべて保証するものではない。ledgerはjoin後かつ中心券1〜10点に絞るため、未joinの行はledgerだけでは復元できない。
 
+default cohortの診断は、締切前適格だが公式結果にjoinしない件数を `unjoinedPredictionCount`、理由別件数を `unjoinedPredictionReasonCounts` に保存する。理由は結果fileなし・file内に対象keyなし・保存行が未確定等（`result-unavailable:<保存status>`、status未記録/不正型はunknown）・非公式出典・券不正を分け、異なる拒否状態が同じkeyに混在するときは `multiple-unjoinable-result-states` のまま原因を推定しない。各未join keyを1回だけ数えるため理由件数の合計は未join件数に一致し、有効な公式結果があれば拒否された重複行を数えない。補助の `unjoinedResultStatusCounts` は、未join keyのavailable falseな保存statusごとの件数で、同じkeyの同statusは1回だけ、複数statusはそれぞれに数えるため合計を未join件数とは扱わない。この追加診断は従来のjoin条件・phase6の判定や母数・会計を変えない。phase6のhealthy/coverage100はjoin済みの理論評価等に対する判定で、全開催の無欠測や未join行の精算完了を意味しない。既存snapshotに新診断がなければ未記録として保持し、差件数を一律に欠損・外れ・pendingへ変換しない。
+
 [`match-predictions.js`](https://github.com/takechanman12250711-oss/chappy-boatrace-ai/blob/e31a5a3f1198b00bfe85e1ebd51074173065e7ab/scripts/match-predictions.js) は保存予想とresultAvailableな結果をraceKeyで照合する。無効・未確定行、欠けた入力を「0円の外れ」へ一括変換する契約として流用しない。既存の集計列に0へのフォールバックがあっても、CSVでは元値と欠測状態を保持し、別の監査列で表す。
 
 次工程の欠損検査は、対象日の公式開催予定→R→保存予想→展示→結果のcoverage表を起点にする。24場×12Rを一律に期待件数にせず、非開催と予定未取得を区別する。初回検証は小さい固定fixtureと直近1日で行い、全期間の再計算をWorkへ持ち込まない。
