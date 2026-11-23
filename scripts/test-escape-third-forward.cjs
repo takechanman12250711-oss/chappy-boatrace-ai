@@ -7,7 +7,6 @@ const path = require('node:path');
 const test = require('node:test');
 const { createHash } = require('node:crypto');
 const forward = require('./escape-third-forward.cjs');
-const { build } = require('./escape-third-forward-report.cjs');
 
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 const json = value => JSON.stringify(value) + '\n';
@@ -79,7 +78,9 @@ test('only unchanged remote bytes with matching artifact metadata before deadlin
     fs.mkdirSync(path.dirname(path.join(dir, file)), { recursive: true });
     fs.copyFileSync(path.join(root, file), path.join(dir, file));
   }
-  const snapshot = prepare(fixture());
+  const bundle = fixture();
+  const snapshot = prepare(bundle);
+  assert.deepEqual(forward.reportInputs(dir), []);
   fs.writeFileSync(path.join(dir, 'batch.json'), json({ version: snapshot.version, ...meta, snapshots: [snapshot] }));
   const env = { GITHUB_REPOSITORY: 'takechanman12250711-oss/chappy-boatrace-ai', GITHUB_REF: 'refs/heads/main',
     GITHUB_RUN_ID: meta.runId, GITHUB_RUN_ATTEMPT: meta.runAttempt, GITHUB_SHA: meta.workflowHead,
@@ -111,10 +112,23 @@ test('only unchanged remote bytes with matching artifact metadata before deadlin
   const result = { date: snapshot.date, jcd: '01', raceNo: 1, source: 'boatrace-official', resultAvailable: true,
     winningMethod: '逃げ', trifecta: { combination: '1-2-3' }, starts: courses.map(boat => ({ boat, course: boat })),
     finishers: courses.map(boat => ({ boat, rank: boat })) };
-  const compare = build({ receipts: [receipt], officialResults: new Map([[snapshot.raceKey, result]]),
-    validateReceipt: value => forward.validReceipt(value, spec) });
+  const resultPath = `data/results/${snapshot.date}.json`;
+  assert.deepEqual(forward.reportInputs(dir), ['/' + snapshot.sourcePath, '/' + resultPath]);
+  const original = path.join(dir, snapshot.sourcePath);
+  fs.mkdirSync(path.dirname(original), { recursive: true });
+  fs.writeFileSync(original, json(bundle));
+  const pending = forward.report(dir);
+  assert.equal(pending.validReceiptCount, 1);
+  assert.equal(pending.methods[0].statusCounts.pending, 1);
+  const results = path.join(dir, resultPath);
+  fs.mkdirSync(path.dirname(results), { recursive: true });
+  fs.writeFileSync(results, json({ races: [result] }));
+  const compare = forward.report(dir);
   assert.equal(compare.methods[0].comparisons.escapeOnlyVsCurrent.gained, 1);
   assert.equal(compare.methods[0].targetReached, false);
+  const savedReport = path.join(dir, 'data/stats/escape-third-rank-forward-report.json');
+  assert.deepEqual(JSON.parse(fs.readFileSync(savedReport, 'utf8')), compare);
+  assert.equal(fs.readFileSync(original, 'utf8'), json(bundle));
   const tampered = structuredClone(receipt);
   tampered.snapshot.groups[0].escapeOnly = '1-2-6';
   assert.equal(forward.validReceipt(tampered, spec), false);
