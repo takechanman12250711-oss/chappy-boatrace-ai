@@ -174,18 +174,32 @@ async function main() {
   const guardIndex = indexHtml.indexOf(
     'src="js/result-request-timeout.js?v=20260825-mobile-startup-terminal4&app=20260828-ui-audit-display1"'
   );
-  const appIndex = indexHtml.indexOf(
-    'src="js/app-runtime-loader.js?v=20260816-static-race1&app=20260828-ui-audit-display1&stats=20261007-stats-evidence1&root=20260908-clarity-fix2&missingOdds=20260909-top30-full-odds1&note=20260909-saved-note2&concise=20260914-note1&candidate24=20260915&classification=20260915-1&reviewprogress=20260915-2&outerresearch=20260923-1&bright=20261007-1"'
+  const appScript = indexHtml.match(
+    /<script\b[^>]*?\ssrc="(js\/app-runtime-loader\.js\?[^"]+)"/
   );
+  assert.ok(appScript, "app runtime loader is missing from index.html");
+  const appCacheParams = new URL(appScript[1], "https://fixture.invalid/").searchParams;
+  const approvedCacheParams = new URLSearchParams(
+    "v=20260816-static-race1&app=20260828-ui-audit-display1&stats=20261007-stats-evidence1" +
+    "&root=20260908-clarity-fix2&missingOdds=20260909-top30-full-odds1&note=20260909-saved-note2" +
+    "&concise=20260914-note1&candidate24=20260915&classification=20260915-1" +
+    "&reviewprogress=20260915-2&outerresearch=20260923-1&bright=20261007-1"
+  );
+  for (const [key, value] of approvedCacheParams) {
+    assert.deepEqual(
+      appCacheParams.getAll(key),
+      [value],
+      `approved app runtime cache parameter ${key} is invalid`
+    );
+  }
   const oddsFirstIndex = indexHtml.indexOf(
     'src="js/odds-first-navigation.js?v=20260815-odds-consume2"'
   );
 
   assert.ok(guardIndex >= 0, "result timeout guard is missing from index.html");
-  assert.ok(appIndex >= 0, "approved app runtime cache version is missing");
   assert.ok(oddsFirstIndex >= 0, "approved odds bridge is missing");
   assert.ok(
-    appIndex < oddsFirstIndex && oddsFirstIndex < guardIndex,
+    appScript.index < oddsFirstIndex && oddsFirstIndex < guardIndex,
     "result timeout guard must wrap the final fetch bridge before user interaction"
   );
   assert.doesNotMatch(

@@ -57,8 +57,17 @@ function frozenSelectorBytes(bytes=fs.readFileSync(path.join(__dirname,'fixtures
   if(hash(bytes)!==FROZEN_SELECTOR_SHA256) throw Error('Frozen v1 selector snapshot changed');
   return bytes;
 }
+// The historical trial used the archive reader at 92847c2b (blob d9095814).
+// Keep its bytes here even when production changes how it reads the archive.
+const FROZEN_ARCHIVE_PATH='scripts/daily-prediction-source-archive.js';
+const FROZEN_ARCHIVE_SHA256='0a44739c78693daa8ad865199a16c047ab502175e668e93a0307cfe3512d6ac6';
+function frozenArchiveBytes(bytes=fs.readFileSync(path.join(__dirname,'fixtures/independent-head-coverage-v1-daily-prediction-source-archive.js'))) {
+  if(hash(bytes)!==FROZEN_ARCHIVE_SHA256) throw Error('Frozen v1 archive reader snapshot changed');
+  return bytes;
+}
 function frozenSourceBytes(file) {
   if(file==='js/practical-selection.js') return frozenSelectorBytes();
+  if(file===FROZEN_ARCHIVE_PATH) return frozenArchiveBytes();
   const bytes=fs.readFileSync(path.join(ROOT,file));
   if(Object.hasOwn(FROZEN_WRAPPERS,file)) return frozenWrapperBytes(file,bytes);
   return Object.hasOwn(FROZEN_STAT_SOURCES,file)?frozenStatBytes(file,bytes):bytes;
@@ -214,7 +223,7 @@ test('public final tickets and compact rescue metadata distinguish the wrapped r
 function sourceManifest() {
   const predictionSources=frozen.MODULES.map(name=>({path:'js/'+name+'.js',sha256:hash(frozenSourceBytes('js/'+name+'.js'))}));
   const comparisonSources=['compare-escape-frozen.cjs','analysis-input-contract.js','audit-escape-main.cjs','daily-prediction-source-archive.js','phase11-improvement-decision-gate.cjs']
-    .map(name=>({path:'scripts/'+name,sha256:hash(fs.readFileSync(path.join(ROOT,'scripts',name)))}));
+    .map(name=>({path:'scripts/'+name,sha256:hash(frozenSourceBytes('scripts/'+name))}));
   const scriptSha256=hash(fs.readFileSync(path.join(ROOT,'scripts/compare-independent-head-coverage.cjs')));
   return {predictionSources,comparisonSources,candidate:{id:candidate.CANDIDATE_ID,definedAt:candidate.DEFINED_AT,requiredCoreVersion:candidate.REQUIRED_CORE_VERSION,
     scriptSha256,selectorSha256:predictionSources.find(row=>row.path==='js/practical-selection.js').sha256,
@@ -256,6 +265,13 @@ test('fixed source manifests and original candidate fingerprint fail closed on c
     assert.equal(hash(frozenSourceBytes('js/practical-selection.js')),FROZEN_SELECTOR_SHA256);
     assert.notEqual(hash(Buffer.from(source)),FROZEN_SELECTOR_SHA256,'current-source instrumentation still tests the production selector');
     assert.throws(()=>frozenSelectorBytes(Buffer.concat([frozenSelectorBytes(),Buffer.from('\n// changed')])),/Frozen v1 selector snapshot changed/);
+    assert.equal(hash(frozenSourceBytes(FROZEN_ARCHIVE_PATH)),FROZEN_ARCHIVE_SHA256);
+    const currentArchive=fs.readFileSync(path.join(ROOT,FROZEN_ARCHIVE_PATH));
+    assert.throws(()=>frozenArchiveBytes(currentArchive),/Frozen v1 archive reader snapshot changed/);
+    const targetArchive=path.join(fixture.root,FROZEN_ARCHIVE_PATH);
+    fs.writeFileSync(targetArchive,currentArchive);
+    assert.throws(()=>trace.verifyReferenceSources(fixture.root,fixture.reference),/Reference source hash mismatch: scripts\/daily-prediction-source-archive\.js/);
+    fs.writeFileSync(targetArchive,frozenArchiveBytes());
     const changed=clone(fixture.reference);changed.candidate.fingerprint='a'.repeat(64);
     assert.throws(()=>trace.verifyReferenceSources(fixture.root,changed),/reference report contract/);
     const reordered=clone(fixture.reference);reordered.predictionSources.reverse();

@@ -638,8 +638,6 @@
       result: document.getElementById("resultSection")
     };
     Object.entries(map).forEach(([key, section]) => { if (section) section.hidden = key !== normalizedView; });
-    const auto = document.getElementById("autoSelectionSection");
-    if (auto) auto.hidden = true;
     document.querySelectorAll(".bottom-nav-item").forEach(item => {
       const active = item.dataset.view === normalizedView;
       item.classList.toggle("is-active", active);

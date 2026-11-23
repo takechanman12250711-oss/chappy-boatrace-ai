@@ -41,7 +41,6 @@
     "js/main-cover-display-boundary.js",
     "js/final-odds-display.js",
     "js/skip-ai-display.js",
-    "js/scenario-ai-v6-display.js",
     "js/flow-odds-tabs.js",
     "js/formation-odds-display.js",
     "js/manshu-display-reliability.js"

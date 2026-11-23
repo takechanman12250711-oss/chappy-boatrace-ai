@@ -3,19 +3,19 @@
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 
-const display = fs.readFileSync("js/scenario-ai-v6-display.js", "utf8");
+const html = fs.readFileSync("index.html", "utf8");
 const loader = fs.readFileSync("js/prediction-runtime-loader.js", "utf8");
+const home = fs.readFileSync("js/home-dashboard-v2.js", "utf8");
+const selection = fs.readFileSync("js/auto-selection.js", "utf8");
 
-assert.match(display, /展開AI v6/);
-assert.match(display, /◎ 本命展開/);
-assert.match(display, /○ 対抗展開/);
-assert.match(display, /▲ 穴展開/);
-assert.match(display, /representativeTicket/);
-assert.match(display, /表示専用/);
-assert.match(loader, /js\/scenario-ai-v6-display\.js/);
+assert.doesNotMatch(html, /autoSelectionSection|autoSelectionArea|autoSelectionBadge|autoSelectionRefreshBtn/);
+assert.doesNotMatch(home, /autoSelectionSection/);
+assert.doesNotMatch(selection, /DOMContentLoaded|loadAutoSelection|autoSelectionArea/);
+assert.equal(typeof require("../js/auto-selection").loadDateData, "function");
 
-for (const forbidden of ["affectsTickets: true", "automaticApplication: true", "usableForPrediction: true"]) {
-  assert.equal(display.includes(forbidden), false);
-}
+assert.doesNotMatch(html + loader, /js\/scenario-ai-v6-display\.js/);
+assert.equal(fs.existsSync("js/scenario-ai-v6-display.js"), false);
+assert.match(loader, /js\/scenario-ai-v6-shadow\.js/);
+assert.match(loader, /js\/skip-ai-display\.js/);
 
-console.log("展開AI v6画面表示テスト成功");
+console.log("旧自動選定欄・展開AI v6表示の撤去を確認");
