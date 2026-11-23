@@ -70,8 +70,11 @@ jobs:
     timeout-minutes: 60
     permissions:
       contents: read
+      actions: read
       pages: write
       id-token: write
+    env:
+      PAGES_ARTIFACT_NAME: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
     # 始まった反映は取り消さない。待ちは GitHub が最新の1件だけ残す。
     concurrency:
       group: pages-deploy
@@ -114,8 +117,49 @@ jobs:
           source: ./
           destination: ./_site
       - uses: actions/upload-pages-artifact@v3
+        id: pages-artifact
         with:
+          name: ${{ env.PAGES_ARTIFACT_NAME }}
           path: ./_site
+      - name: Wait for the uploaded Pages artifact
+        uses: actions/github-script@v7
+        timeout-minutes: 1
+        env:
+          PAGES_ARTIFACT_ID: ${{ steps.pages-artifact.outputs.artifact_id }}
+        with:
+          script: |
+            const name = process.env.PAGES_ARTIFACT_NAME;
+            const id = Number(process.env.PAGES_ARTIFACT_ID);
+            if (!name || !Number.isSafeInteger(id) || id < 1) {
+              throw new Error('Missing Pages artifact upload identity');
+            }
+            for (let attempt = 1; attempt <= 10; attempt++) {
+              let data;
+              try {
+                ({ data } = await github.rest.actions.listWorkflowRunArtifacts({
+                  ...context.repo, run_id: context.runId, name, per_page: 2,
+                }));
+              } catch (error) {
+                if (error.status !== 404 && !(error.status >= 500 && error.status < 600)) throw error;
+              }
+              if (data) {
+                const { artifacts, total_count: count } = data;
+                if (!Array.isArray(artifacts) || count !== artifacts.length || count > 1) {
+                  throw new Error('Expected a unique Pages artifact for this attempt');
+                }
+                if (count === 1) {
+                  const [artifact] = artifacts;
+                  if (artifact.id !== id || artifact.name !== name || artifact.expired !== false ||
+                      !Number.isSafeInteger(artifact.size_in_bytes) || artifact.size_in_bytes < 1) {
+                    throw new Error('Pages artifact metadata does not match this upload');
+                  }
+                  core.info('Verified Pages artifact ' + id + ' for ' + name);
+                  return;
+                }
+              }
+              if (attempt < 10) await new Promise(resolve => setTimeout(resolve, 2000));
+            }
+            throw new Error('Uploaded Pages artifact metadata did not become available');
       # 既定の10分では、約280MBの公開物が syncing_files のまま時間切れになり、
       # 反映が取り消された（2026-11-10 run 42799511972）。job上限60分の内側で30分待つ。
       - name: Deploy
@@ -123,3 +167,4 @@ jobs:
         uses: actions/deploy-pages@v4
         with:
           timeout: 1800000
+          artifact_name: ${{ env.PAGES_ARTIFACT_NAME }}
