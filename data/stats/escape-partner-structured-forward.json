@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "reportId": "escape-partner-structured-forward-v1",
-  "generatedAt": "2026-11-23T02:14:11.141Z",
-  "sourceCommit": "c6d1fbe24c0ea35b563505db4e17ea33084c8586",
+  "generatedAt": "2026-11-23T08:04:06.569Z",
+  "sourceCommit": "a927f1c13881d530e857c4e98daf7d0e9488974f",
   "productionChanged": false,
   "automaticApplication": false,
   "usableForPrediction": false,
@@ -26,7 +26,7 @@
     "configSha256": "5651e35144a33327d7341445bf13c5e1b2f4e80f34b57d1ce1625a9cc64c51ab",
     "scriptSha256": "ddfc18ad176aad1948a6d925f7f5188fe44aa9989e46d46d23853e1a912bcd3f",
     "inputFileCount": 76,
-    "inputSha256": "5bda93bdbd0ad9e9c60b509cbae3afd43b6010a5c329d1cb33eb5ba5e09f1455"
+    "inputSha256": "0726de4cd67bacf3fbe3161ab04c15f8c43d7c36d472bd427f588eb033c72d13"
   },
   "groups": {
     "discovery": {
@@ -136,15 +136,15 @@
     },
     "forward": {
       "total": {
-        "records": 1816,
+        "records": 1848,
         "settled": 1788,
-        "pending": 28,
-        "changed": 144,
+        "pending": 60,
+        "changed": 149,
         "reasons": {
-          "EVIDENCE_NOT_CAPTURED": 651,
-          "NO_STRICTLY_BETTER_DIVERSIFIER": 512,
-          "MAIN_HEAD_NOT_ELIGIBLE": 509,
-          "REPLACE_DUPLICATE_SECOND": 144
+          "EVIDENCE_NOT_CAPTURED": 663,
+          "NO_STRICTLY_BETTER_DIVERSIFIER": 520,
+          "MAIN_HEAD_NOT_ELIGIBLE": 516,
+          "REPLACE_DUPLICATE_SECOND": 149
         },
         "baseline": {
           "races": 1788,
@@ -183,14 +183,14 @@
         ]
       },
       "primary": {
-        "records": 138,
+        "records": 141,
         "settled": 137,
-        "pending": 1,
+        "pending": 4,
         "changed": 9,
         "reasons": {
-          "EVIDENCE_NOT_CAPTURED": 41,
-          "NO_STRICTLY_BETTER_DIVERSIFIER": 35,
-          "MAIN_HEAD_NOT_ELIGIBLE": 53,
+          "EVIDENCE_NOT_CAPTURED": 42,
+          "NO_STRICTLY_BETTER_DIVERSIFIER": 36,
+          "MAIN_HEAD_NOT_ELIGIBLE": 54,
           "REPLACE_DUPLICATE_SECOND": 9
         },
         "baseline": {
@@ -220,15 +220,15 @@
         ]
       },
       "verificationOnly": {
-        "records": 1678,
+        "records": 1707,
         "settled": 1651,
-        "pending": 27,
-        "changed": 135,
+        "pending": 56,
+        "changed": 140,
         "reasons": {
-          "EVIDENCE_NOT_CAPTURED": 610,
-          "NO_STRICTLY_BETTER_DIVERSIFIER": 477,
-          "MAIN_HEAD_NOT_ELIGIBLE": 456,
-          "REPLACE_DUPLICATE_SECOND": 135
+          "EVIDENCE_NOT_CAPTURED": 621,
+          "NO_STRICTLY_BETTER_DIVERSIFIER": 484,
+          "MAIN_HEAD_NOT_ELIGIBLE": 462,
+          "REPLACE_DUPLICATE_SECOND": 140
         },
         "baseline": {
           "races": 1651,
@@ -93627,6 +93627,135 @@
       "outcome": null
     },
     {
+      "raceKey": "20261123-02-11",
+      "date": "20261123",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-23T06:18:46.468Z",
+      "deadlineAt": "2026-11-23T15:27:00+09:00",
+      "baselineTickets": [
+        "3-1-5",
+        "3-2-5",
+        "3-1-6",
+        "1-2-3",
+        "1-2-4",
+        "3-2-1",
+        "3-2-6",
+        "4-1-2",
+        "3-1-2",
+        "1-3-4"
+      ],
+      "candidateTickets": [
+        "3-1-5",
+        "3-2-5",
+        "3-1-6",
+        "1-2-3",
+        "1-2-4",
+        "3-2-1",
+        "3-2-6",
+        "4-1-2",
+        "3-1-2",
+        "1-3-4"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "EVIDENCE_NOT_CAPTURED",
+        "tickets": [
+          "3-1-5",
+          "3-2-5",
+          "3-1-6",
+          "1-2-3",
+          "1-2-4",
+          "3-2-1",
+          "3-2-6",
+          "4-1-2",
+          "3-1-2",
+          "1-3-4"
+        ]
+      },
+      "outcome": null
+    },
+    {
+      "raceKey": "20261123-02-4",
+      "date": "20261123",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-23T02:54:35.289Z",
+      "deadlineAt": "2026-11-23T12:06:00+09:00",
+      "baselineTickets": [
+        "2-1-3",
+        "2-4-3",
+        "2-3-4",
+        "1-2-3",
+        "1-4-3",
+        "2-1-4",
+        "2-1-5"
+      ],
+      "candidateTickets": [
+        "2-1-3",
+        "2-4-3",
+        "2-3-4",
+        "1-2-3",
+        "1-4-3",
+        "2-1-4",
+        "2-1-5"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "NO_STRICTLY_BETTER_DIVERSIFIER",
+        "tickets": [
+          "2-1-3",
+          "2-4-3",
+          "2-3-4",
+          "1-2-3",
+          "1-4-3",
+          "2-1-4",
+          "2-1-5"
+        ]
+      },
+      "outcome": null
+    },
+    {
+      "raceKey": "20261123-02-7",
+      "date": "20261123",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-23T04:09:24.464Z",
+      "deadlineAt": "2026-11-23T13:28:00+09:00",
+      "baselineTickets": [
+        "4-1-5",
+        "4-5-6",
+        "4-3-5",
+        "1-2-5",
+        "1-2-6",
+        "4-1-6",
+        "1-2-4"
+      ],
+      "candidateTickets": [
+        "4-1-5",
+        "4-5-6",
+        "4-3-5",
+        "1-2-5",
+        "1-2-6",
+        "4-1-6",
+        "1-2-4"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "EVIDENCE_NOT_CAPTURED",
+        "tickets": [
+          "4-1-5",
+          "4-5-6",
+          "4-3-5",
+          "1-2-5",
+          "1-2-6",
+          "4-1-6",
+          "1-2-4"
+        ]
+      },
+      "outcome": null
+    },
+    {
       "raceKey": "20261123-05-1",
       "date": "20261123",
       "period": "forward",
@@ -93667,12 +93796,202 @@
       "outcome": null
     },
     {
+      "raceKey": "20261123-05-12",
+      "date": "20261123",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-23T06:18:45.994Z",
+      "deadlineAt": "2026-11-23T15:47:00+09:00",
+      "baselineTickets": [
+        "1-2-3",
+        "1-4-3",
+        "1-3-4",
+        "2-1-3",
+        "2-1-4",
+        "1-2-4",
+        "1-2-5",
+        "1-2-6",
+        "3-2-4"
+      ],
+      "candidateTickets": [
+        "1-2-3",
+        "1-4-3",
+        "1-3-4",
+        "2-1-3",
+        "2-1-4",
+        "1-2-4",
+        "1-2-5",
+        "1-2-6",
+        "3-2-4"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "MAIN_HEAD_NOT_ELIGIBLE",
+        "tickets": [
+          "1-2-3",
+          "1-4-3",
+          "1-3-4",
+          "2-1-3",
+          "2-1-4",
+          "1-2-4",
+          "1-2-5",
+          "1-2-6",
+          "3-2-4"
+        ]
+      },
+      "outcome": null
+    },
+    {
+      "raceKey": "20261123-05-4",
+      "date": "20261123",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-23T02:54:35.531Z",
+      "deadlineAt": "2026-11-23T11:58:00+09:00",
+      "baselineTickets": [
+        "4-1-5",
+        "4-5-6",
+        "4-3-5",
+        "1-2-3",
+        "1-2-4",
+        "4-1-6",
+        "4-1-3",
+        "2-1-3",
+        "1-3-4"
+      ],
+      "candidateTickets": [
+        "4-1-5",
+        "4-5-6",
+        "4-3-5",
+        "1-2-3",
+        "1-2-4",
+        "4-1-6",
+        "4-1-3",
+        "2-1-3",
+        "1-3-4"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "NO_STRICTLY_BETTER_DIVERSIFIER",
+        "tickets": [
+          "4-1-5",
+          "4-5-6",
+          "4-3-5",
+          "1-2-3",
+          "1-2-4",
+          "4-1-6",
+          "4-1-3",
+          "2-1-3",
+          "1-3-4"
+        ]
+      },
+      "outcome": null
+    },
+    {
+      "raceKey": "20261123-05-7",
+      "date": "20261123",
+      "period": "forward",
+      "source": "predictions",
+      "selectedAt": "2026-11-23T04:09:24.894Z",
+      "deadlineAt": "2026-11-23T13:19:00+09:00",
+      "baselineTickets": [
+        "4-1-5",
+        "4-5-6",
+        "4-3-5",
+        "1-2-3",
+        "1-2-4",
+        "4-1-6",
+        "4-1-2",
+        "4-2-1",
+        "4-2-3",
+        "4-2-5"
+      ],
+      "candidateTickets": [
+        "4-1-5",
+        "4-5-6",
+        "4-3-5",
+        "1-2-3",
+        "1-2-4",
+        "4-1-6",
+        "4-1-2",
+        "4-2-1",
+        "4-2-3",
+        "4-2-5"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "NO_STRICTLY_BETTER_DIVERSIFIER",
+        "tickets": [
+          "4-1-5",
+          "4-5-6",
+          "4-3-5",
+          "1-2-3",
+          "1-2-4",
+          "4-1-6",
+          "4-1-2",
+          "4-2-1",
+          "4-2-3",
+          "4-2-5"
+        ]
+      },
+      "outcome": null
+    },
+    {
       "raceKey": "20261123-07-1",
       "date": "20261123",
       "period": "forward",
       "source": "verificationPredictions",
-      "selectedAt": "2026-11-23T01:15:47.590Z",
+      "selectedAt": "2026-11-23T06:18:46.716Z",
       "deadlineAt": "2026-11-23T15:19:00+09:00",
+      "baselineTickets": [
+        "4-1-5",
+        "4-5-6",
+        "4-3-5",
+        "1-2-5",
+        "1-2-6",
+        "4-1-6",
+        "4-1-2",
+        "4-1-3",
+        "4-2-1",
+        "1-2-4"
+      ],
+      "candidateTickets": [
+        "4-1-5",
+        "4-5-6",
+        "4-3-5",
+        "1-2-5",
+        "1-2-6",
+        "4-1-6",
+        "4-1-2",
+        "4-1-3",
+        "4-2-1",
+        "1-2-4"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "EVIDENCE_NOT_CAPTURED",
+        "tickets": [
+          "4-1-5",
+          "4-5-6",
+          "4-3-5",
+          "1-2-5",
+          "1-2-6",
+          "4-1-6",
+          "4-1-2",
+          "4-1-3",
+          "4-2-1",
+          "1-2-4"
+        ]
+      },
+      "outcome": null
+    },
+    {
+      "raceKey": "20261123-07-3",
+      "date": "20261123",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-23T07:01:33.715Z",
+      "deadlineAt": "2026-11-23T16:08:00+09:00",
       "baselineTickets": [
         "3-1-5",
         "3-2-5",
@@ -93682,7 +94001,6 @@
         "3-2-1",
         "3-2-6",
         "4-1-2",
-        "3-1-4",
         "1-3-4"
       ],
       "candidateTickets": [
@@ -93694,7 +94012,6 @@
         "3-2-1",
         "3-2-6",
         "4-1-2",
-        "3-1-4",
         "1-3-4"
       ],
       "selection": {
@@ -93709,7 +94026,6 @@
           "3-2-1",
           "3-2-6",
           "4-1-2",
-          "3-1-4",
           "1-3-4"
         ]
       },
@@ -93762,6 +94078,198 @@
       "outcome": null
     },
     {
+      "raceKey": "20261123-09-11",
+      "date": "20261123",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-23T06:18:46.811Z",
+      "deadlineAt": "2026-11-23T15:36:00+09:00",
+      "baselineTickets": [
+        "3-1-4",
+        "3-4-5",
+        "3-2-4",
+        "1-6-2",
+        "1-6-3",
+        "3-1-5",
+        "3-1-6",
+        "3-6-1",
+        "3-6-2",
+        "1-2-4"
+      ],
+      "candidateTickets": [
+        "3-1-4",
+        "3-4-5",
+        "3-2-4",
+        "1-6-2",
+        "1-6-3",
+        "3-1-5",
+        "3-1-6",
+        "3-6-1",
+        "3-6-2",
+        "1-2-4"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "EVIDENCE_NOT_CAPTURED",
+        "tickets": [
+          "3-1-4",
+          "3-4-5",
+          "3-2-4",
+          "1-6-2",
+          "1-6-3",
+          "3-1-5",
+          "3-1-6",
+          "3-6-1",
+          "3-6-2",
+          "1-2-4"
+        ]
+      },
+      "outcome": null
+    },
+    {
+      "raceKey": "20261123-09-12",
+      "date": "20261123",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-23T07:01:33.951Z",
+      "deadlineAt": "2026-11-23T16:06:00+09:00",
+      "baselineTickets": [
+        "2-1-3",
+        "2-4-3",
+        "2-3-4",
+        "1-2-5",
+        "1-2-3",
+        "2-1-4",
+        "2-1-5",
+        "1-4-3"
+      ],
+      "candidateTickets": [
+        "2-1-3",
+        "2-4-3",
+        "2-3-4",
+        "1-3-4",
+        "1-2-3",
+        "2-1-4",
+        "2-1-5",
+        "1-4-3"
+      ],
+      "selection": {
+        "changed": true,
+        "reason": "REPLACE_DUPLICATE_SECOND",
+        "tickets": [
+          "2-1-3",
+          "2-4-3",
+          "2-3-4",
+          "1-3-4",
+          "1-2-3",
+          "2-1-4",
+          "2-1-5",
+          "1-4-3"
+        ],
+        "added": "1-3-4",
+        "removed": "1-2-5",
+        "candidatePriority": 88,
+        "donorPriority": 87,
+        "scenarioId": "canonical:2"
+      },
+      "outcome": null
+    },
+    {
+      "raceKey": "20261123-09-4",
+      "date": "20261123",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-23T02:54:36.164Z",
+      "deadlineAt": "2026-11-23T11:56:00+09:00",
+      "baselineTickets": [
+        "5-1-4",
+        "5-4-6",
+        "5-3-4",
+        "1-2-3",
+        "1-2-5",
+        "5-1-6",
+        "5-1-2",
+        "5-2-1",
+        "5-2-3",
+        "1-2-4"
+      ],
+      "candidateTickets": [
+        "5-1-4",
+        "5-4-6",
+        "5-3-4",
+        "1-2-3",
+        "1-2-5",
+        "5-1-6",
+        "5-1-2",
+        "5-2-1",
+        "5-2-3",
+        "1-2-4"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "EVIDENCE_NOT_CAPTURED",
+        "tickets": [
+          "5-1-4",
+          "5-4-6",
+          "5-3-4",
+          "1-2-3",
+          "1-2-5",
+          "5-1-6",
+          "5-1-2",
+          "5-2-1",
+          "5-2-3",
+          "1-2-4"
+        ]
+      },
+      "outcome": null
+    },
+    {
+      "raceKey": "20261123-09-7",
+      "date": "20261123",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-23T04:09:24.923Z",
+      "deadlineAt": "2026-11-23T13:24:00+09:00",
+      "baselineTickets": [
+        "2-1-3",
+        "2-4-3",
+        "2-3-4",
+        "1-2-3",
+        "1-2-4",
+        "2-1-4",
+        "2-1-5",
+        "5-1-3",
+        "1-4-3"
+      ],
+      "candidateTickets": [
+        "2-1-3",
+        "2-4-3",
+        "2-3-4",
+        "1-2-3",
+        "1-2-4",
+        "2-1-4",
+        "2-1-5",
+        "5-1-3",
+        "1-4-3"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "NO_STRICTLY_BETTER_DIVERSIFIER",
+        "tickets": [
+          "2-1-3",
+          "2-4-3",
+          "2-3-4",
+          "1-2-3",
+          "1-2-4",
+          "2-1-4",
+          "2-1-5",
+          "5-1-3",
+          "1-4-3"
+        ]
+      },
+      "outcome": null
+    },
+    {
       "raceKey": "20261123-10-1",
       "date": "20261123",
       "period": "forward",
@@ -93802,6 +94310,60 @@
       "outcome": null
     },
     {
+      "raceKey": "20261123-10-10",
+      "date": "20261123",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-23T04:09:25.718Z",
+      "deadlineAt": "2026-11-23T13:17:00+09:00",
+      "baselineTickets": [
+        "2-1-3",
+        "2-4-3",
+        "2-3-4",
+        "1-2-3",
+        "1-2-4",
+        "2-1-4",
+        "2-1-5",
+        "2-1-6",
+        "2-6-1",
+        "2-6-3"
+      ],
+      "candidateTickets": [
+        "2-1-3",
+        "2-4-3",
+        "2-3-4",
+        "1-2-3",
+        "1-4-5",
+        "2-1-4",
+        "2-1-5",
+        "2-1-6",
+        "2-6-1",
+        "2-6-3"
+      ],
+      "selection": {
+        "changed": true,
+        "reason": "REPLACE_DUPLICATE_SECOND",
+        "tickets": [
+          "2-1-3",
+          "2-4-3",
+          "2-3-4",
+          "1-2-3",
+          "1-4-5",
+          "2-1-4",
+          "2-1-5",
+          "2-1-6",
+          "2-6-1",
+          "2-6-3"
+        ],
+        "added": "1-4-5",
+        "removed": "1-2-4",
+        "candidatePriority": 100,
+        "donorPriority": 88,
+        "scenarioId": "canonical:2"
+      },
+      "outcome": null
+    },
+    {
       "raceKey": "20261123-10-5",
       "date": "20261123",
       "period": "forward",
@@ -93837,6 +94399,55 @@
           "1-2-4",
           "3-2-1",
           "1-3-4"
+        ]
+      },
+      "outcome": null
+    },
+    {
+      "raceKey": "20261123-10-8",
+      "date": "20261123",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-23T02:54:36.131Z",
+      "deadlineAt": "2026-11-23T12:10:00+09:00",
+      "baselineTickets": [
+        "2-1-3",
+        "2-4-3",
+        "2-3-4",
+        "1-2-3",
+        "1-2-4",
+        "2-1-4",
+        "2-1-5",
+        "3-1-4",
+        "3-1-5",
+        "3-1-6"
+      ],
+      "candidateTickets": [
+        "2-1-3",
+        "2-4-3",
+        "2-3-4",
+        "1-2-3",
+        "1-2-4",
+        "2-1-4",
+        "2-1-5",
+        "3-1-4",
+        "3-1-5",
+        "3-1-6"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "NO_STRICTLY_BETTER_DIVERSIFIER",
+        "tickets": [
+          "2-1-3",
+          "2-4-3",
+          "2-3-4",
+          "1-2-3",
+          "1-2-4",
+          "2-1-4",
+          "2-1-5",
+          "3-1-4",
+          "3-1-5",
+          "3-1-6"
         ]
       },
       "outcome": null
@@ -93891,17 +94502,162 @@
       "outcome": null
     },
     {
+      "raceKey": "20261123-11-12",
+      "date": "20261123",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-23T06:18:46.990Z",
+      "deadlineAt": "2026-11-23T15:45:00+09:00",
+      "baselineTickets": [
+        "3-1-5",
+        "3-2-5",
+        "3-1-6",
+        "1-2-3",
+        "1-2-4",
+        "3-2-1",
+        "3-2-6",
+        "4-1-2",
+        "1-2-6",
+        "1-3-4"
+      ],
+      "candidateTickets": [
+        "3-1-5",
+        "3-2-5",
+        "3-1-6",
+        "1-2-3",
+        "1-2-4",
+        "3-2-1",
+        "3-2-6",
+        "4-1-2",
+        "1-2-6",
+        "1-3-4"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "EVIDENCE_NOT_CAPTURED",
+        "tickets": [
+          "3-1-5",
+          "3-2-5",
+          "3-1-6",
+          "1-2-3",
+          "1-2-4",
+          "3-2-1",
+          "3-2-6",
+          "4-1-2",
+          "1-2-6",
+          "1-3-4"
+        ]
+      },
+      "outcome": null
+    },
+    {
+      "raceKey": "20261123-11-5",
+      "date": "20261123",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-23T02:54:36.062Z",
+      "deadlineAt": "2026-11-23T12:17:00+09:00",
+      "baselineTickets": [
+        "1-2-3",
+        "1-4-3",
+        "1-3-4",
+        "2-1-3",
+        "2-1-4",
+        "1-2-4",
+        "1-2-6",
+        "1-6-2",
+        "1-6-3",
+        "1-6-4"
+      ],
+      "candidateTickets": [
+        "1-2-3",
+        "1-4-3",
+        "1-3-4",
+        "2-1-3",
+        "2-1-4",
+        "1-2-4",
+        "1-2-6",
+        "1-6-2",
+        "1-6-3",
+        "1-6-4"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "MAIN_HEAD_NOT_ELIGIBLE",
+        "tickets": [
+          "1-2-3",
+          "1-4-3",
+          "1-3-4",
+          "2-1-3",
+          "2-1-4",
+          "1-2-4",
+          "1-2-6",
+          "1-6-2",
+          "1-6-3",
+          "1-6-4"
+        ]
+      },
+      "outcome": null
+    },
+    {
+      "raceKey": "20261123-11-7",
+      "date": "20261123",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-23T04:09:25.778Z",
+      "deadlineAt": "2026-11-23T13:14:00+09:00",
+      "baselineTickets": [
+        "4-1-5",
+        "4-5-6",
+        "4-3-5",
+        "1-2-3",
+        "1-2-4",
+        "4-1-6",
+        "4-1-3",
+        "1-2-5",
+        "1-3-4"
+      ],
+      "candidateTickets": [
+        "4-1-5",
+        "4-5-6",
+        "4-3-5",
+        "1-2-3",
+        "1-2-4",
+        "4-1-6",
+        "4-1-3",
+        "1-2-5",
+        "1-3-4"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "NO_STRICTLY_BETTER_DIVERSIFIER",
+        "tickets": [
+          "4-1-5",
+          "4-5-6",
+          "4-3-5",
+          "1-2-3",
+          "1-2-4",
+          "4-1-6",
+          "4-1-3",
+          "1-2-5",
+          "1-3-4"
+        ]
+      },
+      "outcome": null
+    },
+    {
       "raceKey": "20261123-12-1",
       "date": "20261123",
       "period": "forward",
       "source": "verificationPredictions",
-      "selectedAt": "2026-11-23T01:15:48.590Z",
+      "selectedAt": "2026-11-23T06:18:47.979Z",
       "deadlineAt": "2026-11-23T15:27:00+09:00",
       "baselineTickets": [
         "1-2-3",
         "1-4-3",
         "1-3-4",
         "2-1-3",
+        "2-1-4",
         "1-2-4",
         "1-2-5",
         "1-2-6"
@@ -93911,6 +94667,7 @@
         "1-4-3",
         "1-3-4",
         "2-1-3",
+        "2-1-4",
         "1-2-4",
         "1-2-5",
         "1-2-6"
@@ -93923,9 +94680,53 @@
           "1-4-3",
           "1-3-4",
           "2-1-3",
+          "2-1-4",
           "1-2-4",
           "1-2-5",
           "1-2-6"
+        ]
+      },
+      "outcome": null
+    },
+    {
+      "raceKey": "20261123-12-3",
+      "date": "20261123",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-23T07:01:33.617Z",
+      "deadlineAt": "2026-11-23T16:21:00+09:00",
+      "baselineTickets": [
+        "2-1-3",
+        "2-4-3",
+        "2-3-4",
+        "1-2-3",
+        "1-2-4",
+        "2-1-4",
+        "2-1-5",
+        "1-4-3"
+      ],
+      "candidateTickets": [
+        "2-1-3",
+        "2-4-3",
+        "2-3-4",
+        "1-2-3",
+        "1-2-4",
+        "2-1-4",
+        "2-1-5",
+        "1-4-3"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "NO_STRICTLY_BETTER_DIVERSIFIER",
+        "tickets": [
+          "2-1-3",
+          "2-4-3",
+          "2-3-4",
+          "1-2-3",
+          "1-2-4",
+          "2-1-4",
+          "2-1-5",
+          "1-4-3"
         ]
       },
       "outcome": null
@@ -93971,6 +94772,190 @@
       "outcome": null
     },
     {
+      "raceKey": "20261123-13-11",
+      "date": "20261123",
+      "period": "forward",
+      "source": "predictions",
+      "selectedAt": "2026-11-23T06:18:47.658Z",
+      "deadlineAt": "2026-11-23T15:34:00+09:00",
+      "baselineTickets": [
+        "1-2-3",
+        "1-4-3",
+        "1-3-4",
+        "2-1-3",
+        "2-1-4",
+        "1-2-4",
+        "1-2-5",
+        "1-2-6"
+      ],
+      "candidateTickets": [
+        "1-2-3",
+        "1-4-3",
+        "1-3-4",
+        "2-1-3",
+        "2-1-4",
+        "1-2-4",
+        "1-2-5",
+        "1-2-6"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "MAIN_HEAD_NOT_ELIGIBLE",
+        "tickets": [
+          "1-2-3",
+          "1-4-3",
+          "1-3-4",
+          "2-1-3",
+          "2-1-4",
+          "1-2-4",
+          "1-2-5",
+          "1-2-6"
+        ]
+      },
+      "outcome": null
+    },
+    {
+      "raceKey": "20261123-13-12",
+      "date": "20261123",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-23T07:01:34.373Z",
+      "deadlineAt": "2026-11-23T16:03:00+09:00",
+      "baselineTickets": [
+        "1-2-3",
+        "1-4-3",
+        "1-3-4",
+        "2-1-5",
+        "2-1-6",
+        "1-2-4",
+        "1-2-5",
+        "1-2-6"
+      ],
+      "candidateTickets": [
+        "1-2-3",
+        "1-4-3",
+        "1-3-4",
+        "2-1-5",
+        "2-1-6",
+        "1-2-4",
+        "1-2-5",
+        "1-2-6"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "MAIN_HEAD_NOT_ELIGIBLE",
+        "tickets": [
+          "1-2-3",
+          "1-4-3",
+          "1-3-4",
+          "2-1-5",
+          "2-1-6",
+          "1-2-4",
+          "1-2-5",
+          "1-2-6"
+        ]
+      },
+      "outcome": null
+    },
+    {
+      "raceKey": "20261123-13-4",
+      "date": "20261123",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-23T02:54:36.642Z",
+      "deadlineAt": "2026-11-23T12:13:00+09:00",
+      "baselineTickets": [
+        "4-3-5",
+        "4-1-5",
+        "4-5-6",
+        "3-1-5",
+        "3-1-6",
+        "4-3-1",
+        "4-3-6",
+        "2-1-3",
+        "4-1-3",
+        "1-2-4"
+      ],
+      "candidateTickets": [
+        "4-3-5",
+        "4-1-5",
+        "4-5-6",
+        "3-1-5",
+        "3-1-6",
+        "4-3-1",
+        "4-3-6",
+        "2-1-3",
+        "4-1-3",
+        "1-2-4"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "EVIDENCE_NOT_CAPTURED",
+        "tickets": [
+          "4-3-5",
+          "4-1-5",
+          "4-5-6",
+          "3-1-5",
+          "3-1-6",
+          "4-3-1",
+          "4-3-6",
+          "2-1-3",
+          "4-1-3",
+          "1-2-4"
+        ]
+      },
+      "outcome": null
+    },
+    {
+      "raceKey": "20261123-13-7",
+      "date": "20261123",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-23T04:09:26.105Z",
+      "deadlineAt": "2026-11-23T13:37:00+09:00",
+      "baselineTickets": [
+        "3-1-5",
+        "3-2-5",
+        "3-1-6",
+        "1-2-3",
+        "1-2-4",
+        "3-2-1",
+        "3-2-6",
+        "4-1-2",
+        "3-1-4",
+        "1-3-4"
+      ],
+      "candidateTickets": [
+        "3-1-5",
+        "3-2-5",
+        "3-1-6",
+        "1-2-3",
+        "1-2-4",
+        "3-2-1",
+        "3-2-6",
+        "4-1-2",
+        "3-1-4",
+        "1-3-4"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "EVIDENCE_NOT_CAPTURED",
+        "tickets": [
+          "3-1-5",
+          "3-2-5",
+          "3-1-6",
+          "1-2-3",
+          "1-2-4",
+          "3-2-1",
+          "3-2-6",
+          "4-1-2",
+          "3-1-4",
+          "1-3-4"
+        ]
+      },
+      "outcome": null
+    },
+    {
       "raceKey": "20261123-14-1",
       "date": "20261123",
       "period": "forward",
@@ -94003,6 +94988,46 @@
           "1-2-4",
           "1-2-5",
           "1-3-5"
+        ]
+      },
+      "outcome": null
+    },
+    {
+      "raceKey": "20261123-14-11",
+      "date": "20261123",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-23T04:09:26.606Z",
+      "deadlineAt": "2026-11-23T13:33:00+09:00",
+      "baselineTickets": [
+        "1-2-3",
+        "1-4-3",
+        "1-3-4",
+        "2-1-3",
+        "1-2-4",
+        "1-2-5",
+        "1-3-2"
+      ],
+      "candidateTickets": [
+        "1-2-3",
+        "1-4-3",
+        "1-3-4",
+        "2-1-3",
+        "1-2-4",
+        "1-2-5",
+        "1-3-2"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "MAIN_HEAD_NOT_ELIGIBLE",
+        "tickets": [
+          "1-2-3",
+          "1-4-3",
+          "1-3-4",
+          "2-1-3",
+          "1-2-4",
+          "1-2-5",
+          "1-3-2"
         ]
       },
       "outcome": null
@@ -94056,50 +95081,141 @@
       "outcome": null
     },
     {
-      "raceKey": "20261123-19-1",
+      "raceKey": "20261123-14-9",
       "date": "20261123",
       "period": "forward",
       "source": "verificationPredictions",
-      "selectedAt": "2026-11-23T01:15:49.076Z",
-      "deadlineAt": "2026-11-23T15:22:00+09:00",
+      "selectedAt": "2026-11-23T02:54:36.736Z",
+      "deadlineAt": "2026-11-23T12:24:00+09:00",
       "baselineTickets": [
-        "4-1-5",
-        "4-5-6",
-        "4-3-5",
-        "1-2-5",
-        "1-2-6",
-        "4-1-6",
-        "4-1-3",
+        "3-1-5",
+        "3-2-5",
+        "3-1-6",
         "1-2-3",
-        "4-2-1",
-        "1-2-4"
+        "1-2-4",
+        "3-2-1",
+        "3-2-6",
+        "1-3-4"
       ],
       "candidateTickets": [
-        "4-1-5",
-        "4-5-6",
-        "4-3-5",
-        "1-2-5",
-        "1-2-6",
-        "4-1-6",
-        "4-1-3",
+        "3-1-5",
+        "3-2-5",
+        "3-1-6",
         "1-2-3",
-        "4-2-1",
-        "1-2-4"
+        "1-2-4",
+        "3-2-1",
+        "3-2-6",
+        "1-3-4"
       ],
       "selection": {
         "changed": false,
         "reason": "EVIDENCE_NOT_CAPTURED",
         "tickets": [
-          "4-1-5",
-          "4-5-6",
-          "4-3-5",
-          "1-2-5",
-          "1-2-6",
-          "4-1-6",
-          "4-1-3",
+          "3-1-5",
+          "3-2-5",
+          "3-1-6",
           "1-2-3",
-          "4-2-1",
-          "1-2-4"
+          "1-2-4",
+          "3-2-1",
+          "3-2-6",
+          "1-3-4"
+        ]
+      },
+      "outcome": null
+    },
+    {
+      "raceKey": "20261123-19-1",
+      "date": "20261123",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-23T06:18:47.930Z",
+      "deadlineAt": "2026-11-23T15:22:00+09:00",
+      "baselineTickets": [
+        "2-1-3",
+        "2-4-3",
+        "2-3-4",
+        "1-2-5",
+        "1-2-3",
+        "2-1-4",
+        "2-1-5",
+        "1-4-3"
+      ],
+      "candidateTickets": [
+        "2-1-3",
+        "2-4-3",
+        "2-3-4",
+        "1-3-4",
+        "1-2-3",
+        "2-1-4",
+        "2-1-5",
+        "1-4-3"
+      ],
+      "selection": {
+        "changed": true,
+        "reason": "REPLACE_DUPLICATE_SECOND",
+        "tickets": [
+          "2-1-3",
+          "2-4-3",
+          "2-3-4",
+          "1-3-4",
+          "1-2-3",
+          "2-1-4",
+          "2-1-5",
+          "1-4-3"
+        ],
+        "added": "1-3-4",
+        "removed": "1-2-5",
+        "candidatePriority": 88,
+        "donorPriority": 87,
+        "scenarioId": "canonical:2"
+      },
+      "outcome": null
+    },
+    {
+      "raceKey": "20261123-19-3",
+      "date": "20261123",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-23T07:01:34.707Z",
+      "deadlineAt": "2026-11-23T16:13:00+09:00",
+      "baselineTickets": [
+        "3-1-4",
+        "3-2-4",
+        "3-1-5",
+        "1-2-3",
+        "1-2-6",
+        "3-2-1",
+        "3-2-5",
+        "6-1-2",
+        "3-1-2",
+        "1-3-4"
+      ],
+      "candidateTickets": [
+        "3-1-4",
+        "3-2-4",
+        "3-1-5",
+        "1-2-3",
+        "1-2-6",
+        "3-2-1",
+        "3-2-5",
+        "6-1-2",
+        "3-1-2",
+        "1-3-4"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "EVIDENCE_NOT_CAPTURED",
+        "tickets": [
+          "3-1-4",
+          "3-2-4",
+          "3-1-5",
+          "1-2-3",
+          "1-2-6",
+          "3-2-1",
+          "3-2-5",
+          "6-1-2",
+          "3-1-2",
+          "1-3-4"
         ]
       },
       "outcome": null
@@ -94142,6 +95258,55 @@
       "outcome": null
     },
     {
+      "raceKey": "20261123-21-10",
+      "date": "20261123",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-23T04:09:26.779Z",
+      "deadlineAt": "2026-11-23T13:11:00+09:00",
+      "baselineTickets": [
+        "2-1-4",
+        "2-5-4",
+        "2-1-6",
+        "1-5-2",
+        "1-5-3",
+        "2-5-1",
+        "2-5-6",
+        "2-1-5",
+        "1-5-4",
+        "1-3-4"
+      ],
+      "candidateTickets": [
+        "2-1-4",
+        "2-5-4",
+        "2-1-6",
+        "1-5-2",
+        "1-5-3",
+        "2-5-1",
+        "2-5-6",
+        "2-1-5",
+        "1-5-4",
+        "1-3-4"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "EVIDENCE_NOT_CAPTURED",
+        "tickets": [
+          "2-1-4",
+          "2-5-4",
+          "2-1-6",
+          "1-5-2",
+          "1-5-3",
+          "2-5-1",
+          "2-5-6",
+          "2-1-5",
+          "1-5-4",
+          "1-3-4"
+        ]
+      },
+      "outcome": null
+    },
+    {
       "raceKey": "20261123-21-5",
       "date": "20261123",
       "period": "forward",
@@ -94177,6 +95342,55 @@
           "1-2-4",
           "1-3-4",
           "1-3-2"
+        ]
+      },
+      "outcome": null
+    },
+    {
+      "raceKey": "20261123-21-8",
+      "date": "20261123",
+      "period": "forward",
+      "source": "predictions",
+      "selectedAt": "2026-11-23T02:54:37.372Z",
+      "deadlineAt": "2026-11-23T12:03:00+09:00",
+      "baselineTickets": [
+        "3-1-5",
+        "3-2-5",
+        "3-1-6",
+        "1-2-3",
+        "1-2-4",
+        "3-2-1",
+        "3-2-6",
+        "6-1-2",
+        "3-6-1",
+        "1-3-4"
+      ],
+      "candidateTickets": [
+        "3-1-5",
+        "3-2-5",
+        "3-1-6",
+        "1-2-3",
+        "1-2-4",
+        "3-2-1",
+        "3-2-6",
+        "6-1-2",
+        "3-6-1",
+        "1-3-4"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "EVIDENCE_NOT_CAPTURED",
+        "tickets": [
+          "3-1-5",
+          "3-2-5",
+          "3-1-6",
+          "1-2-3",
+          "1-2-4",
+          "3-2-1",
+          "3-2-6",
+          "6-1-2",
+          "3-6-1",
+          "1-3-4"
         ]
       },
       "outcome": null
@@ -94231,11 +95445,191 @@
       "outcome": null
     },
     {
+      "raceKey": "20261123-22-11",
+      "date": "20261123",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-23T06:18:48.234Z",
+      "deadlineAt": "2026-11-23T16:00:00+09:00",
+      "baselineTickets": [
+        "1-2-3",
+        "1-4-3",
+        "1-3-4",
+        "2-1-3",
+        "2-1-4",
+        "1-2-4",
+        "1-2-5",
+        "1-2-6",
+        "3-2-4",
+        "3-2-5"
+      ],
+      "candidateTickets": [
+        "1-2-3",
+        "1-4-3",
+        "1-3-4",
+        "2-1-3",
+        "2-1-4",
+        "1-2-4",
+        "1-2-5",
+        "1-2-6",
+        "3-2-4",
+        "3-2-5"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "MAIN_HEAD_NOT_ELIGIBLE",
+        "tickets": [
+          "1-2-3",
+          "1-4-3",
+          "1-3-4",
+          "2-1-3",
+          "2-1-4",
+          "1-2-4",
+          "1-2-5",
+          "1-2-6",
+          "3-2-4",
+          "3-2-5"
+        ]
+      },
+      "outcome": null
+    },
+    {
+      "raceKey": "20261123-22-12",
+      "date": "20261123",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-23T07:01:34.456Z",
+      "deadlineAt": "2026-11-23T16:30:00+09:00",
+      "baselineTickets": [
+        "1-2-3",
+        "1-4-3",
+        "1-3-4",
+        "1-2-4",
+        "1-2-5",
+        "1-3-5"
+      ],
+      "candidateTickets": [
+        "1-2-3",
+        "1-4-3",
+        "1-3-4",
+        "1-2-4",
+        "1-2-5",
+        "1-3-5"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "MAIN_HEAD_NOT_ELIGIBLE",
+        "tickets": [
+          "1-2-3",
+          "1-4-3",
+          "1-3-4",
+          "1-2-4",
+          "1-2-5",
+          "1-3-5"
+        ]
+      },
+      "outcome": null
+    },
+    {
+      "raceKey": "20261123-22-4",
+      "date": "20261123",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-23T02:54:37.272Z",
+      "deadlineAt": "2026-11-23T12:21:00+09:00",
+      "baselineTickets": [
+        "3-1-5",
+        "3-2-5",
+        "3-1-6",
+        "1-2-3",
+        "1-2-4",
+        "3-2-1",
+        "1-3-4"
+      ],
+      "candidateTickets": [
+        "3-1-5",
+        "3-2-5",
+        "3-1-6",
+        "1-2-3",
+        "1-2-4",
+        "3-2-1",
+        "1-3-4"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "EVIDENCE_NOT_CAPTURED",
+        "tickets": [
+          "3-1-5",
+          "3-2-5",
+          "3-1-6",
+          "1-2-3",
+          "1-2-4",
+          "3-2-1",
+          "1-3-4"
+        ]
+      },
+      "outcome": null
+    },
+    {
+      "raceKey": "20261123-22-6",
+      "date": "20261123",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-23T04:09:27.040Z",
+      "deadlineAt": "2026-11-23T13:22:00+09:00",
+      "baselineTickets": [
+        "4-1-5",
+        "4-5-6",
+        "4-3-5",
+        "1-2-3",
+        "1-2-4",
+        "4-1-6",
+        "4-1-2",
+        "4-6-1",
+        "4-6-2",
+        "4-6-3"
+      ],
+      "candidateTickets": [
+        "4-1-5",
+        "4-5-6",
+        "4-3-5",
+        "1-3-4",
+        "1-2-4",
+        "4-1-6",
+        "4-1-2",
+        "4-6-1",
+        "4-6-2",
+        "4-6-3"
+      ],
+      "selection": {
+        "changed": true,
+        "reason": "REPLACE_DUPLICATE_SECOND",
+        "tickets": [
+          "4-1-5",
+          "4-5-6",
+          "4-3-5",
+          "1-3-4",
+          "1-2-4",
+          "4-1-6",
+          "4-1-2",
+          "4-6-1",
+          "4-6-2",
+          "4-6-3"
+        ],
+        "added": "1-3-4",
+        "removed": "1-2-3",
+        "candidatePriority": 89,
+        "donorPriority": 82,
+        "scenarioId": "canonical:4"
+      },
+      "outcome": null
+    },
+    {
       "raceKey": "20261123-24-1",
       "date": "20261123",
       "period": "forward",
       "source": "verificationPredictions",
-      "selectedAt": "2026-11-23T01:15:49.740Z",
+      "selectedAt": "2026-11-23T04:09:27.117Z",
       "deadlineAt": "2026-11-23T15:16:00+09:00",
       "baselineTickets": [
         "4-1-5",
@@ -94276,6 +95670,97 @@
           "1-2-3",
           "1-2-4"
         ]
+      },
+      "outcome": null
+    },
+    {
+      "raceKey": "20261123-24-2",
+      "date": "20261123",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-23T06:18:48.597Z",
+      "deadlineAt": "2026-11-23T15:40:00+09:00",
+      "baselineTickets": [
+        "2-1-3",
+        "2-4-3",
+        "2-3-4",
+        "1-2-3",
+        "1-2-4",
+        "2-1-4",
+        "2-1-5",
+        "5-1-3",
+        "1-4-3"
+      ],
+      "candidateTickets": [
+        "2-1-3",
+        "2-4-3",
+        "2-3-4",
+        "1-2-3",
+        "1-2-4",
+        "2-1-4",
+        "2-1-5",
+        "5-1-3",
+        "1-4-3"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "NO_STRICTLY_BETTER_DIVERSIFIER",
+        "tickets": [
+          "2-1-3",
+          "2-4-3",
+          "2-3-4",
+          "1-2-3",
+          "1-2-4",
+          "2-1-4",
+          "2-1-5",
+          "5-1-3",
+          "1-4-3"
+        ]
+      },
+      "outcome": null
+    },
+    {
+      "raceKey": "20261123-24-3",
+      "date": "20261123",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-23T07:01:35.067Z",
+      "deadlineAt": "2026-11-23T16:18:00+09:00",
+      "baselineTickets": [
+        "2-1-3",
+        "2-4-3",
+        "2-3-4",
+        "1-2-3",
+        "1-2-4",
+        "2-1-4",
+        "2-1-6"
+      ],
+      "candidateTickets": [
+        "2-1-3",
+        "2-4-3",
+        "2-3-4",
+        "1-2-3",
+        "1-4-3",
+        "2-1-4",
+        "2-1-6"
+      ],
+      "selection": {
+        "changed": true,
+        "reason": "REPLACE_DUPLICATE_SECOND",
+        "tickets": [
+          "2-1-3",
+          "2-4-3",
+          "2-3-4",
+          "1-2-3",
+          "1-4-3",
+          "2-1-4",
+          "2-1-6"
+        ],
+        "added": "1-4-3",
+        "removed": "1-2-4",
+        "candidatePriority": 97,
+        "donorPriority": 88,
+        "scenarioId": "canonical:2"
       },
       "outcome": null
     }
