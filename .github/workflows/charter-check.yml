@@ -433,7 +433,6 @@ jobs:
           node scripts/test-stats-methodology.js
           node scripts/test-ai-core-formations.js
           node scripts/test-light-manshu-scenario.js
-          node scripts/test-light-manshu-ticket-board.js
           node scripts/test-exhibition-performance.js
           node scripts/test-official-start-rank.js
           node scripts/test-double-time.js
@@ -453,6 +452,39 @@ jobs:
           node scripts/test-api-history.js
           node scripts/test-api-client-cache.js
           node scripts/test-prediction-summaries.js
-          node scripts/test-load-performance.js
           node scripts/test-prediction-runtime-loader.js
           node tools/test-local-water-theory-v2.js
+
+  # Keep every check once within 30-minute jobs. Independent workspaces use
+  # three checkouts and allow up to 90 total runner-minutes.
+  ticket-board:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Validate saved ticket board
+        run: node scripts/test-light-manshu-ticket-board.js
+
+  load-performance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Validate archived input and load performance
+        run: node scripts/test-load-performance.js

@@ -8,6 +8,7 @@ const zlib=require('node:zlib');
 const {execFileSync}=require('node:child_process');
 const exporter=require('./export-excel-csv.cjs');
 const archive=require('./daily-prediction-source-archive');
+require('./test-ticket-type-coverage.cjs');
 
 const DATE='20261120', EXPORTED='2026-11-21T14:00:00.000Z';
 const copy=value=>JSON.parse(JSON.stringify(value));

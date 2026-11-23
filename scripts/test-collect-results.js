@@ -413,6 +413,27 @@ assert.equal(
 );
 assert.equal(cancelledRace.status, "void");
 
+// Missing payout text must reach downstream validation as null, even when the
+// winning combination and finishers are already available. Explicit ¥0 is data.
+const payoutFixture = payout => `
+<table><tr><th>着</th></tr>
+${[1, 2, 3].map(boat => `<tr><td>${boat}</td><td>${boat}</td><td>${4000 + boat} 合成選手</td><td>1.50.0</td></tr>`).join("")}
+</table><table><tr><th>3連単</th><td>
+<span class="numberSet1_number">1</span><span class="numberSet1_number">2</span><span class="numberSet1_number">3</span>
+</td><td>${payout === null ? "" : `<span class="is-payout1">${payout}</span>`}</td><td>1</td></tr></table>`;
+for (const [text, payout] of [
+  [null, null], ["", null], [" &nbsp; ", null], ["¥", null], ["未取得", null], ["１２３０", null],
+  ["---", null], ["¥0", 0], ["¥1,230", 1230]
+]) {
+  const parsed = parseResult(payoutFixture(text));
+  assert.equal(parsed.trifecta.payout, payout, `払戻の欠測と明示数値を区別: ${String(text)}`);
+  assert.equal(parsed.trifecta.combination, "1-2-3");
+  assert.equal(parsed.resultAvailable, true);
+  assert.equal(parsed.status, "finished", "払戻の欠測だけで既存の結果状態を変更しない");
+  assert.equal(parsed.void, false);
+  assert.equal(parsed.finishers.length, 3);
+}
+
 const tempDirectory =
   fs.mkdtempSync(
     path.join(
