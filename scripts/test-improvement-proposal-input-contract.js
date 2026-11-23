@@ -12,6 +12,10 @@ const learningBuilder = require("./build-learning-pipeline-gate");
 const phase6Builder = require("./build-phase6-data-audit");
 const theoryPerformance = require("./build-theory-performance-report");
 
+require("node:child_process").execFileSync(process.execPath, [
+  path.join(__dirname, "test-phase3-stream-input.cjs")
+], { stdio: "inherit" });
+
 function predictionRecord({
   raceNo,
   marker,
