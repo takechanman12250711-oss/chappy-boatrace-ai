@@ -346,7 +346,9 @@ function parseTrifecta(html) {
     boats,
 
     payout:
-      toNumber(payoutText),
+      /\d/.test(payoutText)
+        ? toNumber(payoutText)
+        : null,
 
     payoutText,
     popularity
