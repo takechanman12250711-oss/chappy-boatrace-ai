@@ -1,7 +1,8 @@
 "use strict";
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
-const { ISSUE_TITLE, dueDates, inspectResults, evaluate, render, syncIssue, latestCollectorRun, runWatchdog } = require("./result-collection-watchdog");
+const { ISSUE_TITLE, dueDates, inspectResults, evaluate, render, syncIssue, latestCollectorRun, runWatchdog,
+  dispatchRecoveryCollector } = require("./result-collection-watchdog");
 const now = new Date("2026-09-14T00:00:00Z");
 function official(date) {
   return { source: "boatrace-official", date, raceCount: 1, completedRaces: 1,
@@ -99,7 +100,119 @@ function mockGithub(issue) {
   } } };
   return github;
 }
+async function testRecoveryDispatchReceipt() {
+  const context = { repo: { owner: "example", repo: "repo" }, runId: 77, sha: "a".repeat(40) };
+  const apiUrl = "https://api.github.com/repos/example/repo/actions/runs/123";
+  const htmlUrl = "https://github.com/example/repo/actions/runs/123";
+  const secret = "RAW_RESPONSE_MUST_NOT_BE_LOGGED";
+  const response = () => ({ status: 200, headers: { authorization: secret }, data: {
+    workflow_run_id: 123, run_url: apiUrl, html_url: htmlUrl, privateResponse: secret } });
+  const run = () => ({ id: 123, path: ".github/workflows/collect-results.yml", head_branch: "main",
+    event: "workflow_dispatch", repository: { full_name: "example/repo" }, head_sha: "b".repeat(40),
+    created_at: "2026-11-23T01:00:00Z", status: "queued", url: apiUrl, html_url: htmlUrl,
+    display_title: secret, conclusion: secret });
+  const mock = (options = {}) => {
+    const calls = { post: [], get: [], info: [], warning: [] };
+    const github = { rest: { actions: {
+      createWorkflowDispatch: async args => {
+        calls.post.push(args);
+        if (options.postError) throw options.postError;
+        return options.response ?? response();
+      },
+      getWorkflowRun: async args => {
+        calls.get.push(args);
+        if (options.getError) throw options.getError;
+        return { data: options.run ?? run() };
+      }
+    } } };
+    const core = { info: value => calls.info.push(value), warning: value => calls.warning.push(value) };
+    return { calls, invoke: () => dispatchRecoveryCollector({ github, context, core, date: "20261122" }) };
+  };
+  const verified = mock();
+  const receipt = await verified.invoke();
+  assert.equal(receipt.state, "run-confirmed");
+  assert.equal(receipt.watchdogRunId, 77);
+  assert.equal(receipt.watchdogContextSha, "a".repeat(40));
+  assert.equal(receipt.date, "20261122");
+  assert.deepEqual(receipt.collectorRun, { id: 123, headSha: "b".repeat(40),
+    createdAt: "2026-11-23T01:00:00Z", status: "queued", apiUrl, htmlUrl });
+  assert.deepEqual(verified.calls.post, [{ owner: "example", repo: "repo", workflow_id: "collect-results.yml",
+    ref: "main", inputs: { date: "20261122" }, return_run_details: true }]);
+  assert.deepEqual(verified.calls.get, [{ owner: "example", repo: "repo", run_id: 123 }]);
+  assert.deepEqual(JSON.parse(verified.calls.info[0]), receipt);
+  assert.deepEqual(verified.calls.warning, []);
+  assert.ok(!JSON.stringify(verified.calls.info).includes(secret));
+  assert.equal(receipt.collectorRun.conclusion, undefined, "identity is not a collection completion receipt");
+  for (const status of ["in_progress", "completed"]) {
+    const check = mock({ run: { ...run(), status } });
+    const saved = await check.invoke();
+    assert.equal(saved.state, "run-confirmed");
+    assert.equal(saved.collectorRun.status, status);
+    assert.equal(saved.collectorRun.conclusion, undefined);
+    assert.equal(saved.ledgerRunId, undefined);
+    assert.equal(check.calls.post.length, 1);
+    assert.equal(check.calls.get.length, 1);
+  }
+  for (const id of [undefined, null, "123", 0, -1, 1.5, Number.MAX_SAFE_INTEGER + 1]) {
+    const check = mock({ response: { ...response(), data: { ...response().data, workflow_run_id: id } } });
+    const saved = await check.invoke();
+    assert.equal(saved.state, "accepted");
+    assert.equal(saved.reason, "invalid-run-id");
+    assert.equal(saved.collectorRun, null);
+    assert.equal(check.calls.post.length, 1);
+    assert.equal(check.calls.get.length, 0);
+    assert.equal(check.calls.warning.length, 1);
+  }
+  for (const status of [204, 202]) {
+    const check = mock({ response: { ...response(), status } });
+    const saved = await check.invoke();
+    assert.equal(saved.state, status === 204 ? "accepted" : "unknown");
+    assert.equal(saved.reason, status === 204 ? "no-run-details" : "unexpected-dispatch-status");
+    assert.equal(saved.collectorRun, null);
+    assert.equal(check.calls.post.length, 1);
+    assert.equal(check.calls.get.length, 0);
+  }
+  for (const key of ["run_url", "html_url"]) {
+    const check = mock({ response: { ...response(), data: { ...response().data, [key]: `https://other.example/${secret}` } } });
+    const saved = await check.invoke();
+    assert.equal(saved.reason, "invalid-dispatch-urls");
+    assert.equal(saved.state, "accepted");
+    assert.equal(check.calls.post.length, 1);
+    assert.equal(check.calls.get.length, 0, "never fetch an untrusted response URL");
+    assert.ok(!JSON.stringify(check.calls.info).includes(secret));
+  }
+  for (const change of [
+    { id: 124 }, { path: ".github/workflows/other.yml" }, { event: "schedule" }, { head_branch: "other" },
+    { repository: { full_name: "example/other" } }, { repository: { full_name: 42 } },
+    { head_sha: "bad" }, { created_at: "invalid" }, { created_at: "2026-02-30T01:00:00Z" },
+    { url: `https://other.example/${secret}` }, { html_url: `https://other.example/${secret}` }, { status: secret }
+  ]) {
+    const check = mock({ run: { ...run(), ...change } });
+    const saved = await check.invoke();
+    assert.equal(saved.state, "accepted");
+    assert.equal(saved.reason, "run-identity-mismatch");
+    assert.equal(saved.collectorRun, null);
+    assert.equal(check.calls.post.length, 1);
+    assert.equal(check.calls.get.length, 1);
+    assert.ok(!JSON.stringify([...check.calls.info, ...check.calls.warning]).includes(secret));
+  }
+  const readError = mock({ getError: new Error(secret) });
+  const unverified = await readError.invoke();
+  assert.equal(unverified.state, "accepted");
+  assert.equal(unverified.reason, "run-readback-error");
+  assert.equal(readError.calls.post.length, 1);
+  assert.equal(readError.calls.get.length, 1);
+  assert.ok(!JSON.stringify([...readError.calls.info, ...readError.calls.warning]).includes(secret));
+  const postError = mock({ postError: Object.assign(new Error(secret), { response: { headers: { authorization: secret } } }) });
+  await assert.rejects(postError.invoke(), error => error.message === "Recovery dispatch outcome is unknown; do not resubmit" && !error.cause);
+  assert.equal(JSON.parse(postError.calls.info[0]).state, "unknown");
+  assert.equal(JSON.parse(postError.calls.info[0]).reason, "dispatch-error");
+  assert.equal(postError.calls.post.length, 1);
+  assert.equal(postError.calls.get.length, 0);
+  assert.ok(!JSON.stringify([...postError.calls.info, ...postError.calls.warning]).includes(secret));
+}
 async function main() {
+  await testRecoveryDispatchReceipt();
   const runSync = (github, report) => syncIssue({ github, owner: "example", repo: "repo", report });
   let github = mockGithub();
   assert.equal(await runSync(github, failed), "created");
@@ -411,6 +524,9 @@ async function main() {
   assert.match(watchdog, /schedule:/);
   assert.match(watchdog, /const recent = await latestCollectorRun/);
   assert.match(watchdog, /since: now.getTime\(\) - 3 \* HOUR/);
+  assert.match(watchdog, /await dispatchRecoveryCollector\(\{ github, context, core, date \}\)/);
+  assert.ok(!watchdog.includes("createWorkflowDispatch"), "only the shared helper sends the existing one request");
+  assert.ok(!watchdog.includes("dispatched the existing collector once"), "unknown responses must not claim a run was dispatched");
   assert.ok(!watchdog.includes("listWorkflowRuns("), "recovery must share the paginated current-run lookup");
   assert.match(watchdog, /actions: read/);
   assert.match(watchdog, /issues: write/);

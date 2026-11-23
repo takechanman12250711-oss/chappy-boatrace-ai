@@ -10,6 +10,67 @@ function isCollector(run) {
   return run?.path === COLLECTOR_PATH && run.head_branch === "main" &&
     Number.isSafeInteger(run.id) && run.id > 0 && Number.isFinite(Date.parse(run.created_at));
 }
+async function dispatchRecoveryCollector({ github, context, core, date }) {
+  const { owner, repo } = context.repo;
+  if (![owner, repo].every(value => typeof value === "string" && /^[A-Za-z0-9_.-]+$/.test(value)) ||
+      typeof date !== "string" || !/^\d{8}$/.test(date) || !Number.isSafeInteger(context.runId) || context.runId <= 0 ||
+      !/^[a-f0-9]{40}$/.test(context.sha || "")) throw new Error("Invalid recovery dispatch context");
+  // A receipt identifies this request's run. It does not confirm collection
+  // completion, a downstream ledger run or the checkout's current main SHA.
+  const receipt = { event: "collector-recovery-dispatch", watchdogRunId: context.runId,
+    watchdogContextSha: context.sha, repository: `${owner}/${repo}`, date, ref: "main",
+    state: "unknown", httpStatus: null, returnedRunId: null, collectorRun: null };
+  const finish = reason => {
+    receipt.reason = reason;
+    core.info(JSON.stringify(receipt));
+    if (receipt.state !== "run-confirmed")
+      core.warning(`Recovery dispatch identity is unverified (${reason}); no additional dispatch was attempted.`);
+    return receipt;
+  };
+  let response;
+  try {
+    response = await github.rest.actions.createWorkflowDispatch({ owner, repo,
+      workflow_id: "collect-results.yml", ref: "main", inputs: { date }, return_run_details: true });
+  } catch {
+    // An exception may follow an accepted request. Never retry or log the raw
+    // exception/response, which can contain request credentials and headers.
+    finish("dispatch-error");
+    throw new Error("Recovery dispatch outcome is unknown; do not resubmit");
+  }
+  receipt.httpStatus = Number.isInteger(response?.status) && response.status >= 100 && response.status <= 599
+    ? response.status : null;
+  if (response?.status !== 200 && response?.status !== 204) return finish("unexpected-dispatch-status");
+  receipt.state = "accepted";
+  if (response.status === 204) return finish("no-run-details");
+  const id = response.data?.workflow_run_id;
+  if (!Number.isSafeInteger(id) || id <= 0) return finish("invalid-run-id");
+  receipt.returnedRunId = id;
+  const apiUrl = `https://api.github.com/repos/${owner}/${repo}/actions/runs/${id}`;
+  const htmlUrl = `https://github.com/${owner}/${repo}/actions/runs/${id}`;
+  if (response.data.run_url !== apiUrl || response.data.html_url !== htmlUrl)
+    return finish("invalid-dispatch-urls");
+  let run;
+  try {
+    // Read only this exact ID, through the fixed repository endpoint. Do not
+    // follow a supplied URL, poll a listing or start another workflow.
+    ({ data: run } = await github.rest.actions.getWorkflowRun({ owner, repo, run_id: id }));
+  } catch {
+    return finish("run-readback-error");
+  }
+  const createdAt = run?.created_at;
+  const validCreatedAt = typeof createdAt === "string" &&
+    /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,9})?Z$/.test(createdAt) &&
+    Number.isFinite(Date.parse(createdAt)) && new Date(createdAt).toISOString().slice(0, 19) === createdAt.slice(0, 19);
+  if (!isCollector(run) || run.id !== id || run.event !== "workflow_dispatch" ||
+      typeof run.repository?.full_name !== "string" ||
+      run.repository.full_name.toLowerCase() !== `${owner}/${repo}`.toLowerCase() ||
+      run.url !== apiUrl || run.html_url !== htmlUrl || !/^[a-f0-9]{40}$/.test(run.head_sha || "") ||
+      !validCreatedAt || !["queued", "requested", "pending", "waiting", "in_progress", "completed"].includes(run.status))
+    return finish("run-identity-mismatch");
+  receipt.state = "run-confirmed";
+  receipt.collectorRun = { id, headSha: run.head_sha, createdAt, status: run.status, apiUrl, htmlUrl };
+  return finish("run-identity-confirmed");
+}
 const LISTING_ATTEMPTS = 3;
 class ListingSnapshotChanged extends Error {
   constructor(reason, details) {
@@ -292,4 +353,5 @@ async function runWatchdog({ github, context, core, now = new Date() }) {
   if (report.status === "error") core.setFailed(report.problems.join(" / "));
   return report;
 }
-module.exports = { ISSUE_TITLE, dueDates, inspectResults, evaluate, render, syncIssue, latestCollectorRun, runWatchdog };
+module.exports = { ISSUE_TITLE, dueDates, inspectResults, evaluate, render, syncIssue, latestCollectorRun, runWatchdog,
+  dispatchRecoveryCollector };
