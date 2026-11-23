@@ -15,6 +15,12 @@ on:
       - 'scripts/outer-attack-live-source.js'
       - 'scripts/save-live-verification-sources.js'
       - 'scripts/partner-forward.cjs'
+      - 'scripts/escape-third-forward.cjs'
+      - 'scripts/escape-third-forward-report.cjs'
+      - 'scripts/escape-third-ranks.cjs'
+      - 'scripts/test-escape-third-forward.cjs'
+      - 'js/racer-role-strengths.cjs'
+      - 'config/escape-third-forward-v1.json'
       - 'scripts/promotion-head-priority-comparison.cjs'
       - 'scripts/promotion-head-priority-forward.cjs'
       - 'scripts/promotion-role-priority-diagnostic.cjs'
@@ -87,6 +93,12 @@ on:
       - 'scripts/outer-attack-live-source.js'
       - 'scripts/save-live-verification-sources.js'
       - 'scripts/partner-forward.cjs'
+      - 'scripts/escape-third-forward.cjs'
+      - 'scripts/escape-third-forward-report.cjs'
+      - 'scripts/escape-third-ranks.cjs'
+      - 'scripts/test-escape-third-forward.cjs'
+      - 'js/racer-role-strengths.cjs'
+      - 'config/escape-third-forward-v1.json'
       - 'scripts/promotion-head-priority-comparison.cjs'
       - 'scripts/promotion-head-priority-forward.cjs'
       - 'scripts/promotion-role-priority-diagnostic.cjs'
@@ -197,6 +209,7 @@ jobs:
             data/note-drafts
             data/official-start-rank-cache
             data/partner-forward
+            data/escape-third-rank-forward
             data/promotion-head-priority-forward
             data/independent-autonomous-forward
             data/independent-rule-forward
@@ -212,6 +225,7 @@ jobs:
           node scripts/test-note-source-concurrency.js
           node --test scripts/official-start-rank-cache.test.cjs
           node --test scripts/test-partner-forward.cjs scripts/independent-role-selector.test.cjs scripts/independent-rule-forward.test.cjs scripts/independent-autonomous.test.cjs
+          node --test scripts/test-escape-third-forward.cjs
           node --test tests/promotion-head-priority-comparison.test.cjs tests/promotion-head-priority-forward.test.cjs
           node --test scripts/test-independent-head-forward-v2.cjs scripts/test-head-forward-contract.cjs scripts/test-head-forward-artifact.cjs scripts/test-head-forward-capture.cjs scripts/test-head-forward-report.cjs
           node --test scripts/independent-flow-roles.test.cjs scripts/independent-partner-selector.test.cjs scripts/independent-route-water.test.cjs scripts/independent-pair-route.test.cjs scripts/independent-weather.test.cjs scripts/independent-weather-v2.test.cjs
@@ -433,6 +447,53 @@ jobs:
       - name: Report head-priority failures after preserving sources
         if: always() && (steps.promotion-head-capture.outcome == 'failure' || steps.promotion-head-artifact.outcome == 'failure' || steps.promotion-head-confirm.outcome == 'failure' || steps.promotion-head-save.outcome == 'failure')
         run: exit 1
+
+      - name: Capture escape third-place ranks after publication handoff
+        id: escape-third-rank-capture
+        if: ${{ !cancelled() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
+        continue-on-error: true
+        timeout-minutes: 1
+        run: node scripts/escape-third-forward.cjs capture /tmp/escape-third-rank-forward
+      - name: Save escape third-place rank batch on GitHub
+        id: escape-third-rank-artifact
+        if: ${{ !cancelled() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && steps.escape-third-rank-capture.outcome == 'success' && steps.escape-third-rank-capture.outputs.count != '' && steps.escape-third-rank-capture.outputs.count != '0' }}
+        continue-on-error: true
+        timeout-minutes: 1
+        uses: actions/upload-artifact@v4
+        with:
+          name: escape-third-rank-forward-${{ github.run_id }}-${{ github.run_attempt }}
+          path: /tmp/escape-third-rank-forward/batch.json
+          retention-days: 90
+          if-no-files-found: error
+      - name: Read back the uploaded escape third-place rank batch
+        id: escape-third-rank-download
+        if: ${{ !cancelled() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && steps.escape-third-rank-artifact.outcome == 'success' && steps.escape-third-rank-artifact.outputs.artifact-id != '' }}
+        continue-on-error: true
+        timeout-minutes: 1
+        uses: actions/download-artifact@v4
+        with:
+          artifact-ids: ${{ steps.escape-third-rank-artifact.outputs.artifact-id }}
+          path: /tmp/escape-third-rank-forward/downloaded
+          merge-multiple: true
+      - name: Confirm escape third-place rank artifact bytes and deadline
+        id: escape-third-rank-confirm
+        if: ${{ !cancelled() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && steps.escape-third-rank-download.outcome == 'success' }}
+        continue-on-error: true
+        timeout-minutes: 1
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ESCAPE_THIRD_ARTIFACT_ID: ${{ steps.escape-third-rank-artifact.outputs.artifact-id }}
+          ESCAPE_THIRD_ARTIFACT_DIGEST: ${{ steps.escape-third-rank-artifact.outputs.artifact-digest }}
+        run: node scripts/escape-third-forward.cjs seal /tmp/escape-third-rank-forward
+      - name: Persist sealed escape third-place rank receipts
+        id: escape-third-rank-save
+        if: ${{ !cancelled() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && steps.escape-third-rank-confirm.outcome == 'success' }}
+        continue-on-error: true
+        run: node scripts/save-live-verification-sources.js
+      - name: Warn if escape third-place rank evidence could not be saved
+        if: ${{ !cancelled() && (steps.escape-third-rank-capture.outcome == 'failure' || steps.escape-third-rank-artifact.outcome == 'failure' || steps.escape-third-rank-download.outcome == 'failure' || steps.escape-third-rank-confirm.outcome == 'failure' || steps.escape-third-rank-save.outcome == 'failure') }}
+        run: |
+          echo "::warning::Escape third-place rank evidence could not be saved. See the research steps above."
 
   # GitHub delays the 5-minute schedule heavily (on 2026-11-06 runs started
   # about every 30 minutes), so audited sources were saved only 3-10 minutes

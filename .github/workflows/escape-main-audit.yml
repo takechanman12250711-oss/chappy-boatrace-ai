@@ -9,6 +9,12 @@ on:
       - 'scripts/test-escape-partner-structured-forward.cjs'
       - 'config/escape-partner-structured-forward.json'
       - 'scripts/partner-forward.cjs'
+      - 'scripts/escape-third-forward.cjs'
+      - 'scripts/escape-third-forward-report.cjs'
+      - 'scripts/escape-third-ranks.cjs'
+      - 'scripts/test-escape-third-forward.cjs'
+      - 'js/racer-role-strengths.cjs'
+      - 'config/escape-third-forward-v1.json'
       - 'scripts/promotion-head-priority-comparison.cjs'
       - 'scripts/promotion-head-priority-forward.cjs'
       - 'scripts/promotion-role-priority-diagnostic.cjs'
@@ -73,6 +79,12 @@ on:
       - 'scripts/test-escape-partner-structured-forward.cjs'
       - 'config/escape-partner-structured-forward.json'
       - 'scripts/partner-forward.cjs'
+      - 'scripts/escape-third-forward.cjs'
+      - 'scripts/escape-third-forward-report.cjs'
+      - 'scripts/escape-third-ranks.cjs'
+      - 'scripts/test-escape-third-forward.cjs'
+      - 'js/racer-role-strengths.cjs'
+      - 'config/escape-third-forward-v1.json'
       - 'scripts/promotion-head-priority-comparison.cjs'
       - 'scripts/promotion-head-priority-forward.cjs'
       - 'scripts/promotion-role-priority-diagnostic.cjs'
@@ -153,6 +165,7 @@ jobs:
           node --test scripts/test-escape-partner-history.cjs
           node --test scripts/test-escape-partner-structured-forward.cjs
           node --test scripts/test-partner-forward.cjs scripts/independent-role-selector.test.cjs scripts/independent-rule-forward.test.cjs scripts/independent-autonomous.test.cjs
+          node --test scripts/test-escape-third-forward.cjs
           node --test tests/promotion-head-priority-comparison.test.cjs tests/promotion-head-priority-forward.test.cjs
           node --test scripts/test-independent-head-forward-v2.cjs scripts/test-head-forward-contract.cjs scripts/test-head-forward-artifact.cjs scripts/test-head-forward-capture.cjs scripts/test-head-forward-report.cjs
           node --test scripts/independent-flow-roles.test.cjs scripts/independent-partner-selector.test.cjs scripts/independent-route-water.test.cjs scripts/independent-pair-route.test.cjs scripts/independent-weather.test.cjs scripts/independent-weather-v2.test.cjs
@@ -191,6 +204,11 @@ jobs:
       - name: Keep head forward v2 report unchanged after failure
         if: steps.head_forward_v2.outcome == 'failure'
         run: git checkout -- data/stats/independent-head-forward-v2-report.json
+      - name: Report sealed escape third-place ranks
+        id: escape-third-rank-report
+        if: ${{ !cancelled() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
+        continue-on-error: true
+        run: node scripts/escape-third-forward.cjs report
       - uses: actions/upload-artifact@v4
         with:
           name: escape-main-audit
@@ -205,10 +223,12 @@ jobs:
             data/stats/independent-weather-history.json
             data/stats/independent-weather-history-v2.json
             data/stats/independent-head-forward-v2-report.json
+            ${{ steps.escape-third-rank-report.outcome == 'success' && 'data/stats/escape-third-rank-forward-report.json' || '' }}
       - name: Save derived report only
         if: github.event_name != 'pull_request'
         env:
           TARGET_BRANCH: ${{ github.ref_name }}
+          ESCAPE_THIRD_RANK_REPORT_OUTCOME: ${{ steps.escape-third-rank-report.outcome }}
         run: |
           git restore --worktree -- data/predictions
           git config user.name 'github-actions[bot]'
@@ -216,6 +236,9 @@ jobs:
           git add data/stats/independent-weather-history.json data/stats/independent-weather-history-v2.json data/stats/independent-autonomous-report.json data/stats/escape-main-audit.json data/stats/escape-partner-history-research.json data/stats/escape-partner-structured-forward.json data/stats/partner-forward-report.json data/stats/independent-rule-report.json data/stats/independent-head-forward-v2-report.json
           if [ -f data/stats/promotion-head-priority-report.json ]; then
             git add -- data/stats/promotion-head-priority-report.json
+          fi
+          if [ "$ESCAPE_THIRD_RANK_REPORT_OUTCOME" = success ]; then
+            git add -- data/stats/escape-third-rank-forward-report.json
           fi
           if git diff --cached --quiet; then exit 0; fi
           git commit -m 'Update all-venue escape main audit'
@@ -237,4 +260,7 @@ jobs:
 
       - name: Report head-priority failure after preserving other derived reports
         if: always() && steps.promotion_head_report.outcome == 'failure'
+        run: exit 1
+      - name: Report escape third-place rank failure after preserving other derived reports
+        if: ${{ !cancelled() && steps.escape-third-rank-report.outcome == 'failure' }}
         run: exit 1
