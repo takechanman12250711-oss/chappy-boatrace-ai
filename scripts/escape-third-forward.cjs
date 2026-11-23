@@ -98,7 +98,7 @@ function validSnapshot(snapshot, spec) {
 function validReceipt(receipt, spec) {
   const s = receipt?.snapshot, a = receipt?.artifact;
   return receipt?.version === `${VERSION}-receipt` && validSnapshot(s, spec) && receipt.snapshotHash === digest(json(s)) &&
-    hex.test(receipt.batchHash || '') && receipt.archiveContentsVerified === false &&
+    hex.test(receipt.batchHash || '') && receipt.archiveContentsVerified === true &&
     Number.isSafeInteger(a?.id) && a.id > 0 && /^sha256:[0-9a-f]{64}$/.test(a.digest || '') &&
     a.name === `escape-third-rank-forward-${s.runId}-${s.runAttempt}` && a.runId === s.runId && a.workflowHead === s.workflowHead &&
     Date.parse(s.capturedAt) < Date.parse(a.createdAt) + 1000 && Date.parse(s.capturedAt) <= Date.parse(a.confirmedAt) &&
@@ -197,8 +197,17 @@ async function seal(root, out, env = process.env, fetcher = fetch) {
       !batch.snapshots.length || !commit.test(batch.codeCommit || '') ||
       batch.snapshots.some(s => !validSnapshot(s, spec) || s.codeCommit !== batch.codeCommit || Object.entries(expected).some(([key, value]) => s[key] !== value)) ||
       !Number.isSafeInteger(id) || id < 1 || !/^sha256:[0-9a-f]{64}$/.test(hash) || !env.GH_TOKEN) throw new Error('escape_third_batch_invalid');
+  const archive = path.join(out, 'downloaded');
+  const downloaded = path.join(archive, 'batch.json');
+  if (!fs.existsSync(archive) || !fs.lstatSync(archive).isDirectory() ||
+      fs.readdirSync(archive).join() !== 'batch.json' || !fs.lstatSync(downloaded).isFile() ||
+      !bytes.equals(fs.readFileSync(downloaded))) {
+    throw new Error('escape_third_artifact_bytes_unverified');
+  }
+  // Query the GitHub clock only after reading back and comparing the payload.
   const response = await fetcher(`https://api.github.com/repos/${REPO}/actions/artifacts/${id}`, {
-    signal: AbortSignal.timeout(10000), headers: { Authorization: `Bearer ${env.GH_TOKEN}`, Accept: 'application/vnd.github+json' },
+    signal: AbortSignal.timeout(10000), cache: 'no-store',
+    headers: { Authorization: `Bearer ${env.GH_TOKEN}`, Accept: 'application/vnd.github+json' },
   });
   if (!response.ok) throw new Error('escape_third_artifact_unavailable');
   const artifact = await response.json();
@@ -214,7 +223,7 @@ async function seal(root, out, env = process.env, fetcher = fetch) {
   let sealed = 0, late = 0;
   for (const snapshot of batch.snapshots) {
     if (Date.parse(confirmedAt) >= Date.parse(snapshot.deadlineAt)) { late++; continue; }
-    const receipt = { version: `${VERSION}-receipt`, snapshotHash: digest(json(snapshot)), snapshot, batchHash, archiveContentsVerified: false,
+    const receipt = { version: `${VERSION}-receipt`, snapshotHash: digest(json(snapshot)), snapshot, batchHash, archiveContentsVerified: true,
       artifact: { id, digest: hash, name, runId: expected.runId, workflowHead: expected.workflowHead, createdAt: artifact.created_at, confirmedAt } };
     if (!validReceipt(receipt, spec)) throw new Error('escape_third_receipt_invalid');
     const output = json(receipt);

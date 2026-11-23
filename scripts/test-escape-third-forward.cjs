@@ -68,7 +68,7 @@ test('converts a validated immutable note source to ranks only and refuses old o
   assert.equal(prepare(bundle, undefined, { ...spec, value: { ...spec.value, registeredAt: '2030-01-01T03:00:01.000Z' } }), null);
 });
 
-test('remote time precedes deadline; late or mismatched artifact metadata cannot save receipts', async t => {
+test('only unchanged remote bytes with matching artifact metadata before deadline can save receipts', async t => {
   const temp = fs.realpathSync(os.tmpdir());
   const dir = fs.mkdtempSync(path.join(temp, 'chappy-escape-third-test-'));
   t.after(() => {
@@ -87,6 +87,13 @@ test('remote time precedes deadline; late or mismatched artifact metadata cannot
   const metadata = { id: 7, expired: false, digest: env.ESCAPE_THIRD_ARTIFACT_DIGEST, name: 'escape-third-rank-forward-11-1',
     created_at: '2030-01-01T03:01:04.000Z', workflow_run: { id: 11, head_sha: meta.workflowHead } };
   const server = (when, body = metadata) => async () => new Response(json(body), { headers: { date: new Date(when).toUTCString() } });
+  const archive = path.join(dir, 'downloaded', 'batch.json');
+  const rejectUnverified = () => assert.rejects(forward.seal(dir, dir, env, () => assert.fail('Clock queried before byte verification')), /artifact_bytes_unverified/);
+  await rejectUnverified();
+  fs.mkdirSync(path.dirname(archive));
+  fs.writeFileSync(archive, json({ snapshots: [] }));
+  await rejectUnverified();
+  fs.copyFileSync(path.join(dir, 'batch.json'), archive);
   await assert.rejects(forward.seal(dir, dir, env, server('2030-01-01T03:01:08Z', { ...metadata, id: 8 })), /artifact_identity/);
   assert.deepEqual(await forward.seal(dir, dir, env, server('2030-01-01T03:05:59Z')), { sealed: 0, late: 1 });
   assert.equal(fs.existsSync(path.join(dir, 'data')), false);
@@ -97,7 +104,8 @@ test('remote time precedes deadline; late or mismatched artifact metadata cannot
   assert.equal(file, `${snapshot.raceKey}-${hash(bytes)}.json`);
   const receipt = JSON.parse(bytes);
   assert.equal(forward.validReceipt(receipt, spec), true);
-  assert.equal(receipt.archiveContentsVerified, false);
+  assert.equal(receipt.archiveContentsVerified, true);
+  assert.equal(forward.validReceipt({ ...receipt, archiveContentsVerified: false }, spec), false);
 
   const courses = [1, 2, 3, 4, 5, 6];
   const result = { date: snapshot.date, jcd: '01', raceNo: 1, source: 'boatrace-official', resultAvailable: true,
