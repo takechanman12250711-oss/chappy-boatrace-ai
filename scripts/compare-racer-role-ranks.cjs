@@ -153,7 +153,8 @@ function outcome(rows, race) {
     const courses = Array.isArray(courseRows) && courseRows.every(Boolean) ? courseMap(courseRows) : null;
     const finishers = row.finishers;
     if (!courses || !Array.isArray(finishers) || finishers.length !== 6 ||
-        finishers.some(f => String(f?.registerNo) !== String(race.boats.get(Number(f?.boat))?.registerNo) ||
+        finishers.some(f => !race.boats.has(Number(f?.boat)) ||
+          String(f.registerNo) !== String(race.boats.get(Number(f.boat)).registerNo) ||
           !/^[1-6]$/.test(String(f?.rank))) ||
         new Set(finishers.map(f => Number(f.boat))).size !== 6 || new Set(finishers.map(f => Number(f.rank))).size !== 6) return invalid;
     const finish = [...finishers].sort((a, b) => a.rank - b.rank).map(f => Number(f.boat));

@@ -168,6 +168,7 @@ test('official result settlement rejects wrong identity, time and inconsistent d
     ['official-result-invalid', r => { r.jcd = '13'; }],
     ['official-result-invalid', r => { r.checkedAt = '2030-10-06T01:04:59.999Z'; }],
     ['official-result-invalid', r => { r.finishers[2].registerNo = '4104'; }],
+    ['official-result-invalid', r => { r.finishers[5].boat = 7; delete r.finishers[5].registerNo; }],
     ['official-result-invalid', r => { r.trifecta.combination = '1-2-4'; }],
     ['official-result-invalid', r => { r.finishers[2].rank = 2; }],
     ['official-result-invalid', r => { r.source = 'unofficial'; }],
