@@ -21,6 +21,11 @@ on:
       - 'scripts/test-escape-third-forward.cjs'
       - 'js/racer-role-strengths.cjs'
       - 'config/escape-third-forward-v1.json'
+      - 'config/racer-role-forward-v1.json'
+      - 'scripts/racer-role-*.cjs'
+      - 'scripts/compare-racer-role-ranks.cjs'
+      - 'scripts/test-racer-role-forward*.cjs'
+      - 'scripts/test-compare-racer-role-ranks.cjs'
       - 'scripts/promotion-head-priority-comparison.cjs'
       - 'scripts/promotion-head-priority-forward.cjs'
       - 'scripts/promotion-role-priority-diagnostic.cjs'
@@ -99,6 +104,11 @@ on:
       - 'scripts/test-escape-third-forward.cjs'
       - 'js/racer-role-strengths.cjs'
       - 'config/escape-third-forward-v1.json'
+      - 'config/racer-role-forward-v1.json'
+      - 'scripts/racer-role-*.cjs'
+      - 'scripts/compare-racer-role-ranks.cjs'
+      - 'scripts/test-racer-role-forward*.cjs'
+      - 'scripts/test-compare-racer-role-ranks.cjs'
       - 'scripts/promotion-head-priority-comparison.cjs'
       - 'scripts/promotion-head-priority-forward.cjs'
       - 'scripts/promotion-role-priority-diagnostic.cjs'
@@ -210,6 +220,7 @@ jobs:
             data/official-start-rank-cache
             data/partner-forward
             data/escape-third-rank-forward
+            data/racer-role-rank-forward
             data/promotion-head-priority-forward
             data/independent-autonomous-forward
             data/independent-rule-forward
@@ -226,6 +237,7 @@ jobs:
           node --test scripts/official-start-rank-cache.test.cjs
           node --test scripts/test-partner-forward.cjs scripts/independent-role-selector.test.cjs scripts/independent-rule-forward.test.cjs scripts/independent-autonomous.test.cjs
           node --test scripts/test-escape-third-forward.cjs
+          node --test scripts/test-racer-role-forward.cjs scripts/test-racer-role-forward-report.cjs scripts/test-racer-role-forward-artifact.cjs scripts/test-compare-racer-role-ranks.cjs
           node --test tests/promotion-head-priority-comparison.test.cjs tests/promotion-head-priority-forward.test.cjs
           node --test scripts/test-independent-head-forward-v2.cjs scripts/test-head-forward-contract.cjs scripts/test-head-forward-artifact.cjs scripts/test-head-forward-capture.cjs scripts/test-head-forward-report.cjs
           node --test scripts/independent-flow-roles.test.cjs scripts/independent-partner-selector.test.cjs scripts/independent-route-water.test.cjs scripts/independent-pair-route.test.cjs scripts/independent-weather.test.cjs scripts/independent-weather-v2.test.cjs
@@ -494,6 +506,52 @@ jobs:
         if: ${{ !cancelled() && (steps.escape-third-rank-capture.outcome == 'failure' || steps.escape-third-rank-artifact.outcome == 'failure' || steps.escape-third-rank-download.outcome == 'failure' || steps.escape-third-rank-confirm.outcome == 'failure' || steps.escape-third-rank-save.outcome == 'failure') }}
         run: |
           echo "::warning::Escape third-place rank evidence could not be saved. See the research steps above."
+
+      - name: Capture racer role ranks after publication handoff
+        id: racer-role-rank-capture
+        if: ${{ !cancelled() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
+        continue-on-error: true
+        timeout-minutes: 1
+        run: node scripts/racer-role-forward.cjs capture /tmp/racer-role-rank-forward
+      - name: Save racer role rank batch on GitHub
+        id: racer-role-rank-artifact
+        if: ${{ !cancelled() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && steps.racer-role-rank-capture.outcome == 'success' && steps.racer-role-rank-capture.outputs.count != '' && steps.racer-role-rank-capture.outputs.count != '0' }}
+        continue-on-error: true
+        timeout-minutes: 1
+        uses: actions/upload-artifact@v4
+        with:
+          name: racer-role-rank-forward-${{ github.run_id }}-${{ github.run_attempt }}
+          path: /tmp/racer-role-rank-forward/batch.json
+          retention-days: 90
+          if-no-files-found: error
+      - name: Read back the uploaded racer role rank batch
+        id: racer-role-rank-download
+        if: ${{ !cancelled() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && steps.racer-role-rank-artifact.outcome == 'success' && steps.racer-role-rank-artifact.outputs.artifact-id != '' }}
+        continue-on-error: true
+        timeout-minutes: 1
+        uses: actions/download-artifact@v4
+        with:
+          artifact-ids: ${{ steps.racer-role-rank-artifact.outputs.artifact-id }}
+          path: /tmp/racer-role-rank-forward/downloaded
+          merge-multiple: true
+      - name: Confirm racer role rank artifact bytes and deadline
+        id: racer-role-rank-confirm
+        if: ${{ !cancelled() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && steps.racer-role-rank-download.outcome == 'success' }}
+        continue-on-error: true
+        timeout-minutes: 1
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RACER_ROLE_ARTIFACT_ID: ${{ steps.racer-role-rank-artifact.outputs.artifact-id }}
+          RACER_ROLE_ARTIFACT_DIGEST: ${{ steps.racer-role-rank-artifact.outputs.artifact-digest }}
+        run: node scripts/racer-role-forward.cjs seal /tmp/racer-role-rank-forward
+      - name: Persist sealed racer role rank receipts
+        id: racer-role-rank-save
+        if: ${{ !cancelled() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && steps.racer-role-rank-confirm.outcome == 'success' }}
+        continue-on-error: true
+        run: node scripts/save-live-verification-sources.js
+      - name: Warn if racer role rank evidence could not be saved
+        if: ${{ !cancelled() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && (steps.racer-role-rank-capture.outcome == 'failure' || steps.racer-role-rank-artifact.outcome == 'failure' || steps.racer-role-rank-download.outcome == 'failure' || steps.racer-role-rank-confirm.outcome == 'failure' || steps.racer-role-rank-save.outcome == 'failure') }}
+        run: echo "::warning::Racer role rank evidence could not be saved. See the research steps above."
 
   # GitHub delays the 5-minute schedule heavily (on 2026-11-06 runs started
   # about every 30 minutes), so audited sources were saved only 3-10 minutes

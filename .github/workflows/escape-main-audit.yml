@@ -15,6 +15,11 @@ on:
       - 'scripts/test-escape-third-forward.cjs'
       - 'js/racer-role-strengths.cjs'
       - 'config/escape-third-forward-v1.json'
+      - 'config/racer-role-forward-v1.json'
+      - 'scripts/racer-role-*.cjs'
+      - 'scripts/compare-racer-role-ranks.cjs'
+      - 'scripts/test-racer-role-forward*.cjs'
+      - 'scripts/test-compare-racer-role-ranks.cjs'
       - 'scripts/promotion-head-priority-comparison.cjs'
       - 'scripts/promotion-head-priority-forward.cjs'
       - 'scripts/promotion-role-priority-diagnostic.cjs'
@@ -85,6 +90,11 @@ on:
       - 'scripts/test-escape-third-forward.cjs'
       - 'js/racer-role-strengths.cjs'
       - 'config/escape-third-forward-v1.json'
+      - 'config/racer-role-forward-v1.json'
+      - 'scripts/racer-role-*.cjs'
+      - 'scripts/compare-racer-role-ranks.cjs'
+      - 'scripts/test-racer-role-forward*.cjs'
+      - 'scripts/test-compare-racer-role-ranks.cjs'
       - 'scripts/promotion-head-priority-comparison.cjs'
       - 'scripts/promotion-head-priority-forward.cjs'
       - 'scripts/promotion-role-priority-diagnostic.cjs'
@@ -166,6 +176,7 @@ jobs:
           node --test scripts/test-escape-partner-structured-forward.cjs
           node --test scripts/test-partner-forward.cjs scripts/independent-role-selector.test.cjs scripts/independent-rule-forward.test.cjs scripts/independent-autonomous.test.cjs
           node --test scripts/test-escape-third-forward.cjs
+          node --test scripts/test-racer-role-forward.cjs scripts/test-racer-role-forward-report.cjs scripts/test-racer-role-forward-artifact.cjs scripts/test-compare-racer-role-ranks.cjs
           node --test tests/promotion-head-priority-comparison.test.cjs tests/promotion-head-priority-forward.test.cjs
           node --test scripts/test-independent-head-forward-v2.cjs scripts/test-head-forward-contract.cjs scripts/test-head-forward-artifact.cjs scripts/test-head-forward-capture.cjs scripts/test-head-forward-report.cjs
           node --test scripts/independent-flow-roles.test.cjs scripts/independent-partner-selector.test.cjs scripts/independent-route-water.test.cjs scripts/independent-pair-route.test.cjs scripts/independent-weather.test.cjs scripts/independent-weather-v2.test.cjs
@@ -312,4 +323,64 @@ jobs:
         with:
           name: escape-third-rank-forward-report-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/escape-third-rank-report.json
+          if-no-files-found: error
+
+  racer-role-rank:
+    if: ${{ github.event_name != 'pull_request' && github.repository == 'takechanman12250711-oss/chappy-boatrace-ai' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 1
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.github/workflows/escape-main-audit.yml
+            /scripts/
+            /js/
+            /config/
+            /data/racer-role-rank-forward/
+            /data/stats/racer-role-rank-forward-report.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Build and save the racer role rank report from current main
+        id: racer-role-rank-report
+        run: |
+          set -euo pipefail
+          report=data/stats/racer-role-rank-forward-report.json
+          sparse_base="$RUNNER_TEMP/racer-role-rank-sparse-base"
+          sparse_inputs="$RUNNER_TEMP/racer-role-rank-sparse-inputs"
+          git sparse-checkout list > "$sparse_base"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          for attempt in 1 2 3; do
+            node scripts/racer-role-forward.cjs report-inputs > "$sparse_inputs"
+            if [ -s "$sparse_inputs" ]; then
+              git sparse-checkout add --stdin < "$sparse_inputs"
+            fi
+            node scripts/racer-role-forward.cjs report
+            test -s "$report"
+            cp -- "$report" "$RUNNER_TEMP/racer-role-rank-forward-report.json"
+            echo 'report_ready=true' >> "$GITHUB_OUTPUT"
+
+            git add --sparse -- "$report"
+            if git diff --cached --quiet -- "$report"; then exit 0; fi
+            git commit --only -m 'Update racer role rank report' -- "$report"
+            if git push origin HEAD:refs/heads/main; then exit 0; fi
+            if [ "$attempt" = 3 ]; then exit 1; fi
+
+            git sparse-checkout set --no-cone --stdin < "$sparse_base"
+            git fetch --no-tags --depth=1 --filter=blob:none origin refs/heads/main
+            git checkout --detach FETCH_HEAD
+          done
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() && steps.racer-role-rank-report.outputs.report_ready == 'true' }}
+        with:
+          name: racer-role-rank-forward-report-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/racer-role-rank-forward-report.json
           if-no-files-found: error
