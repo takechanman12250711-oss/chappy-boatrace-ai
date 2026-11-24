@@ -534,9 +534,53 @@ jobs:
           artifact-ids: ${{ steps.racer-role-rank-artifact.outputs.artifact-id }}
           path: /tmp/racer-role-rank-forward/downloaded
           merge-multiple: true
+      # Finalized artifacts can be absent from the download service briefly.
+      # Use raw outcomes, because these failures are noncritical to live note.
+      - name: Wait for the uploaded racer role rank batch to become readable
+        id: racer-role-rank-download-wait
+        if: ${{ !cancelled() && steps.racer-role-rank-download.outcome == 'failure' }}
+        continue-on-error: true
+        timeout-minutes: 1
+        run: |
+          attempt=/tmp/racer-role-rank-forward/downloaded
+          if [ -e "$attempt" ]; then mv -- "$attempt" "$attempt-first"; fi
+          sleep 2
+      - name: Retry reading the same racer role rank artifact
+        id: racer-role-rank-download-retry
+        if: ${{ !cancelled() && steps.racer-role-rank-download-wait.outcome == 'success' }}
+        continue-on-error: true
+        timeout-minutes: 1
+        uses: actions/download-artifact@v4
+        with:
+          artifact-ids: ${{ steps.racer-role-rank-artifact.outputs.artifact-id }}
+          path: /tmp/racer-role-rank-forward/downloaded
+          merge-multiple: true
+      - name: Wait again for the same racer role rank artifact
+        id: racer-role-rank-download-wait-final
+        if: ${{ !cancelled() && steps.racer-role-rank-download-retry.outcome == 'failure' }}
+        continue-on-error: true
+        timeout-minutes: 1
+        run: |
+          attempt=/tmp/racer-role-rank-forward/downloaded
+          if [ -e "$attempt" ]; then mv -- "$attempt" "$attempt-second"; fi
+          sleep 4
+      - name: Read the same racer role rank artifact one last time
+        id: racer-role-rank-download-final
+        if: ${{ !cancelled() && steps.racer-role-rank-download-wait-final.outcome == 'success' }}
+        continue-on-error: true
+        timeout-minutes: 1
+        uses: actions/download-artifact@v4
+        with:
+          artifact-ids: ${{ steps.racer-role-rank-artifact.outputs.artifact-id }}
+          path: /tmp/racer-role-rank-forward/downloaded
+          merge-multiple: true
       - name: Confirm racer role rank artifact bytes and deadline
         id: racer-role-rank-confirm
-        if: ${{ !cancelled() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && steps.racer-role-rank-download.outcome == 'success' }}
+        if: >-
+          ${{ !cancelled() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' &&
+              (steps.racer-role-rank-download.outcome == 'success' ||
+               steps.racer-role-rank-download-retry.outcome == 'success' ||
+               steps.racer-role-rank-download-final.outcome == 'success') }}
         continue-on-error: true
         timeout-minutes: 1
         env:
@@ -550,7 +594,13 @@ jobs:
         continue-on-error: true
         run: node scripts/save-live-verification-sources.js
       - name: Warn if racer role rank evidence could not be saved
-        if: ${{ !cancelled() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && (steps.racer-role-rank-capture.outcome == 'failure' || steps.racer-role-rank-artifact.outcome == 'failure' || steps.racer-role-rank-download.outcome == 'failure' || steps.racer-role-rank-confirm.outcome == 'failure' || steps.racer-role-rank-save.outcome == 'failure') }}
+        if: >-
+          ${{ !cancelled() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' &&
+              (steps.racer-role-rank-capture.outcome == 'failure' || steps.racer-role-rank-artifact.outcome == 'failure' ||
+               (steps.racer-role-rank-download.outcome == 'failure' &&
+                steps.racer-role-rank-download-retry.outcome != 'success' &&
+                steps.racer-role-rank-download-final.outcome != 'success') ||
+               steps.racer-role-rank-confirm.outcome == 'failure' || steps.racer-role-rank-save.outcome == 'failure') }}
         run: echo "::warning::Racer role rank evidence could not be saved. See the research steps above."
 
   # GitHub delays the 5-minute schedule heavily (on 2026-11-06 runs started
