@@ -25,6 +25,9 @@ on:
       - 'tests/four-kado-head-protection.test.cjs'
       - 'tests/four-kado-head-forward.test.cjs'
       - 'config/four-kado-head-forward-v1.json'
+      - 'config/alternate-head-order-forward.json'
+      - 'scripts/alternate-head-order-*.cjs'
+      - 'tests/alternate-head-order-*.test.cjs'
       - 'scripts/promotion-head-priority-comparison.cjs'
       - 'scripts/promotion-head-priority-forward.cjs'
       - 'scripts/promotion-role-priority-diagnostic.cjs'
@@ -105,6 +108,9 @@ on:
       - 'tests/four-kado-head-protection.test.cjs'
       - 'tests/four-kado-head-forward.test.cjs'
       - 'config/four-kado-head-forward-v1.json'
+      - 'config/alternate-head-order-forward.json'
+      - 'scripts/alternate-head-order-*.cjs'
+      - 'tests/alternate-head-order-*.test.cjs'
       - 'scripts/promotion-head-priority-comparison.cjs'
       - 'scripts/promotion-head-priority-forward.cjs'
       - 'scripts/promotion-role-priority-diagnostic.cjs'
@@ -188,6 +194,7 @@ jobs:
           node --test scripts/test-escape-third-forward.cjs
           node --test scripts/test-racer-role-forward.cjs scripts/test-racer-role-forward-report.cjs scripts/test-racer-role-forward-artifact.cjs scripts/test-compare-racer-role-ranks.cjs
           node --test tests/four-kado-head-protection.test.cjs tests/four-kado-head-forward.test.cjs
+          node --test tests/alternate-head-order-*.test.cjs
           node --test tests/promotion-head-priority-comparison.test.cjs tests/promotion-head-priority-forward.test.cjs
           node --test scripts/test-independent-head-forward-v2.cjs scripts/test-head-forward-contract.cjs scripts/test-head-forward-artifact.cjs scripts/test-head-forward-capture.cjs scripts/test-head-forward-report.cjs
           node --test scripts/independent-flow-roles.test.cjs scripts/independent-partner-selector.test.cjs scripts/independent-route-water.test.cjs scripts/independent-pair-route.test.cjs scripts/independent-weather.test.cjs scripts/independent-weather-v2.test.cjs
@@ -454,4 +461,64 @@ jobs:
         with:
           name: four-kado-head-forward-report-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/four-kado-head-forward-report.json
+          if-no-files-found: error
+
+  alternate-head-order:
+    if: ${{ github.event_name != 'pull_request' && github.repository == 'takechanman12250711-oss/chappy-boatrace-ai' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 1
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.github/workflows/escape-main-audit.yml
+            /scripts/
+            /js/
+            /config/
+            /data/experiments/alternate-head-order-forward/receipts/
+            /data/stats/alternate-head-order-forward-report.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Build and save the alternate-head order forward report from current main
+        id: alternate-head-order-report
+        run: |
+          set -euo pipefail
+          report=data/stats/alternate-head-order-forward-report.json
+          sparse_base="$RUNNER_TEMP/alternate-head-order-sparse-base"
+          sparse_inputs="$RUNNER_TEMP/alternate-head-order-sparse-inputs"
+          git sparse-checkout list > "$sparse_base"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          for attempt in 1 2 3; do
+            node scripts/alternate-head-order-forward.cjs report-inputs > "$sparse_inputs"
+            if [ -s "$sparse_inputs" ]; then
+              git sparse-checkout add --stdin < "$sparse_inputs"
+            fi
+            node scripts/alternate-head-order-forward.cjs report
+            test -s "$report"
+            cp -- "$report" "$RUNNER_TEMP/alternate-head-order-forward-report.json"
+            echo 'report_ready=true' >> "$GITHUB_OUTPUT"
+
+            git add --sparse -- "$report"
+            if git diff --cached --quiet -- "$report"; then exit 0; fi
+            git commit --only -m 'Update alternate-head order forward report' -- "$report"
+            if git push origin HEAD:refs/heads/main; then exit 0; fi
+            if [ "$attempt" = 3 ]; then exit 1; fi
+
+            git sparse-checkout set --no-cone --stdin < "$sparse_base"
+            git fetch --no-tags --depth=1 --filter=blob:none origin refs/heads/main
+            git checkout --detach FETCH_HEAD
+          done
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() && steps.alternate-head-order-report.outputs.report_ready == 'true' }}
+        with:
+          name: alternate-head-order-forward-report-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/alternate-head-order-forward-report.json
           if-no-files-found: error

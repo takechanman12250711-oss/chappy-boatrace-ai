@@ -31,6 +31,9 @@ on:
       - 'tests/four-kado-head-protection.test.cjs'
       - 'tests/four-kado-head-forward.test.cjs'
       - 'config/four-kado-head-forward-v1.json'
+      - 'config/alternate-head-order-forward.json'
+      - 'scripts/alternate-head-order-*.cjs'
+      - 'tests/alternate-head-order-*.test.cjs'
       - 'scripts/promotion-head-priority-comparison.cjs'
       - 'scripts/promotion-head-priority-forward.cjs'
       - 'scripts/promotion-role-priority-diagnostic.cjs'
@@ -119,6 +122,9 @@ on:
       - 'tests/four-kado-head-protection.test.cjs'
       - 'tests/four-kado-head-forward.test.cjs'
       - 'config/four-kado-head-forward-v1.json'
+      - 'config/alternate-head-order-forward.json'
+      - 'scripts/alternate-head-order-*.cjs'
+      - 'tests/alternate-head-order-*.test.cjs'
       - 'scripts/promotion-head-priority-comparison.cjs'
       - 'scripts/promotion-head-priority-forward.cjs'
       - 'scripts/promotion-role-priority-diagnostic.cjs'
@@ -232,6 +238,7 @@ jobs:
             data/escape-third-rank-forward
             data/racer-role-rank-forward
             data/experiments/four-kado-head-forward
+            data/experiments/alternate-head-order-forward/receipts
             data/promotion-head-priority-forward
             data/independent-autonomous-forward
             data/independent-rule-forward
@@ -250,6 +257,7 @@ jobs:
           node --test scripts/test-escape-third-forward.cjs
           node --test scripts/test-racer-role-forward.cjs scripts/test-racer-role-forward-report.cjs scripts/test-racer-role-forward-artifact.cjs scripts/test-compare-racer-role-ranks.cjs
           node --test tests/four-kado-head-protection.test.cjs tests/four-kado-head-forward.test.cjs
+          node --test tests/alternate-head-order-*.test.cjs
           node --test tests/promotion-head-priority-comparison.test.cjs tests/promotion-head-priority-forward.test.cjs
           node --test scripts/test-independent-head-forward-v2.cjs scripts/test-head-forward-contract.cjs scripts/test-head-forward-artifact.cjs scripts/test-head-forward-capture.cjs scripts/test-head-forward-report.cjs
           node --test scripts/independent-flow-roles.test.cjs scripts/independent-partner-selector.test.cjs scripts/independent-route-water.test.cjs scripts/independent-pair-route.test.cjs scripts/independent-weather.test.cjs scripts/independent-weather-v2.test.cjs
@@ -272,7 +280,9 @@ jobs:
           INDEPENDENT_CANDIDATE_DIR: /tmp/independent-autonomous
           OFFICIAL_START_RANK_STAGE: /tmp/official-start-rank-cache.json
           FOUR_KADO_HEAD_FORWARD_STAGE: /tmp/four-kado-head-forward/staged
-        run: node scripts/collect-predictions.js --note-only
+        run: |
+          printf 'ALTERNATE_HEAD_ORDER_SOURCE_COMMIT=%s\n' "$(git rev-parse HEAD)" >> "$GITHUB_ENV"
+          node scripts/collect-predictions.js --note-only
       - name: Save immutable evidence independently of publication audit
         if: always() && github.event_name != 'pull_request'
         run: node scripts/save-live-verification-sources.js
@@ -308,6 +318,62 @@ jobs:
           AUTONOMOUS_ARTIFACT_ID: ${{ steps.autonomous-artifact.outputs.artifact-id }}
           AUTONOMOUS_ARTIFACT_DIGEST: ${{ steps.autonomous-artifact.outputs.artifact-digest }}
         run: node scripts/independent-autonomous-forward.cjs seal /tmp/independent-autonomous
+      - name: Capture alternate-head order comparisons after autonomous sealing
+        id: alternate-head-order-capture
+        if: ${{ !cancelled() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && steps.autonomous-confirm.outcome == 'success' }}
+        continue-on-error: true
+        timeout-minutes: 1
+        run: node scripts/alternate-head-order-forward.cjs capture /tmp/alternate-head-order-forward
+      - name: Save alternate-head order comparison batch on GitHub
+        id: alternate-head-order-artifact
+        if: ${{ !cancelled() && steps.alternate-head-order-capture.outcome == 'success' && steps.alternate-head-order-capture.outputs.count != '' && steps.alternate-head-order-capture.outputs.count != '0' }}
+        continue-on-error: true
+        timeout-minutes: 1
+        uses: actions/upload-artifact@v4
+        with:
+          name: alternate-head-order-forward-${{ github.run_id }}-${{ github.run_attempt }}
+          path: /tmp/alternate-head-order-forward/batch.json
+          retention-days: 90
+          if-no-files-found: error
+      - name: Read back the uploaded alternate-head order comparison batch
+        id: alternate-head-order-download
+        if: ${{ !cancelled() && steps.alternate-head-order-artifact.outcome == 'success' && steps.alternate-head-order-artifact.outputs.artifact-id != '' }}
+        continue-on-error: true
+        timeout-minutes: 1
+        uses: actions/download-artifact@v4
+        with:
+          artifact-ids: ${{ steps.alternate-head-order-artifact.outputs.artifact-id }}
+          path: /tmp/alternate-head-order-forward/downloaded
+          merge-multiple: true
+      - name: Wait for the same alternate-head order artifact to become readable
+        id: alternate-head-order-download-wait
+        if: ${{ !cancelled() && steps.alternate-head-order-download.outcome == 'failure' }}
+        continue-on-error: true
+        timeout-minutes: 1
+        run: |
+          attempt=/tmp/alternate-head-order-forward/downloaded
+          if [ -e "$attempt" ]; then mv -- "$attempt" "$attempt-first"; fi
+          sleep 2
+      - name: Retry reading the same alternate-head order artifact
+        id: alternate-head-order-download-retry
+        if: ${{ !cancelled() && steps.alternate-head-order-download-wait.outcome == 'success' }}
+        continue-on-error: true
+        timeout-minutes: 1
+        uses: actions/download-artifact@v4
+        with:
+          artifact-ids: ${{ steps.alternate-head-order-artifact.outputs.artifact-id }}
+          path: /tmp/alternate-head-order-forward/downloaded
+          merge-multiple: true
+      - name: Confirm alternate-head order artifact bytes and deadline
+        id: alternate-head-order-confirm
+        if: ${{ !cancelled() && (steps.alternate-head-order-download.outcome == 'success' || steps.alternate-head-order-download-retry.outcome == 'success') }}
+        continue-on-error: true
+        timeout-minutes: 1
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ALTERNATE_HEAD_ORDER_ARTIFACT_ID: ${{ steps.alternate-head-order-artifact.outputs.artifact-id }}
+          ALTERNATE_HEAD_ORDER_ARTIFACT_DIGEST: ${{ steps.alternate-head-order-artifact.outputs.artifact-digest }}
+        run: node scripts/alternate-head-order-forward.cjs seal /tmp/alternate-head-order-forward
       - name: Save autonomous research receipts
         if: always() && github.event_name != 'pull_request'
         run: node scripts/save-live-verification-sources.js
@@ -718,6 +784,19 @@ jobs:
                 steps.four-kado-head-download-final.outcome != 'success') ||
                steps.four-kado-head-confirm.outcome == 'failure' || steps.four-kado-head-save.outcome == 'failure') }}
         run: echo "::warning::Four-kado head comparison evidence could not be saved. See the research steps above."
+
+      - name: Persist sealed alternate-head order comparison receipts
+        id: alternate-head-order-save
+        if: ${{ !cancelled() && steps.alternate-head-order-confirm.outcome == 'success' }}
+        continue-on-error: true
+        run: node scripts/save-live-verification-sources.js
+      - name: Warn if alternate-head order comparison evidence could not be saved
+        if: >-
+          ${{ !cancelled() &&
+              (steps.alternate-head-order-capture.outcome == 'failure' || steps.alternate-head-order-artifact.outcome == 'failure' ||
+               (steps.alternate-head-order-download.outcome == 'failure' && steps.alternate-head-order-download-retry.outcome != 'success') ||
+               steps.alternate-head-order-confirm.outcome == 'failure' || steps.alternate-head-order-save.outcome == 'failure') }}
+        run: echo "::warning::Alternate-head order comparison evidence could not be saved. See the research steps above."
 
   # GitHub delays the 5-minute schedule heavily (on 2026-11-06 runs started
   # about every 30 minutes), so audited sources were saved only 3-10 minutes
