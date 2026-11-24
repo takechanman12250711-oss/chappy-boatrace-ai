@@ -82,7 +82,7 @@ async function settleSynthetic(payout) {
     async fetchImpl(url) {
       assert.equal(url, 'https://synthetic.example.invalid/api/result?date=20990101&jcd=01&rno=1');
       syntheticCalls.resultFetches += 1;
-      return { ok: true, async json() { return { resultAvailable: true, winningMethod: 'synthetic-only', trifecta: { combination: '1-2-3', payout, popularity: 1 } }; } };
+      return { ok: true, async json() { return { date: '20990101', jcd: '01', raceNo: 1, resultAvailable: true, winningMethod: 'synthetic-only', trifecta: { combination: '1-2-3', payout, popularity: 1 } }; } };
     }
   };
   await vm.runInContext('module.exports._test.handler(__request, __response, __dependencies)', apiVm, { timeout: 1500 });

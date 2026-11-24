@@ -60,7 +60,7 @@ async function testMissingPayoutRetryAndSettledPreservation() {
       const trifecta = { combination: "1-2-3", popularity: 2 };
       if (payoutAvailable) trifecta.payout = 1200;
       else if (!test.absent) trifecta.payout = test.value;
-      return { ok: true, async json() { return { resultAvailable: true, winningMethod: "synthetic-method", trifecta }; } };
+      return { ok: true, async json() { return { date: "20990101", jcd: "01", raceNo: 1, resultAvailable: true, winningMethod: "synthetic-method", trifecta }; } };
     };
     const dependencies = { env, store, fetchImpl, origin: "https://synthetic.example.invalid" };
 
@@ -146,7 +146,7 @@ async function testDuplicateTrifectaRemainsPending() {
   const fetchImpl = async (url) => {
     fetchCalls += 1;
     assert.equal(url, "https://synthetic.example.invalid/api/result?date=20990101&jcd=01&rno=1");
-    return { ok: true, async json() { return currentResult; } };
+    return { ok: true, async json() { return { date: "20990101", jcd: "01", raceNo: 1, ...currentResult }; } };
   };
   const dependencies = { env, store, fetchImpl, origin: "https://synthetic.example.invalid" };
 
@@ -175,6 +175,126 @@ async function testDuplicateTrifectaRemainsPending() {
   assert.equal(fetchCalls, 2, "the duplicate result remains eligible for a later valid-result retry");
 }
 
+async function testResultRaceIdentity() {
+  const raceKey = "20990101-01-1";
+  const origin = "https://synthetic.example.invalid";
+  const resultUrl = `${origin}/api/result?date=20990101&jcd=01&rno=1`;
+  const identity = Object.freeze({ date: "20990101", jcd: "01", raceNo: 1 });
+  // api/result.js echoes query date/jcd as strings and returns numeric raceNo.
+  // Matching this JSON identity does not prove the official HTML's race identity.
+  const matchingResult = Object.freeze({
+    ok: true, ...identity, resultAvailable: true, winningMethod: "synthetic-only",
+    trifecta: Object.freeze({ combination: "1-2-3", payout: 1000, popularity: 1 })
+  });
+  const identityError = "公式結果のレースIDが要求と一致しません";
+  const invalidIdentities = [
+    { label: "different date", fields: { date: "20990102" } },
+    { label: "different venue", fields: { jcd: "02" } },
+    { label: "different race", fields: { raceNo: 2 } },
+    { label: "missing date", omit: "date" },
+    { label: "missing venue", omit: "jcd" },
+    { label: "missing race", omit: "raceNo" },
+    { label: "numeric date", fields: { date: 20990101 } },
+    { label: "numeric venue", fields: { jcd: 1 } },
+    { label: "string race", fields: { raceNo: "1" } },
+    { label: "boolean race", fields: { raceNo: true } }
+  ];
+  for (const test of invalidIdentities) {
+    const result = { ...matchingResult, ...test.fields };
+    if (test.omit) delete result[test.omit];
+    Object.freeze(result);
+    const bytes = JSON.stringify(result);
+    await assert.rejects(api.fetchResult(raceKey, {
+      origin,
+      async fetchImpl(url) {
+        assert.equal(url, resultUrl);
+        return { ok: true, status: 200, async json() { return result; } };
+      }
+    }), { message: identityError }, test.label);
+    assert.equal(JSON.stringify(result), bytes, `${test.label}: response stays unchanged`);
+  }
+
+  const historical = Object.freeze({
+    purchaseKey: "synthetic-identity-history", raceKey: "20990101-02-3",
+    date: "20990101", jcd: "02", raceNo: 3, ticket: "3-2-1", amount: 200,
+    settlementStatus: "settled", resultCombination: "1-2-3", resultPayoutPer100: 1250,
+    resultPopularity: 4, winningMethod: "synthetic-old-result", hit: false,
+    payout: 0, profit: -200, returnRate: 0, settledAt: "2099-01-01T00:00:00.000Z",
+    provenance: Object.freeze({ source: "synthetic-history-only" })
+  });
+  const purchase = Object.freeze({
+    purchaseKey: "synthetic-identity-pending", raceKey, ...identity, ticket: "1-2-3", amount: 100,
+    settlementStatus: "pending", hit: null, payout: 0, profit: null, returnRate: null,
+    provenance: Object.freeze({ source: "synthetic-pending-only" })
+  });
+  const historicalBytes = JSON.stringify(historical);
+  const purchaseBytes = JSON.stringify(purchase);
+  let memory = [historical, purchase];
+  const foreignResult = Object.freeze({ ...matchingResult, raceNo: 2 });
+  const foreignBytes = JSON.stringify(foreignResult);
+  let currentResult = foreignResult;
+  const fetchedUrls = [];
+  let saveCalls = 0;
+  const env = Object.freeze({ CHAPPY_PURCHASE_SYNC_TOKEN: "synthetic-identity-only-token" });
+  const req = { method: "POST", headers: { authorization: "Bearer synthetic-identity-only-token" } };
+  const dependencies = {
+    env, origin,
+    store: {
+      async loadPurchases(options) { assert.strictEqual(options.env, env); return memory.slice(); },
+      async savePurchases(next, options) { assert.strictEqual(options.env, env); saveCalls += 1; memory = next; return next; }
+    },
+    async fetchImpl(url) {
+      assert.equal(url, resultUrl, "the historical race is never fetched");
+      fetchedUrls.push(url);
+      return { ok: true, status: 200, async json() { return currentResult; } };
+    }
+  };
+
+  const rejected = response();
+  await api.handler(req, rejected, dependencies);
+  assert.equal(rejected.statusCode, 200);
+  assert.equal(rejected.body.ok, true);
+  assert.equal(rejected.body.checkedRaces, 1);
+  assert.equal(rejected.body.updatedPurchases, 0);
+  assert.deepEqual(rejected.body.errors, [{ raceKey, error: identityError }]);
+  assert.strictEqual(memory[0], historical);
+  assert.strictEqual(memory[1], purchase, "a foreign result preserves the original pending object");
+  assert.equal(JSON.stringify(memory[0]), historicalBytes);
+  assert.equal(JSON.stringify(memory[1]), purchaseBytes);
+  assert.equal(JSON.stringify(foreignResult), foreignBytes);
+  assert.deepEqual(rejected.body.summary, { settledTickets: 1, pendingTickets: 1, hits: 0, stake: 200, payout: 0, profit: -200, returnRate: 0 });
+
+  currentResult = Object.freeze({ ...matchingResult, resultAvailable: false, trifecta: null });
+  const notFinished = response();
+  await api.handler(req, notFinished, dependencies);
+  assert.equal(notFinished.statusCode, 200);
+  assert.equal(notFinished.body.checkedRaces, 1);
+  assert.equal(notFinished.body.updatedPurchases, 1, "matching identity still reaches pending-result handling");
+  assert.deepEqual(notFinished.body.errors, []);
+  assert.deepEqual(memory[1], purchase);
+  assert.deepEqual(notFinished.body.summary, rejected.body.summary);
+
+  currentResult = matchingResult;
+  const complete = response();
+  await api.handler(req, complete, dependencies);
+  assert.equal(complete.statusCode, 200);
+  assert.equal(complete.body.checkedRaces, 1);
+  assert.equal(complete.body.updatedPurchases, 1);
+  assert.deepEqual(complete.body.errors, []);
+  assert.strictEqual(memory[0], historical);
+  assert.equal(JSON.stringify(memory[0]), historicalBytes);
+  assert.deepEqual(memory[1], {
+    ...purchase, settlementStatus: "settled", resultCombination: "1-2-3", resultPayoutPer100: 1000,
+    resultPopularity: 1, winningMethod: "synthetic-only", hit: true, payout: 1000,
+    profit: 900, returnRate: 1000, settledAt: memory[1].settledAt
+  });
+  assert.ok(Number.isFinite(Date.parse(memory[1].settledAt)));
+  assert.equal(JSON.stringify(purchase), purchaseBytes);
+  assert.deepEqual(complete.body.summary, { settledTickets: 2, pendingTickets: 0, hits: 1, stake: 300, payout: 1000, profit: 700, returnRate: 333.3 });
+  assert.deepEqual(fetchedUrls, [resultUrl, resultUrl, resultUrl]);
+  assert.equal(saveCalls, 3);
+}
+
 async function run() {
   const env = { CHAPPY_PURCHASE_SYNC_TOKEN: "secret" };
   const memory = [
@@ -189,6 +309,7 @@ async function run() {
     ok: true,
     async json() {
       return {
+        date: "20260731", jcd: "07", raceNo: 5,
         resultAvailable: true,
         winningMethod: "逃げ",
         trifecta: { combination: "1-2-4", payout: 1250, popularity: 3 }
@@ -221,6 +342,7 @@ async function run() {
   assert.equal(settled.body.summary.payout, 6250);
 
   assert.deepEqual(api.getPendingRaceKeys(memory), []);
+  await testResultRaceIdentity();
   await testDuplicateTrifectaRemainsPending();
   await testMissingPayoutRetryAndSettledPreservation();
   console.log("purchase auto settle api regression: passed");
