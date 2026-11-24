@@ -2,6 +2,7 @@
 // 公式「本日のレース」から開催場を取得し、各場の1R〜12R締切予定時刻を返す。
 
 const { parseRaceHref } = require("./_schedule-parser");
+const { createHash } = require("node:crypto");
 
 const OFFICIAL_BASE = "https://www.boatrace.jp";
 
@@ -275,7 +276,9 @@ async function handler(req, res) {
 
     const indexUrl = `${OFFICIAL_BASE}/owpc/pc/race/index?hd=${date}`;
     const indexHtml = await fetchOfficial(indexUrl);
+    const indexFetchedAt = new Date().toISOString();
     const parsedVenues = parseVenues(indexHtml, date, nowMs);
+    const parsedVenueCodes = parsedVenues.map(venue => venue.jcd);
     const venues = await resolveMissingDeadlines(parsedVenues, date, nowMs);
     const liveVenues = venues.filter(venue => venue.selectable && venue.deadlineAt);
     const nextRace = liveVenues
@@ -306,6 +309,19 @@ async function handler(req, res) {
       isToday: date === today,
       checkedAt: now.toISOString(),
       indexUrl,
+      // Hash decoded response.text as UTF-8; this is not wire-byte or venue-universe authentication.
+      indexEvidence: {
+        version: "schedule-index-evidence-v1",
+        status: !indexHtml.trim() ? "empty" : parsedVenueCodes.length ? "captured" : "no-venues-parsed",
+        requestedUrl: indexUrl,
+        requestedDate: date,
+        fetchedAt: indexFetchedAt,
+        responseTextSha256: createHash("sha256").update(indexHtml, "utf8").digest("hex"),
+        responseTextUtf8Bytes: Buffer.byteLength(indexHtml, "utf8"),
+        parsedVenueCodes,
+        unknownVenueCodes: Object.keys(PLACE_NAMES).sort().filter(code => !parsedVenueCodes.includes(code)),
+        venueUniverseStatus: "unverified"
+      },
       venueCount: venues.length,
       liveVenueCount: liveVenues.length,
       hasUpcomingRace: Boolean(nextRace),
