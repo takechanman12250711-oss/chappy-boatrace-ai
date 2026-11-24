@@ -2,6 +2,7 @@
 
 const assert = require("node:assert/strict");
 const api = require("../api/settle-purchases")._test;
+const { parseResult } = require("../api/result");
 
 function response() {
   return {
@@ -109,6 +110,71 @@ async function testMissingPayoutRetryAndSettledPreservation() {
   }
 }
 
+async function testDuplicateTrifectaRemainsPending() {
+  function htmlFor(boats) {
+    const finishers = [1, 2, 3].map((boat) =>
+      `<tr><td>${boat}</td><td>${boat}</td><td>${9000 + boat} 合成選手${boat}</td><td>1.50.0</td></tr>`
+    ).join("");
+    const combination = boats.map((boat) => `<span class="numberSet1_number">${boat}</span>`).join("");
+    return `<table><tr><th>着</th></tr>${finishers}</table>` +
+      `<table><tr><td>3連単</td><td>${combination}</td><td><span class="is-payout1">1000</span></td><td>1</td></tr></table>`;
+  }
+
+  const duplicateResult = parseResult(htmlFor([1, 1, 3]));
+  assert.equal(duplicateResult.trifecta, null);
+  assert.equal(duplicateResult.resultAvailable, false);
+  assert.equal(duplicateResult.status, "not_finished");
+  assert.equal(duplicateResult.void, false);
+  const completeResult = parseResult(htmlFor([1, 2, 3]));
+  assert.equal(completeResult.resultAvailable, true);
+  assert.equal(completeResult.trifecta.combination, "1-2-3");
+  assert.equal(completeResult.trifecta.payout, 1000);
+  // Keep the legacy first-three selection when other combination spans follow.
+  // This comparison does not establish complete dead-heat payout support.
+  assert.deepEqual(parseResult(htmlFor([1, 2, 3, 2, 1, 3])), completeResult);
+
+  const env = { CHAPPY_PURCHASE_SYNC_TOKEN: "synthetic-duplicate-result-token" };
+  const req = { method: "POST", headers: { authorization: "Bearer synthetic-duplicate-result-token" } };
+  const purchase = Object.freeze({ purchaseKey: "synthetic-duplicate-result", raceKey: "20990101-01-1", ticket: "1-2-3", amount: 100 });
+  let memory = [purchase];
+  let currentResult = duplicateResult;
+  let fetchCalls = 0;
+  const store = {
+    async loadPurchases(options) { assert.strictEqual(options.env, env); return memory.slice(); },
+    async savePurchases(next, options) { assert.strictEqual(options.env, env); memory = next; return next; }
+  };
+  const fetchImpl = async (url) => {
+    fetchCalls += 1;
+    assert.equal(url, "https://synthetic.example.invalid/api/result?date=20990101&jcd=01&rno=1");
+    return { ok: true, async json() { return currentResult; } };
+  };
+  const dependencies = { env, store, fetchImpl, origin: "https://synthetic.example.invalid" };
+
+  const incomplete = response();
+  await api.handler(req, incomplete, dependencies);
+  assert.equal(incomplete.statusCode, 200);
+  assert.equal(incomplete.body.checkedRaces, 1);
+  assert.equal(incomplete.body.updatedPurchases, 1);
+  assert.deepEqual(incomplete.body.errors, []);
+  assert.deepEqual(memory[0], { ...purchase, settlementStatus: "pending", hit: null, payout: 0, profit: null, returnRate: null });
+  assert.deepEqual(incomplete.body.summary, { settledTickets: 0, pendingTickets: 1, hits: 0, stake: 0, payout: 0, profit: 0, returnRate: 0 });
+
+  currentResult = completeResult;
+  const complete = response();
+  await api.handler(req, complete, dependencies);
+  assert.equal(complete.statusCode, 200);
+  assert.equal(complete.body.checkedRaces, 1);
+  assert.equal(complete.body.updatedPurchases, 1);
+  assert.deepEqual(complete.body.errors, []);
+  assert.equal(memory[0].settlementStatus, "settled");
+  assert.equal(memory[0].resultCombination, "1-2-3");
+  assert.equal(memory[0].hit, true);
+  assert.equal(memory[0].payout, 1000);
+  assert.equal(memory[0].profit, 900);
+  assert.deepEqual(complete.body.summary, { settledTickets: 1, pendingTickets: 0, hits: 1, stake: 100, payout: 1000, profit: 900, returnRate: 1000 });
+  assert.equal(fetchCalls, 2, "the duplicate result remains eligible for a later valid-result retry");
+}
+
 async function run() {
   const env = { CHAPPY_PURCHASE_SYNC_TOKEN: "secret" };
   const memory = [
@@ -155,6 +221,7 @@ async function run() {
   assert.equal(settled.body.summary.payout, 6250);
 
   assert.deepEqual(api.getPendingRaceKeys(memory), []);
+  await testDuplicateTrifectaRemainsPending();
   await testMissingPayoutRetryAndSettledPreservation();
   console.log("purchase auto settle api regression: passed");
 }
