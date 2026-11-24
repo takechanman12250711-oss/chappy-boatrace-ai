@@ -6,7 +6,7 @@ const os = require('node:os');
 const path = require('node:path');
 const test = require('node:test');
 const { createHash } = require('node:crypto');
-const { confirmArtifact } = require('./racer-role-forward-artifact.cjs');
+const { confirmArtifact, confirmArtifactNamed } = require('./racer-role-forward-artifact.cjs');
 
 const URL = 'https://api.github.com/repos/takechanman12250711-oss/chappy-boatrace-ai/actions/artifacts/204';
 const SPEC = { id: '204', digest: 'a'.repeat(64), runId: '301', runAttempt: '2', workflowHead: 'b'.repeat(40), token: 'fixture' };
@@ -102,4 +102,16 @@ test('rejects modified or additional downloaded files before accessing metadata'
   fs.writeFileSync(downloaded, BATCH_BYTES);
   fs.writeFileSync(path.join(out, 'downloaded', 'extra.json'), '{}');
   await assert.rejects(confirmArtifact(out, SPEC, unreachable), /racer_role_artifact_bytes_unverified/);
+});
+
+test('requires the separate four-kado artifact name without widening the existing racer-role caller', async t => {
+  const out = fixture(t);
+  const fourKado = { ...METADATA, name: 'four-kado-head-forward-301-2' };
+  const confirmed = await confirmArtifactNamed(out, SPEC, 'four-kado-head-forward', async () => ok(fourKado));
+  assert.equal(confirmed.artifact.name, fourKado.name);
+  await assert.rejects(confirmArtifact(out, SPEC, async () => ok(fourKado)), /racer_role_artifact_identity/);
+  await assert.rejects(confirmArtifactNamed(out, SPEC, 'four-kado-head-forward', async () => ok()), /racer_role_artifact_identity/);
+  await assert.rejects(confirmArtifactNamed(out, SPEC, 'other-research', async () => {
+    assert.fail('unsupported artifact family must fail before accessing metadata');
+  }), /racer_role_artifact_input_invalid/);
 });

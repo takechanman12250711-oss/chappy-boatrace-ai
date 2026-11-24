@@ -26,6 +26,11 @@ on:
       - 'scripts/compare-racer-role-ranks.cjs'
       - 'scripts/test-racer-role-forward*.cjs'
       - 'scripts/test-compare-racer-role-ranks.cjs'
+      - 'scripts/four-kado-head-protection.cjs'
+      - 'scripts/four-kado-head-forward.cjs'
+      - 'tests/four-kado-head-protection.test.cjs'
+      - 'tests/four-kado-head-forward.test.cjs'
+      - 'config/four-kado-head-forward-v1.json'
       - 'scripts/promotion-head-priority-comparison.cjs'
       - 'scripts/promotion-head-priority-forward.cjs'
       - 'scripts/promotion-role-priority-diagnostic.cjs'
@@ -109,6 +114,11 @@ on:
       - 'scripts/compare-racer-role-ranks.cjs'
       - 'scripts/test-racer-role-forward*.cjs'
       - 'scripts/test-compare-racer-role-ranks.cjs'
+      - 'scripts/four-kado-head-protection.cjs'
+      - 'scripts/four-kado-head-forward.cjs'
+      - 'tests/four-kado-head-protection.test.cjs'
+      - 'tests/four-kado-head-forward.test.cjs'
+      - 'config/four-kado-head-forward-v1.json'
       - 'scripts/promotion-head-priority-comparison.cjs'
       - 'scripts/promotion-head-priority-forward.cjs'
       - 'scripts/promotion-role-priority-diagnostic.cjs'
@@ -221,6 +231,7 @@ jobs:
             data/partner-forward
             data/escape-third-rank-forward
             data/racer-role-rank-forward
+            data/experiments/four-kado-head-forward
             data/promotion-head-priority-forward
             data/independent-autonomous-forward
             data/independent-rule-forward
@@ -238,6 +249,7 @@ jobs:
           node --test scripts/test-partner-forward.cjs scripts/independent-role-selector.test.cjs scripts/independent-rule-forward.test.cjs scripts/independent-autonomous.test.cjs
           node --test scripts/test-escape-third-forward.cjs
           node --test scripts/test-racer-role-forward.cjs scripts/test-racer-role-forward-report.cjs scripts/test-racer-role-forward-artifact.cjs scripts/test-compare-racer-role-ranks.cjs
+          node --test tests/four-kado-head-protection.test.cjs tests/four-kado-head-forward.test.cjs
           node --test tests/promotion-head-priority-comparison.test.cjs tests/promotion-head-priority-forward.test.cjs
           node --test scripts/test-independent-head-forward-v2.cjs scripts/test-head-forward-contract.cjs scripts/test-head-forward-artifact.cjs scripts/test-head-forward-capture.cjs scripts/test-head-forward-report.cjs
           node --test scripts/independent-flow-roles.test.cjs scripts/independent-partner-selector.test.cjs scripts/independent-route-water.test.cjs scripts/independent-pair-route.test.cjs scripts/independent-weather.test.cjs scripts/independent-weather-v2.test.cjs
@@ -259,6 +271,7 @@ jobs:
           NODE_OPTIONS: --require ./js/frame-rise-fall-replay-preload.js
           INDEPENDENT_CANDIDATE_DIR: /tmp/independent-autonomous
           OFFICIAL_START_RANK_STAGE: /tmp/official-start-rank-cache.json
+          FOUR_KADO_HEAD_FORWARD_STAGE: /tmp/four-kado-head-forward/staged
         run: node scripts/collect-predictions.js --note-only
       - name: Save immutable evidence independently of publication audit
         if: always() && github.event_name != 'pull_request'
@@ -602,6 +615,109 @@ jobs:
                 steps.racer-role-rank-download-final.outcome != 'success') ||
                steps.racer-role-rank-confirm.outcome == 'failure' || steps.racer-role-rank-save.outcome == 'failure') }}
         run: echo "::warning::Racer role rank evidence could not be saved. See the research steps above."
+
+      - name: Capture four-kado head comparisons after publication handoff
+        id: four-kado-head-capture
+        if: ${{ !cancelled() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
+        continue-on-error: true
+        timeout-minutes: 1
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if compgen -G '/tmp/four-kado-head-forward/staged/*.json' > /dev/null; then
+            node scripts/four-kado-head-forward.cjs capture /tmp/four-kado-head-forward
+          else
+            echo 'count=0' >> "$GITHUB_OUTPUT"
+          fi
+      - name: Save four-kado head comparison batch on GitHub
+        id: four-kado-head-artifact
+        if: ${{ !cancelled() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && steps.four-kado-head-capture.outcome == 'success' && steps.four-kado-head-capture.outputs.count != '' && steps.four-kado-head-capture.outputs.count != '0' }}
+        continue-on-error: true
+        timeout-minutes: 1
+        uses: actions/upload-artifact@v4
+        with:
+          name: four-kado-head-forward-${{ github.run_id }}-${{ github.run_attempt }}
+          path: /tmp/four-kado-head-forward/batch.json
+          retention-days: 90
+          if-no-files-found: error
+      - name: Read back the uploaded four-kado head comparison batch
+        id: four-kado-head-download
+        if: ${{ !cancelled() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && steps.four-kado-head-artifact.outcome == 'success' && steps.four-kado-head-artifact.outputs.artifact-id != '' }}
+        continue-on-error: true
+        timeout-minutes: 1
+        uses: actions/download-artifact@v4
+        with:
+          artifact-ids: ${{ steps.four-kado-head-artifact.outputs.artifact-id }}
+          path: /tmp/four-kado-head-forward/downloaded
+          merge-multiple: true
+      # Finalized artifacts can be absent from the download service briefly.
+      # Use raw outcomes, because these failures are noncritical to live note.
+      - name: Wait for the uploaded four-kado head comparison batch to become readable
+        id: four-kado-head-download-wait
+        if: ${{ !cancelled() && steps.four-kado-head-download.outcome == 'failure' }}
+        continue-on-error: true
+        timeout-minutes: 1
+        run: |
+          attempt=/tmp/four-kado-head-forward/downloaded
+          if [ -e "$attempt" ]; then mv -- "$attempt" "$attempt-first"; fi
+          sleep 2
+      - name: Retry reading the same four-kado head comparison artifact
+        id: four-kado-head-download-retry
+        if: ${{ !cancelled() && steps.four-kado-head-download-wait.outcome == 'success' }}
+        continue-on-error: true
+        timeout-minutes: 1
+        uses: actions/download-artifact@v4
+        with:
+          artifact-ids: ${{ steps.four-kado-head-artifact.outputs.artifact-id }}
+          path: /tmp/four-kado-head-forward/downloaded
+          merge-multiple: true
+      - name: Wait again for the same four-kado head comparison artifact
+        id: four-kado-head-download-wait-final
+        if: ${{ !cancelled() && steps.four-kado-head-download-retry.outcome == 'failure' }}
+        continue-on-error: true
+        timeout-minutes: 1
+        run: |
+          attempt=/tmp/four-kado-head-forward/downloaded
+          if [ -e "$attempt" ]; then mv -- "$attempt" "$attempt-second"; fi
+          sleep 4
+      - name: Read the same four-kado head comparison artifact one last time
+        id: four-kado-head-download-final
+        if: ${{ !cancelled() && steps.four-kado-head-download-wait-final.outcome == 'success' }}
+        continue-on-error: true
+        timeout-minutes: 1
+        uses: actions/download-artifact@v4
+        with:
+          artifact-ids: ${{ steps.four-kado-head-artifact.outputs.artifact-id }}
+          path: /tmp/four-kado-head-forward/downloaded
+          merge-multiple: true
+      - name: Confirm four-kado head comparison artifact bytes and deadline
+        id: four-kado-head-confirm
+        if: >-
+          ${{ !cancelled() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' &&
+              (steps.four-kado-head-download.outcome == 'success' ||
+               steps.four-kado-head-download-retry.outcome == 'success' ||
+               steps.four-kado-head-download-final.outcome == 'success') }}
+        continue-on-error: true
+        timeout-minutes: 1
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FOUR_KADO_HEAD_ARTIFACT_ID: ${{ steps.four-kado-head-artifact.outputs.artifact-id }}
+          FOUR_KADO_HEAD_ARTIFACT_DIGEST: ${{ steps.four-kado-head-artifact.outputs.artifact-digest }}
+        run: node scripts/four-kado-head-forward.cjs seal /tmp/four-kado-head-forward
+      - name: Persist sealed four-kado head comparison receipts
+        id: four-kado-head-save
+        if: ${{ !cancelled() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && steps.four-kado-head-confirm.outcome == 'success' }}
+        continue-on-error: true
+        run: node scripts/save-live-verification-sources.js
+      - name: Warn if four-kado head comparison evidence could not be saved
+        if: >-
+          ${{ !cancelled() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' &&
+              (steps.four-kado-head-capture.outcome == 'failure' || steps.four-kado-head-artifact.outcome == 'failure' ||
+               (steps.four-kado-head-download.outcome == 'failure' &&
+                steps.four-kado-head-download-retry.outcome != 'success' &&
+                steps.four-kado-head-download-final.outcome != 'success') ||
+               steps.four-kado-head-confirm.outcome == 'failure' || steps.four-kado-head-save.outcome == 'failure') }}
+        run: echo "::warning::Four-kado head comparison evidence could not be saved. See the research steps above."
 
   # GitHub delays the 5-minute schedule heavily (on 2026-11-06 runs started
   # about every 30 minutes), so audited sources were saved only 3-10 minutes

@@ -69,6 +69,20 @@ async function collectAllRaceNotes({ date, loadSchedule, evaluate, createPredict
     });
   const summary = { date, targetCount: targets.length, existing: targets.filter(r => existing.has(`${date}-${r.jcd}-${r.raceNo}`)).length,
     evaluated: 0, waitingExhibition: 0, generated: 0, saved: 0, failures };
+  let headProtection, headProtectionProtocol;
+  if (!dryRun && process.env.FOUR_KADO_HEAD_FORWARD_STAGE && process.env.GITHUB_REF === 'refs/heads/main') {
+    try {
+      headProtection = require('./four-kado-head-protection.cjs');
+      const configuredProtocol = headProtection.protocolFor(date);
+      if (configuredProtocol) {
+        const { protocol, IMPLEMENTATION_SHA256 } = require('./four-kado-head-forward.cjs');
+        protocol(path.resolve(__dirname, '..'));
+        headProtectionProtocol = { ...configuredProtocol, implementationSha256: IMPLEMENTATION_SHA256 };
+      }
+    } catch (error) {
+      console.warn(`4カド前向き研究の登録確認失敗: ${error.message}`);
+    }
+  }
   // Keep the existing prediction engine and its bounded API workers. Scores and
   // V2 research completeness do not decide whether a race is covered here.
   // Small deadline-ordered batches save completed evidence before fetching distant races.
@@ -96,9 +110,22 @@ async function collectAllRaceNotes({ date, loadSchedule, evaluate, createPredict
       const record = { reviewEvidence: require('./race-review-evidence').reviewEvidence(prediction), publicationPolicy: 'all-races-v1', exhibitionSnapshot: exhibition, raceKey, date, jcd: item.jcd,
         place: item.place, raceNo: item.raceNo, deadlineAt: item.deadlineAt,
         selectedAt: new Date(now()).toISOString() };
+      let headProtectionSnapshot;
       // Freeze the existing A/B experiment while full pre-race evidence is present.
       try {
         const selection = global.ChappyPracticalSelection?.select?.(prediction) || prediction.practicalSelection;
+        if (headProtectionProtocol && selection?.expansionSummary?.fourKadoEscapeRescueFixed5?.applied === true) {
+          try {
+            const conditions = require('../js/prediction-conditions').capture(item.raceData, prediction);
+            const captured = headProtection.captureLive({ protocol: headProtectionProtocol, record, prediction,
+              baseline, selection, conditions });
+            if (captured) headProtectionSnapshot = {
+              ...captured, implementationSha256: headProtectionProtocol.implementationSha256,
+            };
+          } catch (error) {
+            console.warn(`4カド前向き研究の収集失敗 ${raceKey}: ${error.message}`);
+          }
+        }
         record.practicalSelectionEvidence = require('./practical-selection-evidence').capture(record, baseline, selection);
         const candidates = require("../js/evaluated-scenario-candidates").build(prediction);
         const researchInput = { ...record, evaluatedScenarioCandidates: candidates, prediction: { practicalTickets: baseline, practicalSelection: selection } };
@@ -134,6 +161,14 @@ async function collectAllRaceNotes({ date, loadSchedule, evaluate, createPredict
           oddsSnapshot: prepared.oddsSnapshot, sourceCommit: process.env.GITHUB_SHA || null }, { rootDir });
         if (saved.status !== 'saved') throw new Error('note_source_not_saved');
         summary.saved++;
+        if (headProtectionSnapshot) {
+          try {
+            headProtection.stageCapture(headProtectionSnapshot, { protocol: headProtectionProtocol, saved,
+              record, baseline: prepared.baseline, article, now });
+          } catch (error) {
+            console.warn(`4カド前向き研究の一時保存失敗 ${raceKey}: ${error.message}`);
+          }
+        }
       }
     } catch (error) { failures.push({ raceKey, reason: error.message }); if (schedule.find(r=>r.raceKey===raceKey)?.status !== 'evidence-saved') mark(raceKey, 'prediction-failed'); }
   }
