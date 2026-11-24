@@ -318,7 +318,7 @@ const voidMerged =
     {
       schemaVersion: 1,
       source: "boatrace-official",
-      date: "20260807",
+      date: "20260728",
       venues: [{
         jcd: "24",
         place: "大村"
@@ -753,7 +753,100 @@ function testMismatchedDocumentDatesDoNotOverwriteSavedResults() {
   }
 }
 
-testResultUrlFailurePreservesKnownResult().then(testUnresolvedRefreshPreservesKnownVoid).then(testMismatchedDocumentDatesDoNotOverwriteSavedResults).then(() => {
+function testRowDateMismatchStopsBeforeSaving() {
+  const date = "20990106";
+  const otherDate = "20990107";
+  const saved = mergeOfficialResults(null, {
+    schemaVersion: 1, source: "boatrace-official", date,
+    collectedAt: "2099-01-06T03:00:00.000Z",
+    venues: [{ jcd: "01", place: "合成場" }],
+    races: [
+      { ...race("01", 1, { resultAvailable: true, trifecta: { combination: "1-2-3", payout: 1230 } }), date },
+      { ...race("01", 2, { status: "void", void: true, trifecta: null }), date }
+    ]
+  });
+  const refreshed = {
+    ...saved, collectedAt: "2099-01-06T03:15:00.000Z",
+    races: [{ ...saved.races[0], trifecta: { combination: "2-1-3", payout: 4320 } }]
+  };
+  function freeze(value) {
+    if (value && typeof value === "object") {
+      Object.values(value).forEach(freeze);
+      Object.freeze(value);
+    }
+    return value;
+  }
+  freeze(saved);
+  freeze(refreshed);
+  const savedBytes = JSON.stringify(saved);
+  const refreshedBytes = JSON.stringify(refreshed);
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), "collect-results-row-date-"));
+  const output = path.join(directory, `${date}.json`);
+  try {
+    for (const location of ["collected", "saved"]) {
+      const prior = freeze(location === "saved" ? {
+        ...saved, races: saved.races.map(item => item.raceNo === 2 ? { ...item, date: otherDate } : item)
+      } : saved);
+      const next = freeze(location === "collected" ? {
+        ...refreshed, races: refreshed.races.map(item => ({ ...item, date: otherDate }))
+      } : refreshed);
+      const priorBytes = JSON.stringify(prior);
+      const nextBytes = JSON.stringify(next);
+      writeJsonAtomic(output, prior);
+      const before = fs.readFileSync(output, "utf8");
+      const loaded = freeze(readExistingResults(output));
+      const loadedBytes = JSON.stringify(loaded);
+      let error;
+      let result;
+      let writes = 0;
+      try {
+        result = mergeOfficialResults(loaded, next);
+        writes += 1;
+        writeJsonAtomic(output, result);
+      } catch (caught) {
+        error = caught;
+      }
+      assert.ok(error, `${location}: conflicting row dates must stop before save; observed ${JSON.stringify({
+        date: result?.date, raceDates: result?.races.map(item => item.date), writes
+      })}`);
+      assert.equal(error.message, "公式結果の行日付が文書の日付と一致しません");
+      assert.equal(writes, 0);
+      assert.equal(fs.readFileSync(output, "utf8"), before, "keep every saved byte when rejecting inconsistent rows");
+      assert.deepEqual(fs.readdirSync(directory), [`${date}.json`]);
+      assert.equal(JSON.stringify(loaded), loadedBytes);
+      assert.equal(JSON.stringify(prior), priorBytes);
+      assert.equal(JSON.stringify(next), nextBytes);
+    }
+    const corrected = mergeOfficialResults(saved, refreshed);
+    assert.equal(corrected.races[0].trifecta.payout, 4320, "same-day official corrections remain accepted");
+    assert.deepEqual(corrected.races[1], saved.races[1], "same-day partial refresh retains the known void row");
+    assert.equal(corrected.completedRaces, 1);
+    assert.equal(corrected.voidRaces, 1);
+    assert.equal(corrected.resolvedRaces, 2);
+    assert.equal(corrected.complete, true);
+    writeJsonAtomic(output, corrected);
+    assert.deepEqual(readExistingResults(output), JSON.parse(JSON.stringify(corrected)));
+    const compatible = freeze({
+      ...refreshed,
+      races: [undefined, null, "", 0, false, Number(date)].map((rowDate, index) => ({
+        ...refreshed.races[0], raceNo: index + 1, date: rowDate
+      }))
+    });
+    const compatibleBytes = JSON.stringify(compatible);
+    assert.equal(mergeOfficialResults(null, compatible).completedRaces, 6, "preserve checkpoint fallback and matching numeric row-date coercion");
+    assert.equal(JSON.stringify(compatible), compatibleBytes);
+    const withoutHeader = { ...refreshed, races: [{ ...refreshed.races[0], date: otherDate }] };
+    delete withoutHeader.date;
+    freeze(withoutHeader);
+    assert.equal(mergeOfficialResults(null, withoutHeader).races[0].date, otherDate, "missing document date keeps legacy behavior");
+    assert.equal(JSON.stringify(saved), savedBytes);
+    assert.equal(JSON.stringify(refreshed), refreshedBytes);
+  } finally {
+    fs.rmSync(directory, { recursive: true, force: true });
+  }
+}
+
+testResultUrlFailurePreservesKnownResult().then(testUnresolvedRefreshPreservesKnownVoid).then(testMismatchedDocumentDatesDoNotOverwriteSavedResults).then(testRowDateMismatchStopsBeforeSaving).then(() => {
   console.log(
     "公式結果の部分取得保持・不成立分類テスト: 合格"
   );
