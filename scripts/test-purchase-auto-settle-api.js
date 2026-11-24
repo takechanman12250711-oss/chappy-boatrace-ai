@@ -2,6 +2,7 @@
 
 const assert = require("node:assert/strict");
 const api = require("../api/settle-purchases")._test;
+const resultHandler = require("../api/result");
 const { parseResult } = require("../api/result");
 
 function response() {
@@ -175,6 +176,105 @@ async function testDuplicateTrifectaRemainsPending() {
   assert.equal(fetchCalls, 2, "the duplicate result remains eligible for a later valid-result retry");
 }
 
+async function testOfficialResultResponseUrl() {
+  const resultUrl = "https://www.boatrace.jp/owpc/pc/race/raceresult?hd=20990101&jcd=01&rno=1";
+  const req = { query: { date: "20990101", jcd: "01", rno: "1" } };
+  const identityError = "公式結果の取得URLが要求と一致しません";
+  const finishers = [1, 2, 3].map((boat) =>
+    `<tr><td>${boat}</td><td>${boat}</td><td>${9000 + boat} 合成選手${boat}</td><td>1.50.0</td></tr>`
+  ).join("");
+  const combination = [1, 2, 3].map((boat) => `<span class="numberSet1_number">${boat}</span>`).join("");
+  // This existing-format synthetic table contains no HTML-body race identity.
+  // A matching response URL does not prove the official HTML's race identity.
+  const html = `<table><tr><th>着</th></tr>${finishers}</table>` +
+    `<table><tr><td>3連単</td><td>${combination}</td><td><span class="is-payout1">1000</span></td><td>1</td></tr></table>`;
+  const invalidUrls = [
+    { label: "different race", url: resultUrl.replace("rno=1", "rno=2") },
+    { label: "different date", url: resultUrl.replace("20990101", "20990102") },
+    { label: "different venue", url: resultUrl.replace("jcd=01", "jcd=02") },
+    { label: "different host", url: resultUrl.replace("www.boatrace.jp", "synthetic.example.invalid") },
+    { label: "different path", url: resultUrl.replace("raceresult", "racelist") },
+    { label: "duplicate parameter", url: `${resultUrl}&rno=2` },
+    { label: "missing URL", missing: true },
+    { label: "null URL", url: null },
+    { label: "numeric URL", url: 1 },
+    { label: "boxed URL", url: new String(resultUrl) },
+    // Exact equality deliberately rejects reordered or additional parameters.
+    { label: "reordered parameters", url: "https://www.boatrace.jp/owpc/pc/race/raceresult?jcd=01&hd=20990101&rno=1" },
+    { label: "additional parameter", url: `${resultUrl}&synthetic=1` }
+  ];
+  const originalFetch = global.fetch;
+  let fetchCalls = 0;
+  let textCalls = 0;
+  try {
+    for (const test of invalidUrls) {
+      global.fetch = async (url) => {
+        fetchCalls += 1;
+        assert.equal(url, resultUrl);
+        const upstream = {
+          ok: true, status: 200,
+          get redirected() { throw new Error("The URL guard must not depend on the redirected flag"); },
+          async text() { textCalls += 1; return html; }
+        };
+        if (!test.missing) upstream.url = test.url;
+        return upstream;
+      };
+      const rejected = response();
+      await resultHandler(req, rejected);
+      assert.equal(rejected.statusCode, 500, test.label);
+      assert.deepEqual(rejected.body, { ok: false, error: identityError, name: "Error" }, test.label);
+      assert.deepEqual(rejected.headers, {}, `${test.label}: no success cache header`);
+      assert.equal(textCalls, 0, `${test.label}: reject before reading HTML`);
+    }
+
+    global.fetch = async (url) => {
+      fetchCalls += 1;
+      assert.equal(url, resultUrl);
+      return { ok: true, status: 200, url: resultUrl, redirected: true, async text() { textCalls += 1; return html; } };
+    };
+    const accepted = response();
+    await resultHandler(req, accepted);
+    assert.equal(accepted.statusCode, 200);
+    assert.equal(accepted.body.ok, true);
+    assert.equal(accepted.body.date, "20990101");
+    assert.equal(accepted.body.jcd, "01");
+    assert.equal(accepted.body.raceNo, 1);
+    assert.equal(accepted.body.resultUrl, resultUrl);
+    assert.equal(accepted.body.resultAvailable, true);
+    assert.equal(accepted.body.status, "finished");
+    assert.equal(accepted.body.trifecta.combination, "1-2-3");
+    assert.equal(accepted.body.trifecta.payout, 1000);
+    assert.equal(accepted.headers["Cache-Control"], "s-maxage=86400, stale-while-revalidate=604800");
+    assert.equal(textCalls, 1);
+    assert.equal(fetchCalls, invalidUrls.length + 1);
+
+    const purchase = Object.freeze({ purchaseKey: "synthetic-final-url", raceKey: "20990101-01-1", ticket: "1-2-3", amount: 100 });
+    let memory = [purchase];
+    const env = { CHAPPY_PURCHASE_SYNC_TOKEN: "synthetic-final-url-only-token" };
+    const settled = response();
+    await api.handler({ method: "POST", headers: { authorization: "Bearer synthetic-final-url-only-token" } }, settled, {
+      env, origin: "https://synthetic.example.invalid",
+      store: {
+        async loadPurchases(options) { assert.strictEqual(options.env, env); return memory.slice(); },
+        async savePurchases(next, options) { assert.strictEqual(options.env, env); memory = next; return next; }
+      },
+      async fetchImpl(url) {
+        assert.equal(url, "https://synthetic.example.invalid/api/result?date=20990101&jcd=01&rno=1");
+        return { ok: true, async json() { return accepted.body; } };
+      }
+    });
+    assert.equal(settled.statusCode, 200);
+    assert.deepEqual(settled.body.errors, []);
+    assert.equal(memory[0].settlementStatus, "settled");
+    assert.equal(memory[0].hit, true);
+    assert.equal(memory[0].payout, 1000);
+    assert.equal(memory[0].profit, 900);
+    assert.equal(fetchCalls, invalidUrls.length + 1, "settlement uses only the injected result response");
+  } finally {
+    global.fetch = originalFetch;
+  }
+}
+
 async function testResultRaceIdentity() {
   const raceKey = "20990101-01-1";
   const origin = "https://synthetic.example.invalid";
@@ -342,6 +442,7 @@ async function run() {
   assert.equal(settled.body.summary.payout, 6250);
 
   assert.deepEqual(api.getPendingRaceKeys(memory), []);
+  await testOfficialResultResponseUrl();
   await testResultRaceIdentity();
   await testDuplicateTrifectaRemainsPending();
   await testMissingPayoutRetryAndSettledPreservation();

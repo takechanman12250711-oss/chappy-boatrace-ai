@@ -528,6 +528,12 @@ module.exports =
         );
       }
 
+      if (response.url !== resultUrl) {
+        throw new Error(
+          "公式結果の取得URLが要求と一致しません"
+        );
+      }
+
       const html =
         await response.text();
 
