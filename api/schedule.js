@@ -98,7 +98,7 @@ function parseVenues(indexHtml, date, nowMs) {
 
   blocks.forEach(block => {
     const raceLink = parseRaceHref(block);
-    if (!raceLink) return;
+    if (!raceLink || raceLink.date !== date) return;
 
     const jcd = raceLink.jcd;
     if (seen.has(jcd)) return;
