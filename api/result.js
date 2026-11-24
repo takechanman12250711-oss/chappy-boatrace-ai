@@ -319,7 +319,7 @@ function parseTrifecta(html) {
       stripHtml(match[1])
   );
 
-  if (boats.length !== 3) {
+  if (boats.length !== 3 || new Set(boats).size !== 3) {
     return null;
   }
 
