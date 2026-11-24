@@ -215,6 +215,15 @@ function mergeOfficialResults(
     typeof collected === "object"
       ? collected
       : {};
+  if (
+    previous.date &&
+    next.date &&
+    previous.date !== next.date
+  ) {
+    throw new Error(
+      "既存結果と再取得結果の日付が一致しません"
+    );
+  }
   const raceMap =
     new Map();
 

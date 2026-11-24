@@ -670,7 +670,90 @@ async function testUnresolvedRefreshPreservesKnownVoid() {
   }
 }
 
-testResultUrlFailurePreservesKnownResult().then(testUnresolvedRefreshPreservesKnownVoid).then(() => {
+function testMismatchedDocumentDatesDoNotOverwriteSavedResults() {
+  const date = "20990103";
+  const otherDate = "20990104";
+  const saved = mergeOfficialResults(null, {
+    schemaVersion: 1, source: "boatrace-official", date,
+    collectedAt: "2099-01-03T03:00:00.000Z",
+    venues: [{ jcd: "01", place: "合成場" }],
+    races: [
+      { ...race("01", 1, { resultAvailable: true, trifecta: { combination: "1-2-3", payout: 1230 } }), date },
+      { ...race("01", 2, { status: "void", void: true, trifecta: null }), date }
+    ]
+  });
+  const foreign = {
+    ...saved, date: otherDate, collectedAt: "2099-01-04T03:00:00.000Z",
+    races: [1, 3].map(raceNo => ({
+      ...race("01", raceNo, { resultAvailable: true, trifecta: { combination: "2-1-3", payout: 4320 } }),
+      date: otherDate
+    }))
+  };
+  function freeze(value) {
+    if (value && typeof value === "object") {
+      Object.values(value).forEach(freeze);
+      Object.freeze(value);
+    }
+    return value;
+  }
+  freeze(saved);
+  freeze(foreign);
+  const savedBytes = JSON.stringify(saved);
+  const foreignBytes = JSON.stringify(foreign);
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), "collect-results-date-mismatch-"));
+  const output = path.join(directory, `${date}.json`);
+  try {
+    writeJsonAtomic(output, saved);
+    const before = fs.readFileSync(output, "utf8");
+    let error;
+    let result;
+    let writes = 0;
+    try {
+      // The collector merges the loaded document before deciding whether to save.
+      result = mergeOfficialResults(readExistingResults(output), foreign);
+      writes += 1;
+      writeJsonAtomic(output, result);
+    } catch (caught) {
+      error = caught;
+    }
+    assert.ok(error, `different document dates must stop before save; observed ${JSON.stringify({
+      date: result?.date, raceDates: result?.races.map(item => item.date), writes
+    })}`);
+    assert.equal(error.message, "既存結果と再取得結果の日付が一致しません");
+    assert.equal(writes, 0);
+    assert.equal(fs.readFileSync(output, "utf8"), before, "rejection preserves the complete saved file bytes");
+    assert.deepEqual(fs.readdirSync(directory), [`${date}.json`], "rejection leaves no temporary files");
+    assert.equal(JSON.stringify(saved), savedBytes);
+    assert.equal(JSON.stringify(foreign), foreignBytes);
+
+    const sameDay = freeze({ ...foreign, date, races: foreign.races.map(item => ({ ...item, date })) });
+    const sameDayBytes = JSON.stringify(sameDay);
+    const corrected = mergeOfficialResults(saved, sameDay);
+    assert.equal(corrected.date, date);
+    assert.equal(corrected.races.find(item => item.raceNo === 1).trifecta.payout, 4320, "same-day corrections remain accepted");
+    assert.deepEqual(corrected.races.find(item => item.raceNo === 2), saved.races[1], "same-day partial collection keeps the known void row");
+    assert.equal(corrected.races.length, 3);
+    assert.equal(corrected.completedRaces, 2);
+    assert.equal(corrected.voidRaces, 1);
+    assert.equal(corrected.complete, true);
+    writeJsonAtomic(output, corrected);
+    assert.deepEqual(readExistingResults(output), JSON.parse(JSON.stringify(corrected)));
+    assert.equal(JSON.stringify(sameDay), sameDayBytes);
+    assert.equal(JSON.stringify(saved), savedBytes);
+    assert.equal(mergeOfficialResults(null, foreign).date, otherDate, "initial collection is still accepted");
+    const withoutDate = document => {
+      const copy = { ...document };
+      delete copy.date;
+      return copy;
+    };
+    assert.equal(mergeOfficialResults(withoutDate(saved), sameDay).date, date, "legacy missing saved date remains compatible");
+    assert.equal(mergeOfficialResults(saved, withoutDate(sameDay)).date, date, "missing refresh date retains the existing merge behavior");
+  } finally {
+    fs.rmSync(directory, { recursive: true, force: true });
+  }
+}
+
+testResultUrlFailurePreservesKnownResult().then(testUnresolvedRefreshPreservesKnownVoid).then(testMismatchedDocumentDatesDoNotOverwriteSavedResults).then(() => {
   console.log(
     "公式結果の部分取得保持・不成立分類テスト: 合格"
   );
