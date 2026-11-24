@@ -75,9 +75,13 @@ async function handler(req, res, dependencies = {}) {
       }
     }
 
+    let updatedPurchases = 0;
     const settled = purchases.map((purchase) => {
+      if (purchase?.settlementStatus === "settled") return purchase;
       const result = resultByRace.get(purchase.raceKey);
-      return result ? settlement.settlePurchase(purchase, result) : purchase;
+      if (!result) return purchase;
+      updatedPurchases += 1;
+      return settlement.settlePurchase(purchase, result);
     });
 
     await purchaseStore.savePurchases(settled, { env });
@@ -86,7 +90,7 @@ async function handler(req, res, dependencies = {}) {
     return res.status(200).json({
       ok: true,
       checkedRaces: raceKeys.length,
-      updatedPurchases: settled.filter((purchase) => resultByRace.has(purchase.raceKey)).length,
+      updatedPurchases,
       errors,
       summary,
       settledAt: new Date().toISOString()

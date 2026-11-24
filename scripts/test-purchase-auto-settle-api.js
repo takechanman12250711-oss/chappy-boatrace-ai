@@ -14,6 +14,101 @@ function response() {
   };
 }
 
+async function testMissingPayoutRetryAndSettledPreservation() {
+  const env = { CHAPPY_PURCHASE_SYNC_TOKEN: "synthetic-only-token" };
+  const req = { method: "POST", headers: { authorization: "Bearer synthetic-only-token" } };
+  const missingPayouts = [
+    { label: "null", value: null },
+    { label: "undefined", value: undefined },
+    { label: "absent", absent: true },
+    { label: "empty", value: "" },
+    { label: "whitespace", value: " \t " }
+  ];
+  for (const test of missingPayouts) {
+    const raceKey = "20990101-01-1";
+    const historical = Object.freeze({
+      purchaseKey: "synthetic-previously-settled",
+      raceKey,
+      ticket: "3-2-1",
+      amount: 200,
+      settlementStatus: "settled",
+      resultCombination: "1-2-3",
+      resultPayoutPer100: 1250,
+      resultPopularity: 4,
+      winningMethod: "synthetic-old-result",
+      hit: false,
+      payout: 0,
+      profit: -200,
+      returnRate: 0,
+      settledAt: "2099-01-01T00:00:00.000Z",
+      provenance: Object.freeze({ source: "synthetic-only" })
+    });
+    const historicalBytes = JSON.stringify(historical);
+    const pendingPurchase = Object.freeze({ purchaseKey: "synthetic-pending", raceKey, ticket: "1-2-3", amount: 100 });
+    let memory = [historical, pendingPurchase];
+    let fetchCalls = 0;
+    let saveCalls = 0;
+    let payoutAvailable = false;
+    const store = {
+      async loadPurchases(options) { assert.strictEqual(options.env, env); return memory.slice(); },
+      async savePurchases(next, options) { assert.strictEqual(options.env, env); saveCalls += 1; memory = next; return next; }
+    };
+    const fetchImpl = async (url) => {
+      fetchCalls += 1;
+      assert.equal(url, "https://synthetic.example.invalid/api/result?date=20990101&jcd=01&rno=1");
+      const trifecta = { combination: "1-2-3", popularity: 2 };
+      if (payoutAvailable) trifecta.payout = 1200;
+      else if (!test.absent) trifecta.payout = test.value;
+      return { ok: true, async json() { return { resultAvailable: true, winningMethod: "synthetic-method", trifecta }; } };
+    };
+    const dependencies = { env, store, fetchImpl, origin: "https://synthetic.example.invalid" };
+
+    const incomplete = response();
+    await api.handler(req, incomplete, dependencies);
+    assert.equal(incomplete.statusCode, 200);
+    assert.equal(incomplete.body.checkedRaces, 1);
+    assert.equal(incomplete.body.updatedPurchases, 1, `${test.label}: only the pending row is processed`);
+    assert.strictEqual(memory[0], historical, `${test.label}: historical settlement identity is retained`);
+    assert.equal(JSON.stringify(memory[0]), historicalBytes, `${test.label}: all historical fields stay unchanged`);
+    assert.deepEqual(memory[1], { ...pendingPurchase, settlementStatus: "pending", hit: null, payout: 0, profit: null, returnRate: null });
+    assert.deepEqual(incomplete.body.summary, { settledTickets: 1, pendingTickets: 1, hits: 0, stake: 200, payout: 0, profit: -200, returnRate: 0 });
+    assert.deepEqual(incomplete.body.errors, []);
+    assert.equal(fetchCalls, 1);
+
+    payoutAvailable = true;
+    const complete = response();
+    await api.handler(req, complete, dependencies);
+    assert.equal(complete.statusCode, 200);
+    assert.equal(complete.body.checkedRaces, 1);
+    assert.equal(complete.body.updatedPurchases, 1);
+    assert.strictEqual(memory[0], historical);
+    assert.equal(JSON.stringify(memory[0]), historicalBytes);
+    assert.equal(memory[1].settlementStatus, "settled");
+    assert.equal(memory[1].hit, true);
+    assert.equal(memory[1].payout, 1200);
+    assert.equal(memory[1].profit, 1100);
+    assert.equal(memory[1].returnRate, 1200);
+    assert.equal(memory[1].resultPayoutPer100, 1200);
+    assert.ok(Number.isFinite(Date.parse(memory[1].settledAt)));
+    assert.deepEqual(complete.body.summary, { settledTickets: 2, pendingTickets: 0, hits: 1, stake: 300, payout: 1200, profit: 900, returnRate: 400 });
+    assert.equal(fetchCalls, 2);
+
+    const settledRow = Object.freeze(memory[1]);
+    const settledBytes = JSON.stringify(memory);
+    const repeated = response();
+    await api.handler(req, repeated, dependencies);
+    assert.equal(repeated.statusCode, 200);
+    assert.equal(repeated.body.checkedRaces, 0);
+    assert.equal(repeated.body.updatedPurchases, 0);
+    assert.equal(fetchCalls, 2, "already settled purchases do not fetch again");
+    assert.strictEqual(memory[0], historical);
+    assert.strictEqual(memory[1], settledRow);
+    assert.equal(JSON.stringify(memory), settledBytes, "a repeated request keeps every settled field and timestamp");
+    assert.deepEqual(repeated.body.summary, complete.body.summary);
+    assert.equal(saveCalls, 3);
+  }
+}
+
 async function run() {
   const env = { CHAPPY_PURCHASE_SYNC_TOKEN: "secret" };
   const memory = [
@@ -60,10 +155,29 @@ async function run() {
   assert.equal(settled.body.summary.payout, 6250);
 
   assert.deepEqual(api.getPendingRaceKeys(memory), []);
+  await testMissingPayoutRetryAndSettledPreservation();
   console.log("purchase auto settle api regression: passed");
 }
 
-run().catch((error) => {
+async function runWithoutExternalEffects() {
+  const realStore = require("../api/_purchase-store");
+  const originals = { load: realStore.loadPurchases, save: realStore.savePurchases, fetch: global.fetch };
+  let forbiddenCalls = 0;
+  const forbidden = async () => { forbiddenCalls += 1; throw new Error("A synthetic regression attempted external I/O"); };
+  realStore.loadPurchases = forbidden;
+  realStore.savePurchases = forbidden;
+  global.fetch = forbidden;
+  try {
+    await run();
+    assert.equal(forbiddenCalls, 0, "all store/fetch calls must use the injected synthetic dependencies");
+  } finally {
+    realStore.loadPurchases = originals.load;
+    realStore.savePurchases = originals.save;
+    global.fetch = originals.fetch;
+  }
+}
+
+runWithoutExternalEffects().catch((error) => {
   console.error(error);
   process.exitCode = 1;
 });
