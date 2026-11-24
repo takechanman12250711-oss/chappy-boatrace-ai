@@ -246,10 +246,19 @@ function mergeOfficialResults(
     const known =
       raceMap.get(key);
     if (
-      known?.resultAvailable ===
-        true &&
       normalizedRace?.resultAvailable !==
-        true
+        true &&
+      (
+        known?.resultAvailable === true ||
+        (
+          (
+            known?.void === true ||
+            known?.status === "void"
+          ) &&
+          normalizedRace?.void !== true &&
+          normalizedRace?.status !== "void"
+        )
+      )
     ) {
       raceMap.set(key, {
         ...known,

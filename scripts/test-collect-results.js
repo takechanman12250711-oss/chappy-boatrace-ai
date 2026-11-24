@@ -575,7 +575,102 @@ async function testResultUrlFailurePreservesKnownResult() {
   }
 }
 
-testResultUrlFailurePreservesKnownResult().then(() => {
+async function testUnresolvedRefreshPreservesKnownVoid() {
+  const date = "20990102";
+  const venue = { jcd: "01", place: "合成場", eventTitle: "合成開催", eventGrade: "synthetic" };
+  // Both persisted void markers are already accepted by the collector's counts.
+  const savedRaces = [{ void: true, status: "void" }, { void: true }, { status: "void" }].map((flags, index) => ({
+    ok: true, source: "boatrace-official", date, jcd: venue.jcd, raceNo: index + 1,
+    place: venue.place, eventTitle: venue.eventTitle, eventGrade: venue.eventGrade,
+    resultAvailable: false, ...flags,
+    checkedAt: "2099-01-02T03:00:00.000Z",
+    resultUrl: `https://www.boatrace.jp/owpc/pc/race/raceresult?hd=${date}&jcd=01&rno=${index + 1}`,
+    finishers: [], starts: [], trifecta: null,
+    provenance: { source: "synthetic-only", originalId: `saved-void-${index + 1}` }
+  }));
+  const saved = {
+    schemaVersion: 1, source: "boatrace-official", date,
+    collectedAt: "2099-01-02T03:00:00.000Z", venues: [venue], races: savedRaces
+  };
+  function freeze(value) {
+    if (value && typeof value === "object") {
+      Object.values(value).forEach(freeze);
+      Object.freeze(value);
+    }
+    return value;
+  }
+  freeze(saved);
+  const savedBytes = JSON.stringify(saved);
+  const raceBytes = JSON.stringify(savedRaces);
+  const originalFetch = global.fetch;
+  let mode = "failure";
+  let fetchCalls = 0;
+  let textCalls = 0;
+  let unexpectedFetchCalls = 0;
+  let syntheticDirectory;
+  try {
+    global.fetch = async url => {
+      fetchCalls += 1;
+      if (!savedRaces.some(item => item.resultUrl === url)) {
+        unexpectedFetchCalls += 1;
+        throw new Error("Unexpected fetch in the synthetic void regression");
+      }
+      return {
+        ok: mode === "pending", status: mode === "pending" ? 200 : 503, url,
+        async text() { textCalls += 1; return ""; }
+      };
+    };
+    syntheticDirectory = fs.mkdtempSync(path.join(os.tmpdir(), "collect-results-void-refresh-"));
+    for (mode of ["failure", "pending"]) {
+      const refreshedRaces = [];
+      for (const item of savedRaces) refreshedRaces.push(await collectOneRace(date, venue, item.raceNo));
+      for (const item of refreshedRaces) {
+        assert.equal(item.resultAvailable, false);
+        assert.equal(item.ok, mode === "pending");
+        if (mode === "failure") assert.equal(item.error, "公式結果取得失敗: 503");
+        else assert.equal(item.status, "not_finished");
+      }
+      const refreshed = freeze({ ...saved, collectedAt: "2099-01-02T03:15:00.000Z", races: refreshedRaces });
+      const refreshedBytes = JSON.stringify(refreshed);
+      const result = mergeOfficialResults(saved, refreshed);
+      assert.equal(JSON.stringify(result.races), raceBytes, `${mode}: retain every saved void field and timestamp`);
+      assert.deepEqual({
+        raceCount: result.raceCount, completedRaces: result.completedRaces, voidRaces: result.voidRaces,
+        resolvedRaces: result.resolvedRaces, pendingRaces: result.pendingRaces, failedRaces: result.failedRaces,
+        complete: result.complete, pendingRaceKeys: result.pendingRaceKeys, voidRaceKeys: result.voidRaceKeys
+      }, {
+        raceCount: 3, completedRaces: 0, voidRaces: 3, resolvedRaces: 3, pendingRaces: 0, failedRaces: 0,
+        complete: true, pendingRaceKeys: [], voidRaceKeys: ["01-1", "01-2", "01-3"]
+      });
+      assert.equal(result.collectedAt, refreshed.collectedAt, "document refresh time remains separate from saved race time");
+      const syntheticOutput = path.join(syntheticDirectory, `${mode}.json`);
+      writeJsonAtomic(syntheticOutput, result);
+      const reloaded = readExistingResults(syntheticOutput);
+      assert.deepEqual(reloaded, JSON.parse(JSON.stringify(result)));
+      assert.equal(JSON.stringify(reloaded.races), raceBytes, "saved void rows survive atomic save and reload");
+      assert.equal(JSON.stringify(saved), savedBytes, "saved input stays unchanged");
+      assert.equal(JSON.stringify(refreshed), refreshedBytes, "refresh input stays unchanged");
+    }
+    assert.equal(fetchCalls, 6);
+    assert.equal(textCalls, 3, "HTTP failures do not read response bodies");
+    assert.equal(unexpectedFetchCalls, 0);
+    assert.deepEqual(fs.readdirSync(syntheticDirectory).sort(), ["failure.json", "pending.json"], "atomic saves leave no temporary files");
+    for (const resolved of [
+      { resultAvailable: true, status: "finished", void: false, trifecta: { combination: "1-2-3", payout: 1230 } },
+      { resultAvailable: false, status: "void", void: true, trifecta: null }
+    ]) {
+      const correctedRaces = savedRaces.map(item => ({ ...item, ...resolved, checkedAt: "2099-01-02T03:30:00.000Z" }));
+      const corrected = mergeOfficialResults(saved, { ...saved, races: correctedRaces });
+      assert.deepEqual(corrected.races, correctedRaces, "new resolved official results can still replace every saved void representation");
+    }
+    assert.equal(JSON.stringify(saved), savedBytes);
+  } finally {
+    global.fetch = originalFetch;
+    if (syntheticDirectory) fs.rmSync(syntheticDirectory, { recursive: true, force: true });
+  }
+}
+
+testResultUrlFailurePreservesKnownResult().then(testUnresolvedRefreshPreservesKnownVoid).then(() => {
   console.log(
     "公式結果の部分取得保持・不成立分類テスト: 合格"
   );
