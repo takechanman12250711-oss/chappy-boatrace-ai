@@ -225,6 +225,16 @@ function mergeOfficialResults(
     );
   }
   for (const document of [previous, next]) {
+    if (
+      (document.source && document.source !== "boatrace-official") ||
+      (Array.isArray(document.races) && document.races.some(
+        race => race?.source && race.source !== "boatrace-official"
+      ))
+    ) {
+      throw new Error(
+        "公式結果の出典がboatrace-officialと一致しません"
+      );
+    }
     const date = String(document.date || "");
     if (
       date &&
