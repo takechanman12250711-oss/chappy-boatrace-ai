@@ -157,6 +157,12 @@ async function collectAllRaceNotes({ date, loadSchedule, evaluate, createPredict
       record.note = { audit };
       summary.generated++;
       if (!dryRun) {
+        try {
+          const rescue = require('./rescue-ticket-qualification.cjs').capture({ record, article, baselinePracticalTickets: prepared.baseline });
+          if (rescue) record.practicalSelectionEvidence.rescueTicketQualification = rescue;
+        } catch (error) {
+          console.warn(`救済前後の候補根拠を保存できません ${raceKey}: ${error.message}`);
+        }
         const saved = saveNoteDraftBundle({ article, record, baselinePracticalTickets: prepared.baseline,
           oddsSnapshot: prepared.oddsSnapshot, sourceCommit: process.env.GITHUB_SHA || null }, { rootDir });
         if (saved.status !== 'saved') throw new Error('note_source_not_saved');
