@@ -202,6 +202,23 @@ try {
     assert.throws(() => save(saveArgs), /unrelated_changes/);
     fs.unlinkSync(invalid);
   }
+  const racerRolePath = 'data/racer-role-rank-forward/20300914';
+  const racerRoleReceipt = `${racerRolePath}/20300914-24-6-${'6'.repeat(64)}.json`;
+  fs.mkdirSync(path.join(worker, racerRolePath), { recursive: true });
+  fs.writeFileSync(path.join(worker, racerRoleReceipt), 'sealed racer role rank');
+  assert.equal(save(saveArgs).saved, 1, 'racer role rank receipt shares source-only persistence');
+  assert.equal(git(root, ['--git-dir', bare, 'show', `main:${racerRoleReceipt}`]), 'sealed racer role rank');
+  assert.equal(save(saveArgs).saved, 0, 'do not commit the same racer receipt twice');
+  fs.writeFileSync(path.join(worker, racerRoleReceipt), 'attempted staged overwrite');
+  git(worker, ['add', '--', racerRoleReceipt]);
+  assert.throws(() => save(saveArgs), /racer_role_receipt_changed/);
+  git(worker, ['restore', '--staged', '--worktree', '--', racerRoleReceipt]);
+  for (const name of ['report.json', `20300915-24-6-${'7'.repeat(64)}.json`]) {
+    const invalid = path.join(worker, racerRolePath, name);
+    fs.writeFileSync(invalid, 'must not admit reports or a mismatched racer role date');
+    assert.throws(() => save(saveArgs), /unrelated_changes/);
+    fs.unlinkSync(invalid);
+  }
   const pairedAttempt = 'data/independent-head-forward-v2/20300914/20300914-24-6-' + 'e'.repeat(64) + '.json';
   const pairedReceipt = 'data/independent-head-forward-v2/20300914/20300914-24-6-' + 'f'.repeat(64) + '.json';
   fs.mkdirSync(path.dirname(path.join(worker, pairedAttempt)), { recursive: true });
