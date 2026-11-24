@@ -219,6 +219,26 @@ try {
     assert.throws(() => save(saveArgs), /unrelated_changes/);
     fs.unlinkSync(invalid);
   }
+  const fourKadoPath = 'data/experiments/four-kado-head-forward/20300914';
+  const fourKadoReceipt = `${fourKadoPath}/20300914-24-6-${'8'.repeat(64)}.json`;
+  fs.mkdirSync(path.join(worker, fourKadoPath), { recursive: true });
+  fs.writeFileSync(path.join(worker, fourKadoReceipt), 'sealed four-kado head protection comparison');
+  assert.equal(save(saveArgs).saved, 1, 'four-kado head receipt shares source-only persistence');
+  assert.equal(git(root, ['--git-dir', bare, 'show', `main:${fourKadoReceipt}`]), 'sealed four-kado head protection comparison');
+  assert.equal(save(saveArgs).saved, 0, 'do not commit the same four-kado receipt twice');
+  fs.writeFileSync(path.join(worker, fourKadoReceipt), 'attempted staged overwrite');
+  git(worker, ['add', '--', fourKadoReceipt]);
+  assert.throws(() => save(saveArgs), /four_kado_head_receipt_changed/);
+  git(worker, ['restore', '--staged', '--worktree', '--', fourKadoReceipt]);
+  fs.unlinkSync(path.join(worker, fourKadoReceipt));
+  assert.throws(() => save(saveArgs), /four_kado_head_receipt_changed/);
+  git(worker, ['restore', '--', fourKadoReceipt]);
+  for (const name of ['report.json', `20300915-24-6-${'9'.repeat(64)}.json`, `20300914-25-6-${'9'.repeat(64)}.json`]) {
+    const invalid = path.join(worker, fourKadoPath, name);
+    fs.writeFileSync(invalid, 'must not admit reports, a mismatched date, or an invalid venue');
+    assert.throws(() => save(saveArgs), /unrelated_changes/);
+    fs.unlinkSync(invalid);
+  }
   const pairedAttempt = 'data/independent-head-forward-v2/20300914/20300914-24-6-' + 'e'.repeat(64) + '.json';
   const pairedReceipt = 'data/independent-head-forward-v2/20300914/20300914-24-6-' + 'f'.repeat(64) + '.json';
   fs.mkdirSync(path.dirname(path.join(worker, pairedAttempt)), { recursive: true });

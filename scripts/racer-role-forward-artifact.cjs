@@ -8,6 +8,7 @@ const { setTimeout: delay } = require('node:timers/promises');
 const REPOSITORY = 'takechanman12250711-oss/chappy-boatrace-ai';
 const RETRY_DELAYS = [2000, 4000];
 const BATCH_FILE = 'batch.json';
+const BATCH_PREFIXES = new Set(['racer-role-rank-forward', 'four-kado-head-forward']);
 
 function utcInstant(value) {
   if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{3})?Z$/.test(value)) return NaN;
@@ -32,13 +33,13 @@ function verifiedBatchBytes(out) {
   return bytes;
 }
 
-async function confirmArtifact(out, spec, fetcher = fetch, sleep = delay) {
+async function confirmArtifactNamed(out, spec, prefix, fetcher = fetch, sleep = delay) {
   const id = Number(spec?.id);
   const runId = String(spec?.runId ?? '');
   const runAttempt = String(spec?.runAttempt ?? '');
   const digest = `sha256:${String(spec?.digest ?? '').replace(/^sha256:/, '')}`;
   const { workflowHead, token } = spec ?? {};
-  if (!/^[1-9]\d*$/.test(String(spec?.id)) || !Number.isSafeInteger(id) ||
+  if (!BATCH_PREFIXES.has(prefix) || !/^[1-9]\d*$/.test(String(spec?.id)) || !Number.isSafeInteger(id) ||
       !/^[1-9]\d*$/.test(runId) || !/^[1-9]\d*$/.test(runAttempt) ||
       !/^sha256:[a-f0-9]{64}$/.test(digest) || !/^[a-f0-9]{40}$/.test(workflowHead ?? '') ||
       typeof token !== 'string' || !token.trim()) {
@@ -67,7 +68,7 @@ async function confirmArtifact(out, spec, fetcher = fetch, sleep = delay) {
   const serverTime = Date.parse(rawDate);
   const confirmedTime = serverTime + 1000;
   const createdAt = metadata?.created_at;
-  const name = `racer-role-rank-forward-${runId}-${runAttempt}`;
+  const name = `${prefix}-${runId}-${runAttempt}`;
   if (!Number.isFinite(serverTime) || new Date(serverTime).toUTCString() !== rawDate ||
       !(utcInstant(createdAt) <= confirmedTime) ||
       metadata.id !== id || metadata.digest !== digest || metadata.name !== name || metadata.url !== url ||
@@ -82,4 +83,8 @@ async function confirmArtifact(out, spec, fetcher = fetch, sleep = delay) {
     confirmedAt: new Date(confirmedTime).toISOString() } };
 }
 
-module.exports = { confirmArtifact };
+function confirmArtifact(out, spec, fetcher, sleep) {
+  return confirmArtifactNamed(out, spec, 'racer-role-rank-forward', fetcher, sleep);
+}
+
+module.exports = { confirmArtifact, confirmArtifactNamed };
