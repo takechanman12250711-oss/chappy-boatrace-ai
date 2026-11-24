@@ -87,6 +87,129 @@ async function checkFetchDiagnostics() {
   }
   console.log("schedule fetch diagnostics tests passed (9 scenarios)");
 }
-checkFetchDiagnostics().then(() => console.log("schedule parser tests passed")).catch(error => {
+// A captured index body is evidence of decoded text, never proof of all venues.
+async function checkIndexEvidence() {
+  const { createHash } = require("node:crypto");
+  const RealDate = global.Date;
+  const originalFetch = global.fetch;
+  const date = "20990108";
+  const start = "2099-01-08T03:00:00.000Z";
+  const fetchedAt = "2099-01-08T03:00:02.000Z";
+  const indexUrl = "https://www.boatrace.jp/owpc/pc/race/index?hd=" + date;
+  const body = '<!doctype html>\r\n<!-- 未加工の開催情報 🌊 -->\r\n' +
+    '<tbody><a href="/owpc/pc/race/racelist?hd=20990108&jcd=02&rno=6">出走表</a><span>13:14</span></tbody>\r\n' +
+    '<tbody><a href="/owpc/pc/race/racelist?hd=20990108&jcd=24&rno=3">出走表</a><span>12:45</span></tbody>\r\n';
+  const codes = Array.from({ length: 24 }, (_, index) => String(index + 1).padStart(2, "0"));
+  const cache = "public, max-age=0, s-maxage=60, stale-while-revalidate=300";
+
+  async function invoke(query, item) {
+    let clock = RealDate.parse(start), calls = 0, bodyCalls = 0, status = 200, data;
+    const headers = {}, urls = [];
+    class FixtureDate extends RealDate {
+      constructor(...args) { super(...(args.length ? args : [clock])); }
+      static now() { return clock; }
+    }
+    global.Date = FixtureDate;
+    global.fetch = async (url, options) => {
+      calls += 1; urls.push(url);
+      assert(options.signal, "the existing request timeout is retained");
+      if (item.error) throw item.error;
+      return { ok: !item.httpStatus, status: item.httpStatus || 200, async text() {
+        bodyCalls += 1;
+        assert(!item.httpStatus, "an unsuccessful HTTP body must not be read");
+        clock += 2000;
+        if (item.bodyError) throw item.bodyError;
+        return item.body;
+      }};
+    };
+    try {
+      const req = Object.freeze({ query: Object.freeze({ ...query }) });
+      const res = { setHeader(name, value) { headers[name] = value; },
+        status(value) { status = value; return this; }, json(value) { data = value; return value; } };
+      await schedule(req, res);
+      assert.deepEqual(req.query, query, "the request is unchanged");
+      return { status, data, headers, calls, bodyCalls, urls };
+    } finally { global.Date = RealDate; global.fetch = originalFetch; }
+  }
+
+  const legacyVenues = [
+    { jcd: "02", place: "戸田", eventTitle: "", eventGrade: "", eventSession: "",
+      currentRaceNo: 6, nextDeadline: "13:14", deadlineAt: "2099-01-08T13:14:00+09:00",
+      status: "before_deadline", selectable: true, finalClosed: false },
+    { jcd: "24", place: "大村", eventTitle: "", eventGrade: "", eventSession: "",
+      currentRaceNo: 3, nextDeadline: "12:45", deadlineAt: "2099-01-08T12:45:00+09:00",
+      status: "before_deadline", selectable: true, finalClosed: false }
+  ];
+  const legacyPayload = { ok: true, source: "boatrace-official", date, today: date, isToday: true,
+    checkedAt: start, indexUrl, venueCount: 2, liveVenueCount: 2, hasUpcomingRace: true,
+    nextRace: { jcd: "24", place: "大村", raceNo: 3, deadline: "12:45",
+      deadlineAt: "2099-01-08T12:45:00+09:00", status: "before_deadline", selectable: true },
+    venues: legacyVenues, liveVenues: legacyVenues, selectedVenue: null, warnings: [] };
+
+  const hashes = [];
+  for (const text of [body, body + "\r\n "]) {
+    const result = await invoke({ date }, { body: text });
+    const { indexEvidence, ...legacy } = result.data;
+    assert.equal(result.status, 200); assert.deepEqual(legacy, legacyPayload);
+    assert.equal(result.headers["Cache-Control"], cache);
+    assert.deepEqual(result.urls, [indexUrl]); assert.equal(result.calls, 1); assert.equal(result.bodyCalls, 1);
+    assert.ok(indexEvidence, "indexEvidence must accompany the successfully read index text");
+    const digest = createHash("sha256").update(text, "utf8").digest("hex");
+    assert.deepEqual(indexEvidence, { version: "schedule-index-evidence-v1", status: "captured",
+      requestedUrl: indexUrl, requestedDate: date, fetchedAt,
+      responseTextSha256: digest, responseTextUtf8Bytes: Buffer.byteLength(text, "utf8"),
+      parsedVenueCodes: ["02", "24"], unknownVenueCodes: codes.filter(code => code !== "02" && code !== "24"),
+      venueUniverseStatus: "unverified" });
+    assert(Buffer.byteLength(text, "utf8") > text.length, "non-ASCII byte counts are exercised");
+    assert.equal(JSON.stringify(indexEvidence).includes(text), false, "raw HTML is not added to the response");
+    hashes.push(indexEvidence.responseTextSha256);
+  }
+  assert.notEqual(hashes[0], hashes[1], "changing only unparsed text layout changes the decoded-text digest");
+
+  for (const [text, expectedStatus] of [["", "empty"], [" \r\n\t", "empty"], ["<html>開催情報未掲載</html>", "no-venues-parsed"]]) {
+    const result = await invoke({ date }, { body: text });
+    const { indexEvidence, ...legacy } = result.data;
+    assert.equal(result.status, 200);
+    assert.deepEqual(legacy, { ...legacyPayload, venueCount: 0, liveVenueCount: 0,
+      hasUpcomingRace: false, nextRace: null, venues: [], liveVenues: [] });
+    assert.equal(result.headers["Cache-Control"], cache);
+    assert.deepEqual(indexEvidence, { version: "schedule-index-evidence-v1", status: expectedStatus,
+      requestedUrl: indexUrl, requestedDate: date, fetchedAt,
+      responseTextSha256: createHash("sha256").update(text, "utf8").digest("hex"),
+      responseTextUtf8Bytes: Buffer.byteLength(text, "utf8"), parsedVenueCodes: [],
+      unknownVenueCodes: codes, venueUniverseStatus: "unverified" });
+    assert.deepEqual(result.urls, [indexUrl]); assert.equal(result.calls, 1); assert.equal(result.bodyCalls, 1);
+  }
+
+  const single = await invoke({ date, jcd: "03" }, {
+    body: "締切予定時刻 12:45 13:00 13:15 13:30 13:45 14:00 14:15 14:30 14:45 15:00 15:15 15:30"
+  });
+  assert.equal(single.status, 200); assert.equal(single.data.ok, true);
+  assert.equal(single.data.selectedVenue.jcd, "03"); assert.equal(single.data.selectedVenue.scheduleAvailable, true);
+  assert.equal(single.data.selectedVenue.races.length, 12);
+  assert.equal(Object.hasOwn(single.data, "indexEvidence"), false, "a venue-only request did not acquire an index");
+  assert.deepEqual(single.urls, ["https://www.boatrace.jp/owpc/pc/race/racelist?rno=1&jcd=03&hd=" + date]);
+  assert.equal(single.calls, 1); assert.equal(single.bodyCalls, 1);
+
+  for (const [query, error] of [[{ date: "bad" }, "dateはYYYYMMDD形式で指定してください"],
+    [{ date, jcd: "25" }, "jcdは01〜24で指定してください"]]) {
+    const result = await invoke(query, {});
+    assert.equal(result.status, 400); assert.deepEqual(result.data, { ok: false, error });
+    assert.equal(Object.hasOwn(result.data, "indexEvidence"), false); assert.equal(result.calls, 0);
+  }
+  for (const item of [
+    { error: new TypeError("fetch failed", { cause: { code: "ECONNRESET" } }), expected: "fetch failed [ECONNRESET]", bodyCalls: 0 },
+    { httpStatus: 503, expected: "公式情報取得失敗: 503", bodyCalls: 0 },
+    { bodyError: new TypeError("fetch failed", { cause: { code: "ECONNRESET" } }), expected: "fetch failed [ECONNRESET]", bodyCalls: 1 }
+  ]) {
+    const result = await invoke({ date }, item);
+    assert.equal(result.status, 500); assert.equal(result.data.ok, false); assert.equal(result.data.error, item.expected);
+    assert.equal(Object.hasOwn(result.data, "indexEvidence"), false, "failed acquisition cannot fabricate evidence");
+    assert.deepEqual(result.urls, [indexUrl]); assert.equal(result.calls, 1); assert.equal(result.bodyCalls, item.bodyCalls);
+  }
+  console.log("schedule index evidence tests passed (one integrated mock scenario)");
+}
+
+checkFetchDiagnostics().then(checkIndexEvidence).then(() => console.log("schedule parser tests passed")).catch(error => {
   console.error(error); process.exitCode = 1;
 });
