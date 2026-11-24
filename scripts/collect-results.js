@@ -224,6 +224,18 @@ function mergeOfficialResults(
       "既存結果と再取得結果の日付が一致しません"
     );
   }
+  for (const document of [previous, next]) {
+    const date = String(document.date || "");
+    if (
+      date &&
+      Array.isArray(document.races) &&
+      document.races.some(race => String(race?.date || date) !== date)
+    ) {
+      throw new Error(
+        "公式結果の行日付が文書の日付と一致しません"
+      );
+    }
+  }
   const raceMap =
     new Map();
 
