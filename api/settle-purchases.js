@@ -41,7 +41,11 @@ async function fetchResult(raceKey, options = {}) {
     { signal: AbortSignal.timeout(15000) }
   );
   if (!response.ok) throw new Error(`公式結果取得失敗: ${response.status}`);
-  return response.json();
+  const result = await response.json();
+  if (result?.date !== date || result?.jcd !== jcd || result?.raceNo !== Number(raceNo)) {
+    throw new Error("公式結果のレースIDが要求と一致しません");
+  }
+  return result;
 }
 
 async function handler(req, res, dependencies = {}) {
