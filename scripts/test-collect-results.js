@@ -846,7 +846,110 @@ function testRowDateMismatchStopsBeforeSaving() {
   }
 }
 
-testResultUrlFailurePreservesKnownResult().then(testUnresolvedRefreshPreservesKnownVoid).then(testMismatchedDocumentDatesDoNotOverwriteSavedResults).then(testRowDateMismatchStopsBeforeSaving).then(() => {
+function testConflictingSourcesStopBeforeSaving() {
+  const date = "20990108";
+  const saved = mergeOfficialResults(null, {
+    schemaVersion: 1, source: "boatrace-official", date,
+    collectedAt: "2099-01-08T03:00:00.000Z",
+    venues: [{ jcd: "01", place: "合成場" }],
+    races: [
+      { ...race("01", 1, { resultAvailable: true, trifecta: { combination: "1-2-3", payout: 1230 } }), date },
+      { ...race("01", 2, { status: "void", void: true, trifecta: null }), date }
+    ]
+  });
+  const refreshed = {
+    ...saved, collectedAt: "2099-01-08T03:15:00.000Z",
+    races: [{ ...saved.races[0], trifecta: { combination: "2-1-3", payout: 4320 } }]
+  };
+  function freeze(value) {
+    if (value && typeof value === "object") {
+      Object.values(value).forEach(freeze);
+      Object.freeze(value);
+    }
+    return value;
+  }
+  function withSource(document, level, source) {
+    return level === "document" ? { ...document, source } : {
+      ...document, races: document.races.map((item, index) => index === 0 ? { ...item, source } : item)
+    };
+  }
+  freeze(saved);
+  freeze(refreshed);
+  const savedBytes = JSON.stringify(saved);
+  const refreshedBytes = JSON.stringify(refreshed);
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), "collect-results-source-conflict-"));
+  const output = path.join(directory, `${date}.json`);
+  try {
+    for (const location of ["collected", "saved"]) {
+      for (const level of ["document", "row"]) {
+        const prior = freeze(location === "saved" ? withSource(saved, level, "synthetic-other") : saved);
+        const next = freeze(location === "collected" ? withSource(refreshed, level, "synthetic-other") : refreshed);
+        const priorBytes = JSON.stringify(prior);
+        const nextBytes = JSON.stringify(next);
+        writeJsonAtomic(output, prior);
+        const before = fs.readFileSync(output);
+        const loaded = freeze(readExistingResults(output));
+        const loadedBytes = JSON.stringify(loaded);
+        let error;
+        let result;
+        let writes = 0;
+        try {
+          // Match the collector's load -> merge -> atomic save boundary.
+          result = mergeOfficialResults(loaded, next);
+          writes += 1;
+          writeJsonAtomic(output, result);
+        } catch (caught) {
+          error = caught;
+        }
+        assert.ok(error, `${location}/${level}: conflicting sources must stop before save; observed ${JSON.stringify({
+          source: result?.source, rowSources: result?.races.map(item => item.source), writes,
+          savedBytesChanged: !fs.readFileSync(output).equals(before)
+        })}`);
+        assert.equal(error.message, "公式結果の出典がboatrace-officialと一致しません");
+        assert.equal(writes, 0);
+        assert.deepEqual(fs.readFileSync(output), before, "keep the complete UTF-8 file bytes when rejecting conflicting sources");
+        assert.deepEqual(fs.readdirSync(directory), [`${date}.json`], "rejection leaves no temporary files");
+        assert.equal(JSON.stringify(loaded), loadedBytes);
+        assert.equal(JSON.stringify(prior), priorBytes);
+        assert.equal(JSON.stringify(next), nextBytes);
+      }
+    }
+    const corrected = mergeOfficialResults(saved, refreshed);
+    assert.equal(corrected.source, "boatrace-official");
+    assert.equal(corrected.races[0].trifecta.payout, 4320, "same-day official correction remains accepted");
+    assert.deepEqual(corrected.races[1], saved.races[1], "partial refresh retains the known official void row");
+    assert.deepEqual({
+      completed: corrected.completedRaces, void: corrected.voidRaces, resolved: corrected.resolvedRaces,
+      pending: corrected.pendingRaces, failed: corrected.failedRaces, complete: corrected.complete
+    }, { completed: 1, void: 1, resolved: 2, pending: 0, failed: 0, complete: true });
+    writeJsonAtomic(output, corrected);
+    assert.deepEqual(readExistingResults(output), JSON.parse(JSON.stringify(corrected)));
+    for (const source of [undefined, null, "", 0, false]) {
+      const legacy = freeze({
+        ...saved, source, races: saved.races.map(item => ({ ...item, source }))
+      });
+      const refresh = freeze({
+        ...refreshed, source, races: refreshed.races.map(item => ({ ...item, source }))
+      });
+      const legacyBytes = JSON.stringify(legacy);
+      const refreshBytes = JSON.stringify(refresh);
+      for (const previous of [null, legacy]) {
+        const compatible = mergeOfficialResults(previous, refresh);
+        assert.equal(compatible.source, "boatrace-official", "legacy falsey document source keeps the official default");
+        assert.equal(compatible.races[0].source, source, "legacy falsey row source remains compatible");
+        assert.equal(compatible.races[0].trifecta.payout, 4320);
+      }
+      assert.equal(JSON.stringify(legacy), legacyBytes);
+      assert.equal(JSON.stringify(refresh), refreshBytes);
+    }
+    assert.equal(JSON.stringify(saved), savedBytes);
+    assert.equal(JSON.stringify(refreshed), refreshedBytes);
+  } finally {
+    fs.rmSync(directory, { recursive: true, force: true });
+  }
+}
+
+testResultUrlFailurePreservesKnownResult().then(testUnresolvedRefreshPreservesKnownVoid).then(testMismatchedDocumentDatesDoNotOverwriteSavedResults).then(testRowDateMismatchStopsBeforeSaving).then(testConflictingSourcesStopBeforeSaving).then(() => {
   console.log(
     "公式結果の部分取得保持・不成立分類テスト: 合格"
   );
