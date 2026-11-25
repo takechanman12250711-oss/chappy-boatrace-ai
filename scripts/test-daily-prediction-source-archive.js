@@ -1210,6 +1210,217 @@ try {
   console.log("read-only load-performance index fixtures: passed (4 dates, 4 retained arrays, 8 negative gates)");
 } finally { fs.rmSync(indexRoot, { recursive: true, force: true }); }
 
+// An explicit result-matching baseline protects inputs before archive/stage.
+// These are independent synthetic snapshots, never historical repository data.
+function preservationPayload(date) {
+  const prediction = ticket => ({
+    practicalTickets: [{ ticket }, { ticket: "1-3-4" }],
+    result: { evidence: "original prediction evidence" }
+  });
+  return {
+    schemaVersion: 3,
+    date,
+    updatedAt: "2026-08-19T01:00:00.000Z",
+    runs: [{ runKey: "run-1", result: { original: true } }],
+    predictions: [
+      { raceKey: `${date}-01-1`, prediction: prediction("1-2-3") },
+      { raceKey: `${date}-01-2`, prediction: prediction("2-1-3") }
+    ],
+    verificationPredictions: [{
+      recordKey: "verification-1", raceKey: `${date}-01-1`,
+      selection: { score: 75 }, prediction: prediction("1-2-3")
+    }, {
+      recordKey: "verification-2", raceKey: `${date}-01-1`,
+      selection: { score: 68 }, prediction: prediction("2-1-3")
+    }],
+    shadowV2Predictions: [{
+      recordKey: "shadow-1", raceKey: `${date}-01-1`,
+      result: { original: true }, prediction: prediction("3-1-2")
+    }]
+  };
+}
+
+function preservationSnapshot(rootDirectory) {
+  const entries = [];
+  function visit(directory) {
+    for (const name of fs.readdirSync(directory).sort()) {
+      const file = path.join(directory, name);
+      if (fs.statSync(file).isDirectory()) visit(file);
+      else entries.push([
+        path.relative(rootDirectory, file),
+        fs.readFileSync(file).toString("base64")
+      ]);
+    }
+  }
+  visit(archiveApi.predictionDirectory(rootDirectory));
+  return { entries, stage: git(rootDirectory, ["diff", "--cached", "--binary"]) };
+}
+
+let preservationCases = 0;
+function withPreservationFixture(payloads, check) {
+  const rootDirectory = fs.mkdtempSync(path.join(os.tmpdir(), "chappy-source-baseline-"));
+  try {
+    git(rootDirectory, ["init", "-b", "main"]);
+    git(rootDirectory, ["config", "user.name", "preservation-test"]);
+    git(rootDirectory, ["config", "user.email", "preservation-test@example.invalid"]);
+    for (const payload of payloads) {
+      const file = archiveApi.sourcePathFor(rootDirectory, payload.date);
+      fs.mkdirSync(path.dirname(file), { recursive: true });
+      fs.writeFileSync(file, `${JSON.stringify(payload)}\n`);
+      archiveApi.archivePredictionSource({
+        rootDirectory, date: payload.date, rawSaveLimitBytes: 1
+      });
+    }
+    git(rootDirectory, ["add", "."]);
+    git(rootDirectory, ["commit", "-m", "synthetic baseline"]);
+    const marker = path.join(archiveApi.predictionDirectory(rootDirectory), "summaries", "marker.json");
+    fs.mkdirSync(path.dirname(marker), { recursive: true });
+    fs.writeFileSync(marker, '{"preexistingStage":true}\n');
+    git(rootDirectory, ["add", "."]);
+    check(rootDirectory);
+    preservationCases += 1;
+  } finally {
+    fs.rmSync(rootDirectory, { recursive: true, force: true });
+  }
+}
+
+const preservationDate = "20260819";
+const preservationBefore = preservationPayload(preservationDate);
+const rejectedChanges = [
+  ["ticket", value => { value.predictions[0].prediction.practicalTickets[0].ticket = "1-3-2"; }],
+  ["ticket order", value => value.predictions[0].prediction.practicalTickets.reverse()],
+  ["row order", value => value.predictions.reverse()],
+  ["row missing", value => value.predictions.pop()],
+  ["row duplicated", value => value.predictions.push(structuredClone(value.predictions[0]))],
+  ["recordKey missing", value => { delete value.verificationPredictions[0].recordKey; }],
+  ["recordKey duplicated", value => { value.verificationPredictions[1].recordKey = "verification-1"; }],
+  ["raceKey changed", value => { value.predictions[0].raceKey = `${preservationDate}-01-9`; }],
+  ["array missing", value => { delete value.shadowV2Predictions; }],
+  ["array type changed", value => { value.verificationPredictions = {}; }],
+  ["nested prediction result", value => { value.predictions[0].prediction.result.evidence = "changed"; }],
+  ["run result", value => { value.runs[0].result.original = false; }],
+  ["shadow result", value => { value.shadowV2Predictions[0].result.original = false; }],
+  ["unknown result field", value => { value.resultUnexpected = "not an allowed annotation"; }],
+  ["original metadata", value => { value.updatedAt = "2026-08-19T02:00:00.000Z"; }]
+];
+for (const [name, change] of rejectedChanges) {
+  withPreservationFixture([preservationBefore], rootDirectory => {
+    const after = structuredClone(preservationBefore);
+    change(after);
+    fs.writeFileSync(archiveApi.sourcePathFor(rootDirectory, preservationDate), `${JSON.stringify(after)}\n`);
+    const beforeSave = preservationSnapshot(rootDirectory);
+    const progress = [];
+    assert.throws(() => preparePredictionGitSave({
+      rootDirectory, date: preservationDate, rawSaveLimitBytes: 1,
+      sourceBaselines: { [preservationDate]: structuredClone(preservationBefore) },
+      onProgress: row => progress.push(row)
+    }), /結果照合前後の予想入力/, name);
+    assert.deepEqual(preservationSnapshot(rootDirectory), beforeSave,
+      `${name}: reject before archive/meta/raw/stage changes`);
+    assert.ok(progress.every(row => row.phase === "selection"),
+      `${name}: reject before the first archive boundary`);
+  });
+}
+
+withPreservationFixture([preservationBefore], rootDirectory => {
+  const after = structuredClone(preservationBefore);
+  after.resultSummary = { settledCount: 2 };
+  after.verificationResultSummary = { settledCount: 2 };
+  after.resultsMatchedAt = "2026-08-19T03:00:00.000Z";
+  after.predictions.forEach(row => { row.result = { settled: true }; });
+  after.verificationPredictions.forEach(row => { row.result = { settled: true }; });
+  const raw = `${JSON.stringify(Object.fromEntries(Object.entries(after).reverse()), null, 2)}\n`;
+  fs.writeFileSync(archiveApi.sourcePathFor(rootDirectory, preservationDate), raw);
+  preparePredictionGitSave({
+    rootDirectory, date: preservationDate, rawSaveLimitBytes: 1,
+    sourceBaselines: { [preservationDate]: structuredClone(preservationBefore) }
+  });
+  assert.equal(archiveApi.readPredictionSourceArchive({ rootDirectory, date: preservationDate }).raw.toString(), raw,
+    "allowed result annotations/format/object-key order preserve every archived input byte");
+});
+
+// Missing legacy match arrays become empty only for the two arrays match writes.
+const legacyBefore = { date: preservationDate, predictions: [{ raceKey: `${preservationDate}-01-1` }] };
+withPreservationFixture([legacyBefore], rootDirectory => {
+  const after = { ...structuredClone(legacyBefore), verificationPredictions: [] };
+  fs.writeFileSync(archiveApi.sourcePathFor(rootDirectory, preservationDate), JSON.stringify(after));
+  preparePredictionGitSave({ rootDirectory, date: preservationDate, rawSaveLimitBytes: 1,
+    sourceBaselines: { [preservationDate]: structuredClone(legacyBefore) } });
+});
+const absentMatchLists = { date: preservationDate };
+withPreservationFixture([absentMatchLists], rootDirectory => {
+  fs.writeFileSync(archiveApi.sourcePathFor(rootDirectory, preservationDate), JSON.stringify({
+    ...absentMatchLists, predictions: [], verificationPredictions: []
+  }));
+  preparePredictionGitSave({ rootDirectory, date: preservationDate, rawSaveLimitBytes: 1,
+    sourceBaselines: { [preservationDate]: structuredClone(absentMatchLists) } });
+});
+const historicalDuplicate = structuredClone(preservationBefore);
+historicalDuplicate.verificationPredictions[1] = structuredClone(historicalDuplicate.verificationPredictions[0]);
+withPreservationFixture([historicalDuplicate], rootDirectory => {
+  preparePredictionGitSave({ rootDirectory, date: preservationDate, rawSaveLimitBytes: 1,
+    sourceBaselines: { [preservationDate]: structuredClone(historicalDuplicate) } });
+});
+
+for (const [name, baseline, alter] of [
+  ["missing baseline", {}, () => {}],
+  ["null baseline map", null, () => {}],
+  ["array baseline map", [], () => {}],
+  ["null daily baseline", { [preservationDate]: null }, () => {}],
+  ["missing source", { [preservationDate]: preservationBefore }, file => fs.unlinkSync(file)],
+  ["invalid source JSON", { [preservationDate]: preservationBefore }, file => fs.writeFileSync(file, "invalid JSON")],
+  ["legacy null is not empty", { [preservationDate]: { ...legacyBefore, verificationPredictions: null } }, file =>
+    fs.writeFileSync(file, JSON.stringify({ ...legacyBefore, verificationPredictions: [] }))],
+  ["runs absence is not empty", { [preservationDate]: legacyBefore }, file =>
+    fs.writeFileSync(file, JSON.stringify({ ...legacyBefore, runs: [] }))],
+  ["shadow absence is not empty", { [preservationDate]: legacyBefore }, file =>
+    fs.writeFileSync(file, JSON.stringify({ ...legacyBefore, shadowV2Predictions: [] }))]
+]) {
+  withPreservationFixture([preservationBefore], rootDirectory => {
+    alter(archiveApi.sourcePathFor(rootDirectory, preservationDate));
+    const beforeSave = preservationSnapshot(rootDirectory);
+    assert.throws(() => preparePredictionGitSave({ rootDirectory, date: preservationDate,
+      rawSaveLimitBytes: 1, sourceBaselines: baseline }), /予想入力|baseline|JSON|原本/, name);
+    assert.deepEqual(preservationSnapshot(rootDirectory), beforeSave, `${name}: no write/stage/cleanup`);
+  });
+}
+
+withPreservationFixture([preservationBefore], rootDirectory => {
+  const beforeSave = preservationSnapshot(rootDirectory);
+  assert.throws(() => preparePredictionGitSave({ rootDirectory, all: true,
+    sourceBaselines: new Date("2026-08-19T01:00:00Z") }), /baselineが不正/,
+  "invalid baseline map cannot bypass validation when no daily sources changed");
+  assert.deepEqual(preservationSnapshot(rootDirectory), beforeSave);
+});
+
+// Validate every selected day before archiving even the first valid day.
+const secondDate = "20260820";
+const secondBefore = preservationPayload(secondDate);
+withPreservationFixture([preservationBefore, secondBefore], rootDirectory => {
+  const firstAfter = { ...structuredClone(preservationBefore), resultSummary: { settledCount: 1 } };
+  const secondAfter = structuredClone(secondBefore);
+  secondAfter.predictions[0].prediction.practicalTickets[0].ticket = "4-5-6";
+  for (const value of [firstAfter, secondAfter]) {
+    fs.writeFileSync(archiveApi.sourcePathFor(rootDirectory, value.date), JSON.stringify(value));
+  }
+  const beforeSave = preservationSnapshot(rootDirectory);
+  assert.throws(() => preparePredictionGitSave({ rootDirectory, all: true, rawSaveLimitBytes: 1,
+    sourceBaselines: { [preservationDate]: structuredClone(preservationBefore), [secondDate]: structuredClone(secondBefore) }
+  }), /結果照合前後の予想入力/);
+  assert.deepEqual(preservationSnapshot(rootDirectory), beforeSave, "second-day mismatch preserves both prior archives and the entire prepared stage");
+});
+
+withPreservationFixture([preservationBefore], rootDirectory => {
+  const after = structuredClone(preservationBefore);
+  after.predictions[0].prediction.practicalTickets[0].ticket = "4-5-6";
+  const raw = JSON.stringify(after);
+  fs.writeFileSync(archiveApi.sourcePathFor(rootDirectory, preservationDate), raw);
+  preparePredictionGitSave({ rootDirectory, date: preservationDate, rawSaveLimitBytes: 1 });
+  assert.equal(archiveApi.readPredictionSourceArchive({ rootDirectory, date: preservationDate }).raw.toString(), raw,
+    "without an explicit result-matching baseline the existing caller behavior is unchanged");
+});
+console.log(`prediction source baseline fixtures: passed (${preservationCases} synthetic save-boundary cases)`);
+
 console.log(
   "日次予想原本archive・Git保存テスト: 合格"
 );

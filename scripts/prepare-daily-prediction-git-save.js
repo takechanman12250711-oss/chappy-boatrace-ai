@@ -2,6 +2,7 @@
 
 const fs = require("node:fs");
 const path = require("node:path");
+const { isDeepStrictEqual } = require("node:util");
 const {
   execFileSync,
   spawnSync
@@ -106,6 +107,43 @@ function outputLines(value) {
     .split(/\r?\n/)
     .map(line => line.trim())
     .filter(Boolean);
+}
+
+function predictionInputView(source, date) {
+  if (
+    !source || typeof source !== "object" || Array.isArray(source) ||
+    ![Object.prototype, null].includes(Object.getPrototypeOf(source))
+  ) {
+    throw new Error(`比較する日次予想baseline/原本が不正です：${date}`);
+  }
+  const input = Object.fromEntries(Object.entries(source).filter(([key]) =>
+    !["resultSummary", "verificationResultSummary", "resultsMatchedAt"].includes(key)
+  ));
+  for (const name of ["predictions", "verificationPredictions"]) {
+    if (!Object.hasOwn(source, name)) {
+      // matchPredictions materializes only these two missing legacy lists.
+      input[name] = [];
+    } else if (Array.isArray(source[name])) {
+      input[name] = source[name].map(row => {
+        if (
+          !row || typeof row !== "object" || Array.isArray(row) ||
+          ![Object.prototype, null].includes(Object.getPrototypeOf(row))
+        ) return row;
+        return Object.fromEntries(Object.entries(row).filter(([key]) => key !== "result"));
+      });
+    }
+  }
+  return input;
+}
+
+// Compare with a caller-owned, independent snapshot captured before matching.
+// This proves preservation relative to that baseline, not its historical validity.
+function assertPredictionSourcePreserved({ before, after, date }) {
+  if (!isDeepStrictEqual(predictionInputView(before, date), predictionInputView(after, date))) {
+    // Do not expose original tickets or a full JSON diff in operational logs.
+    throw new Error(`結果照合前後の予想入力が変わりました：${date}`);
+  }
+  return { ok: true, date };
 }
 
 function modifiedPredictionSourceDates(
@@ -317,7 +355,8 @@ function preparePredictionGitSave({
   now = new Date(),
   rawSaveLimitBytes =
     rawSaveLimitFromEnv(env),
-  onProgress = null
+  onProgress = null,
+  sourceBaselines
 } = {}) {
   const startedAt = process.hrtime.bigint();
   const progress = (phase, status, details = {}) => {
@@ -345,6 +384,36 @@ function preparePredictionGitSave({
         })
       ];
   progress("selection", "completed", { count: dates.length });
+  // Opt-in scope: selected expanded daily raw sources only. Archive/meta-only
+  // staged edits are outside this comparison; existing CLI calls do not opt in.
+  if (sourceBaselines !== undefined) {
+    if (
+      !sourceBaselines || typeof sourceBaselines !== "object" || Array.isArray(sourceBaselines) ||
+      ![Object.prototype, null].includes(Object.getPrototypeOf(sourceBaselines))
+    ) {
+      throw new Error("日次予想の比較baselineが不正です");
+    }
+    // Check every selected day before any archive write, Git stage or cleanup.
+    for (const date of dates) {
+      const targetDate = archiveApi.normalizeDate(date);
+      if (!Object.hasOwn(sourceBaselines, targetDate)) {
+        throw new Error(`日次予想の比較baselineがありません：${targetDate}`);
+      }
+      let raw;
+      try {
+        raw = fs.readFileSync(archiveApi.sourcePathFor(rootDirectory, targetDate), "utf8");
+      } catch {
+        throw new Error(`比較する日次予想原本を読めません：${targetDate}`);
+      }
+      let after;
+      try {
+        after = JSON.parse(raw);
+      } catch {
+        throw new Error(`比較する日次予想原本JSONが不正です：${targetDate}`);
+      }
+      assertPredictionSourcePreserved({ before: sourceBaselines[targetDate], after, date: targetDate });
+    }
+  }
   const archiveResults = dates.map(targetDate => {
       progress("archive", "started", { date: targetDate });
       const result = archiveApi.archivePredictionSource({
@@ -514,6 +583,7 @@ module.exports = {
   rawSaveLimitFromEnv,
   datesFromPaths,
   outputLines,
+  assertPredictionSourcePreserved,
   modifiedPredictionSourceDates,
   verifyPreparedPredictionGitSave,
   cleanupRestoredPredictionSources,
