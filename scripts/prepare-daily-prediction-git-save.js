@@ -2,6 +2,8 @@
 
 const fs = require("node:fs");
 const path = require("node:path");
+const { isDeepStrictEqual } = require("node:util");
+const { createHash } = require("node:crypto");
 const {
   execFileSync,
   spawnSync
@@ -106,6 +108,149 @@ function outputLines(value) {
     .split(/\r?\n/)
     .map(line => line.trim())
     .filter(Boolean);
+}
+
+const MATCH_RESULT_ROOT_FIELDS = Object.freeze([
+  "resultSummary", "verificationResultSummary", "resultsMatchedAt"
+]);
+const MATCH_RESULT_ARRAY_FIELDS = Object.freeze(["predictions", "verificationPredictions"]);
+const INPUT_BASELINE_VERSION = "prediction-input-baseline-v1";
+
+function isPlainObject(value) {
+  return value !== null && typeof value === "object" && !Array.isArray(value) &&
+    [Object.prototype, null].includes(Object.getPrototypeOf(value));
+}
+
+function predictionInputView(source, date) {
+  if (!isPlainObject(source)) {
+    throw new Error(`比較する日次予想baseline/原本が不正です：${date}`);
+  }
+  const input = Object.fromEntries(Object.entries(source).filter(([key]) =>
+    !MATCH_RESULT_ROOT_FIELDS.includes(key)
+  ));
+  for (const name of MATCH_RESULT_ARRAY_FIELDS) {
+    if (!Object.hasOwn(source, name)) {
+      // matchPredictions materializes only these two missing legacy lists.
+      input[name] = [];
+    } else if (Array.isArray(source[name])) {
+      input[name] = source[name].map(row => {
+        if (
+          !row || typeof row !== "object" || Array.isArray(row) ||
+          ![Object.prototype, null].includes(Object.getPrototypeOf(row))
+        ) return row;
+        return Object.fromEntries(Object.entries(row).filter(([key]) => key !== "result"));
+      });
+    }
+  }
+  return input;
+}
+
+// Capture caller-supplied, parsed JSON before matching. The returned small,
+// immutable digest retains no source references. This is not provenance or
+// freshness proof, and does not validate historical duplicates or identities.
+// Hash incrementally: no whole daily clone, projection or canonical JSON text.
+function capturePredictionInputBaseline({ source, date }) {
+  const targetDate = archiveApi.normalizeDate(date);
+  const invalid = () => new Error(`比較する日次予想snapshot入力がJSON形式ではありません：${targetDate}`);
+  if (!isPlainObject(source)) throw invalid();
+  const hash = createHash("sha256");
+  hash.update(`${INPUT_BASELINE_VERSION};${targetDate};`);
+  const ancestors = new Set();
+  function string(value) {
+    // Length is in UTF-16 code units; raw UTF-16LE chunks distinguish lone
+    // surrogates from replacement characters, including at chunk boundaries.
+    hash.update(`s${value.length}:`);
+    for (let offset = 0; offset < value.length; offset += 4096) {
+      hash.update(Buffer.from(value.slice(offset, offset + 4096), "utf16le"));
+    }
+  }
+  function visit(value, context = "value") {
+    if (value === null) { hash.update("n;"); return; }
+    if (typeof value === "string") { string(value); return; }
+    if (typeof value === "boolean") { hash.update(value ? "t;" : "f;"); return; }
+    if (typeof value === "number") {
+      if (!Number.isFinite(value)) throw invalid();
+      hash.update(`d${Object.is(value, -0) ? "-0" : String(value)};`);
+      return;
+    }
+    if (typeof value !== "object" || ancestors.has(value) || Object.getOwnPropertySymbols(value).length) {
+      throw invalid();
+    }
+    ancestors.add(value);
+    try {
+      if (Array.isArray(value)) {
+        if (Object.getPrototypeOf(value) !== Array.prototype) throw invalid();
+        // Check extra enumerable properties without materializing all array keys.
+        for (const key in value) {
+          if (Object.hasOwn(value, key) &&
+            (!/^(0|[1-9]\d*)$/.test(key) || Number(key) >= value.length)) throw invalid();
+        }
+        hash.update(`a${value.length}:[`);
+        for (let index = 0; index < value.length; index += 1) {
+          const descriptor = Object.getOwnPropertyDescriptor(value, index);
+          if (!descriptor?.enumerable || !Object.hasOwn(descriptor, "value")) throw invalid();
+          visit(descriptor.value, context === "match-list" ? "match-row" : "value");
+        }
+        hash.update("]");
+        return;
+      }
+      if (!isPlainObject(value)) throw invalid();
+      let keys = Object.keys(value);
+      for (const key of keys) {
+        if (!Object.hasOwn(Object.getOwnPropertyDescriptor(value, key), "value")) throw invalid();
+      }
+      if (context === "root") {
+        keys = keys.filter(key => !MATCH_RESULT_ROOT_FIELDS.includes(key));
+        for (const name of MATCH_RESULT_ARRAY_FIELDS) {
+          if (!Object.hasOwn(value, name)) keys.push(name);
+        }
+      } else if (context === "match-row") {
+        keys = keys.filter(key => key !== "result");
+      }
+      keys.sort();
+      // The old projection normalizes only root/direct match-row prototypes.
+      const tag = context === "root" || context === "match-row" || Object.getPrototypeOf(value) !== null ? "o" : "p";
+      hash.update(`${tag}${keys.length}:{`);
+      for (const key of keys) {
+        string(key);
+        if (context === "root" && MATCH_RESULT_ARRAY_FIELDS.includes(key)) {
+          if (!Object.hasOwn(value, key)) hash.update("a0:[]");
+          else visit(value[key], "match-list");
+        } else visit(value[key]);
+      }
+      hash.update("}");
+    } finally {
+      ancestors.delete(value);
+    }
+  }
+  visit(source, "root");
+  return Object.freeze({ version: INPUT_BASELINE_VERSION, date: targetDate, sha256: hash.digest("hex") });
+}
+
+function assertPredictionInputBaselinePreserved({ snapshot, after, date }) {
+  const targetDate = archiveApi.normalizeDate(date);
+  if (!isPlainObject(snapshot) || Object.getOwnPropertySymbols(snapshot).length ||
+    Object.getOwnPropertyNames(snapshot).length !== 3 ||
+    ["version", "date", "sha256"].some(key =>
+      !Object.hasOwn(snapshot, key) || !Object.hasOwn(Object.getOwnPropertyDescriptor(snapshot, key), "value")) ||
+    snapshot.version !== INPUT_BASELINE_VERSION || snapshot.date !== targetDate ||
+    typeof snapshot.sha256 !== "string" || !/^[a-f0-9]{64}$/.test(snapshot.sha256)) {
+    throw new Error(`日次予想の比較snapshotが不正です：${targetDate}`);
+  }
+  if (capturePredictionInputBaseline({ source: after, date: targetDate }).sha256 !== snapshot.sha256) {
+    throw new Error(`結果照合前後の予想入力が変わりました：${targetDate}`);
+  }
+  return { ok: true, date: targetDate };
+}
+
+// Compare with a caller-owned, independent snapshot captured before matching.
+// This proves preservation relative to that baseline, not its historical validity.
+function assertPredictionSourcePreserved({ before, after, date }) {
+  if (!isDeepStrictEqual(predictionInputView(before, date), predictionInputView(after, date))) {
+    // Do not expose original tickets or a full JSON diff in operational logs.
+    throw new Error(`結果照合前後の予想入力が変わりました：${date}`);
+  }
+  return { ok: true, date };
 }
 
 function modifiedPredictionSourceDates(
@@ -317,7 +462,9 @@ function preparePredictionGitSave({
   now = new Date(),
   rawSaveLimitBytes =
     rawSaveLimitFromEnv(env),
-  onProgress = null
+  onProgress = null,
+  sourceBaselines,
+  sourceBaselineSnapshots
 } = {}) {
   const startedAt = process.hrtime.bigint();
   const progress = (phase, status, details = {}) => {
@@ -345,6 +492,41 @@ function preparePredictionGitSave({
         })
       ];
   progress("selection", "completed", { count: dates.length });
+  // Opt-in scope: selected expanded daily raw sources only. Archive/meta-only
+  // staged edits are outside this comparison; existing CLI calls do not opt in.
+  if (sourceBaselines !== undefined && sourceBaselineSnapshots !== undefined) {
+    throw new Error("日次予想の比較baselineとsnapshotは同時に指定できません");
+  }
+  if (sourceBaselines !== undefined || sourceBaselineSnapshots !== undefined) {
+    const baselines = sourceBaselineSnapshots === undefined ? sourceBaselines : sourceBaselineSnapshots;
+    if (!isPlainObject(baselines)) {
+      throw new Error("日次予想の比較baselineが不正です");
+    }
+    // Check every selected day before any archive write, Git stage or cleanup.
+    for (const date of dates) {
+      const targetDate = archiveApi.normalizeDate(date);
+      if (!Object.hasOwn(baselines, targetDate)) {
+        throw new Error(`日次予想の比較baselineがありません：${targetDate}`);
+      }
+      let raw;
+      try {
+        raw = fs.readFileSync(archiveApi.sourcePathFor(rootDirectory, targetDate), "utf8");
+      } catch {
+        throw new Error(`比較する日次予想原本を読めません：${targetDate}`);
+      }
+      let after;
+      try {
+        after = JSON.parse(raw);
+      } catch {
+        throw new Error(`比較する日次予想原本JSONが不正です：${targetDate}`);
+      }
+      if (sourceBaselineSnapshots === undefined) {
+        assertPredictionSourcePreserved({ before: baselines[targetDate], after, date: targetDate });
+      } else {
+        assertPredictionInputBaselinePreserved({ snapshot: baselines[targetDate], after, date: targetDate });
+      }
+    }
+  }
   const archiveResults = dates.map(targetDate => {
       progress("archive", "started", { date: targetDate });
       const result = archiveApi.archivePredictionSource({
@@ -442,7 +624,75 @@ function preparePredictionGitSave({
   };
 }
 
+// Explicit CLI transfer only: the caller must capture this map before matching.
+// The file is read-only and must stay outside the broad predictions Git stage.
+// This does not establish capture provenance, freshness or concurrent-writer safety.
+function cliBaselineSnapshots(
+  argv = process.argv.slice(2),
+  rootDirectory = process.cwd()
+) {
+  const flag = "--baseline-snapshots";
+  let inputPath;
+  for (let index = 0; index < argv.length; index += 1) {
+    const argument = argv[index];
+    if (argument !== flag && !argument.startsWith(flag + "=")) continue;
+    if (inputPath !== undefined) {
+      throw new Error("--baseline-snapshots は1回だけ指定してください");
+    }
+    const value = argument === flag ? argv[++index] : argument.slice(flag.length + 1);
+    if (typeof value !== "string" || !value.trim() ||
+      (argument === flag && value.startsWith("--"))) {
+      throw new Error("--baseline-snapshots に入力JSONファイルを指定してください");
+    }
+    inputPath = value;
+  }
+  if (inputPath === undefined) return undefined;
+  if (argv.includes("--verify-prepared") || argv.includes("--cleanup-restored")) {
+    throw new Error("--baseline-snapshots はverify-prepared/cleanup-restoredと併用できません");
+  }
+  const contained = (directory, file) => {
+    const relative = path.relative(directory, file);
+    return relative === "" || (relative !== ".." &&
+      !relative.startsWith(".." + path.sep) && !path.isAbsolute(relative));
+  };
+  const sourceDirectory = path.resolve(archiveApi.predictionDirectory(rootDirectory));
+  const file = path.resolve(rootDirectory, inputPath);
+  const unsafePath = () => new Error("snapshot入力ファイルは予想のGit保存範囲外に置いてください");
+  // A lexical in-tree symlink is itself staged even if its target is outside.
+  if (contained(sourceDirectory, file)) throw unsafePath();
+  let canonicalFile;
+  let canonicalSourceDirectory;
+  try {
+    canonicalFile = fs.realpathSync(file);
+    if (!fs.statSync(canonicalFile).isFile()) throw new Error("not a regular file");
+    canonicalSourceDirectory = fs.existsSync(sourceDirectory)
+      ? fs.realpathSync(sourceDirectory)
+      : path.join(fs.realpathSync(rootDirectory), "data", "predictions");
+  } catch {
+    throw new Error("snapshot入力ファイルを読めません");
+  }
+  // Also reject an outside file/directory alias resolving into predictions.
+  if (contained(canonicalSourceDirectory, canonicalFile)) throw unsafePath();
+  let raw;
+  try {
+    raw = fs.readFileSync(canonicalFile, "utf8");
+  } catch {
+    throw new Error("snapshot入力ファイルを読めません");
+  }
+  let snapshots;
+  try {
+    snapshots = JSON.parse(raw);
+  } catch {
+    // Do not expose parser snippets from a caller's input file.
+    throw new Error("snapshot入力JSONが不正です");
+  }
+  if (!isPlainObject(snapshots)) throw new Error("snapshot入力mapが不正です");
+  // Selected dates/snapshot fields are checked by the existing save preflight.
+  return snapshots;
+}
+
 function main() {
+  const sourceBaselineSnapshots = cliBaselineSnapshots();
   if (archiveApi.hasFlag("verify-prepared")) {
     verifyPreparedPredictionGitSave();
     console.log("検証済み予想のGit stageを確認（再圧縮なし）");
@@ -465,6 +715,7 @@ function main() {
   }
   const result = preparePredictionGitSave({
     all,
+    sourceBaselineSnapshots,
     onProgress: record => {
       // Synchronous stderr keeps a start visible before blocking Git/archive work.
       fs.writeSync(2, `${JSON.stringify(record)}\n`);
@@ -514,6 +765,9 @@ module.exports = {
   rawSaveLimitFromEnv,
   datesFromPaths,
   outputLines,
+  assertPredictionSourcePreserved,
+  capturePredictionInputBaseline,
+  assertPredictionInputBaselinePreserved,
   modifiedPredictionSourceDates,
   verifyPreparedPredictionGitSave,
   cleanupRestoredPredictionSources,
