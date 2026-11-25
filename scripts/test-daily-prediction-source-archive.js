@@ -19,6 +19,8 @@ const {
 );
 const {
   preparePredictionGitSave,
+  capturePredictionInputBaseline,
+  assertPredictionInputBaselinePreserved,
   cleanupRestoredPredictionSources,
   rawSaveLimitFromEnv
 } = require(
@@ -1420,6 +1422,178 @@ withPreservationFixture([preservationBefore], rootDirectory => {
     "without an explicit result-matching baseline the existing caller behavior is unchanged");
 });
 console.log(`prediction source baseline fixtures: passed (${preservationCases} synthetic save-boundary cases)`);
+
+// Capture before matching without retaining a mutable reference to the source.
+let captureCases = 0;
+let captureSaveCases = 0;
+function captureCase(check) { check(); captureCases += 1; }
+function withCaptureSaveFixture(payloads, check) {
+  withPreservationFixture(payloads, check);
+  captureSaveCases += 1;
+}
+const captureInput = source => capturePredictionInputBaseline({ source, date: preservationDate });
+withCaptureSaveFixture([preservationBefore], rootDirectory => {
+  const mutableBefore = structuredClone(preservationBefore);
+  const baseline = capturePredictionInputBaseline({ source: mutableBefore, date: preservationDate });
+  mutableBefore.predictions[0].prediction.practicalTickets[0].ticket = "4-5-6";
+  fs.writeFileSync(archiveApi.sourcePathFor(rootDirectory, preservationDate), JSON.stringify(mutableBefore));
+  const beforeSave = preservationSnapshot(rootDirectory);
+  assert.throws(() => preparePredictionGitSave({ rootDirectory, date: preservationDate,
+    rawSaveLimitBytes: 1, sourceBaselineSnapshots: { [preservationDate]: baseline }
+  }), /結果照合前後の予想入力/, "captured fingerprint detects later in-place changes to the same before reference");
+  assert.deepEqual(preservationSnapshot(rootDirectory), beforeSave, "captured mismatch stops before every save effect");
+});
+
+captureCase(() => {
+  const snapshot = captureInput(preservationBefore);
+  assert.equal(Object.isFrozen(snapshot), true);
+  assert.deepEqual(Object.keys(snapshot).sort(), ["date", "sha256", "version"]);
+  assert.equal(snapshot.date, preservationDate);
+  assert.match(snapshot.sha256, /^[a-f0-9]{64}$/);
+  assert.ok(JSON.stringify(snapshot).length < 200, "snapshot size does not grow with daily input");
+  assert.throws(() => { snapshot.sha256 = "0".repeat(64); }, TypeError);
+  assertPredictionInputBaselinePreserved({ snapshot: JSON.parse(JSON.stringify(snapshot)),
+    after: preservationBefore, date: preservationDate });
+});
+
+// Only small string chunks and per-object key sorting are needed by capture.
+captureCase(() => {
+  const source = { ...preservationBefore, text: `${"x".repeat(4095)}\ud83d\ude80${"y".repeat(4095)}\ud800` };
+  const originalStringify = JSON.stringify;
+  const originalClone = global.structuredClone;
+  try {
+    JSON.stringify = value => {
+      assert.ok(value === null || typeof value !== "object", "capture must not stringify whole objects or arrays");
+      return originalStringify(value);
+    };
+    global.structuredClone = () => { throw new Error("capture must not deep-clone daily input"); };
+    assert.match(captureInput(source).sha256, /^[a-f0-9]{64}$/);
+  } finally {
+    JSON.stringify = originalStringify;
+    global.structuredClone = originalClone;
+  }
+});
+
+const capturedBefore = captureInput(preservationBefore);
+for (const [name, change] of rejectedChanges) {
+  captureCase(() => {
+    const after = structuredClone(preservationBefore);
+    change(after);
+    assert.throws(() => assertPredictionInputBaselinePreserved({ snapshot: capturedBefore, after,
+      date: preservationDate }), /結果照合前後の予想入力/, `snapshot protects ${name}`);
+  });
+}
+
+withCaptureSaveFixture([preservationBefore], rootDirectory => {
+  const after = structuredClone(preservationBefore);
+  after.resultSummary = { settledCount: 2 };
+  after.verificationResultSummary = { settledCount: 2 };
+  after.resultsMatchedAt = "2026-08-19T03:00:00.000Z";
+  after.predictions.forEach(row => { row.result = { settled: true }; });
+  after.verificationPredictions.forEach(row => { row.result = { settled: true }; });
+  after.predictions[0].prediction = Object.fromEntries(Object.entries(after.predictions[0].prediction).reverse());
+  const raw = `${JSON.stringify(Object.fromEntries(Object.entries(after).reverse()), null, 2)}\n`;
+  fs.writeFileSync(archiveApi.sourcePathFor(rootDirectory, preservationDate), raw);
+  preparePredictionGitSave({ rootDirectory, date: preservationDate, rawSaveLimitBytes: 1,
+    sourceBaselineSnapshots: { [preservationDate]: JSON.parse(JSON.stringify(capturedBefore)) } });
+  assert.equal(archiveApi.readPredictionSourceArchive({ rootDirectory, date: preservationDate }).raw.toString(), raw,
+    "snapshot permits allowed annotations, formatting and object-key order while preserving archived bytes");
+});
+
+for (const [before, after] of [
+  [{ date: preservationDate }, { date: preservationDate, predictions: [], verificationPredictions: [] }],
+  [{ date: preservationDate, predictions: [], verificationPredictions: [] }, { date: preservationDate }],
+  [historicalDuplicate, structuredClone(historicalDuplicate)],
+  [{ predictions: [null, 7, "legacy", [{ result: "nested" }]], verificationPredictions: null },
+    { predictions: [null, 7, "legacy", [{ result: "nested" }]], verificationPredictions: null }],
+  [{ predictions: { wrongType: "historical" }, verificationPredictions: false },
+    { predictions: { wrongType: "historical" }, verificationPredictions: false }]
+]) {
+  captureCase(() => assertPredictionInputBaselinePreserved({ snapshot: captureInput(before), after, date: preservationDate }));
+}
+for (const [before, after] of [
+  [{ text: "\ud800" }, { text: "\ufffd" }],
+  [{ text: "\ud83d\ude80" }, { text: "\ud83d\ufffd" }],
+  [{ number: -0 }, { number: 0 }],
+  [{ a: "bc", d: "e" }, { a: "b", cd: "e" }],
+  [{ values: ["a", "b"] }, { values: ["a,b"] }],
+  [{ predictions: [[{ result: 1 }]] }, { predictions: [[{ result: 2 }]] }],
+  [{ predictions: null }, {}],
+  [{ nested: Object.create(null) }, { nested: {} }]
+]) {
+  captureCase(() => assert.notEqual(captureInput(before).sha256, captureInput(after).sha256,
+    "scalar types, framing, array-row boundaries, prototypes and null remain distinct"));
+}
+captureCase(() => {
+  const before = Object.assign(Object.create(null), { predictions: [Object.assign(Object.create(null), { raceKey: "legacy" })] });
+  assert.equal(captureInput(before).sha256, captureInput({ predictions: [{ raceKey: "legacy" }] }).sha256,
+    "only root and direct match-row prototypes are normalized like the existing projection");
+});
+
+for (const invalid of [
+  [], { payload: undefined }, { payload: () => {} }, { payload: 1n }, { payload: Infinity },
+  { payload: new Date() }, { payload: [,"hole"] }, { payload: Object.assign([], { extra: true }) },
+  { payload: { [Symbol("unsupported")]: true } },
+  { get payload() { throw new Error("capture must not invoke accessors"); } },
+  (() => { const source = {}; source.cycle = source; return source; })()
+]) {
+  captureCase(() => assert.throws(() => captureInput(invalid), /snapshot入力がJSON形式/));
+}
+
+withCaptureSaveFixture([preservationBefore], rootDirectory => {
+  const beforeSave = preservationSnapshot(rootDirectory);
+  const invalidSnapshots = [
+    null, [], {}, { ...capturedBefore, version: "future-version" },
+    { ...capturedBefore, date: secondDate }, { ...capturedBefore, sha256: "a".repeat(63) },
+    { ...capturedBefore, sha256: "Z".repeat(64) }, { ...capturedBefore, extra: "not a snapshot field" },
+    { date: preservationDate, sha256: capturedBefore.sha256,
+      get version() { throw new Error("snapshot getter must not execute"); } }
+  ];
+  for (const snapshot of invalidSnapshots) {
+    assert.throws(() => preparePredictionGitSave({ rootDirectory, date: preservationDate, rawSaveLimitBytes: 1,
+      sourceBaselineSnapshots: { [preservationDate]: snapshot } }), /比較snapshotが不正/);
+    assert.deepEqual(preservationSnapshot(rootDirectory), beforeSave, "invalid snapshot cannot change archive/raw/stage");
+    captureCases += 1;
+  }
+  for (const options of [
+    { sourceBaselineSnapshots: {} }, { sourceBaselineSnapshots: null },
+    { sourceBaselineSnapshots: [] },
+    { sourceBaselines: { [preservationDate]: preservationBefore }, sourceBaselineSnapshots: { [preservationDate]: capturedBefore } }
+  ]) {
+    assert.throws(() => preparePredictionGitSave({ rootDirectory, date: preservationDate, rawSaveLimitBytes: 1,
+      ...options }), /baseline|snapshot/);
+    assert.deepEqual(preservationSnapshot(rootDirectory), beforeSave);
+    captureCases += 1;
+  }
+  assert.throws(() => preparePredictionGitSave({ rootDirectory, all: true,
+    sourceBaselineSnapshots: new Date() }), /baselineが不正/,
+  "invalid snapshot map is rejected even without selected daily sources");
+  assert.deepEqual(preservationSnapshot(rootDirectory), beforeSave);
+  captureCases += 1;
+});
+
+withCaptureSaveFixture([preservationBefore, secondBefore], rootDirectory => {
+  const firstAfter = { ...structuredClone(preservationBefore), resultSummary: { settledCount: 1 } };
+  const secondAfter = structuredClone(secondBefore);
+  secondAfter.predictions[0].prediction.practicalTickets[0].ticket = "4-5-6";
+  for (const value of [firstAfter, secondAfter]) {
+    fs.writeFileSync(archiveApi.sourcePathFor(rootDirectory, value.date), JSON.stringify(value));
+  }
+  const beforeSave = preservationSnapshot(rootDirectory);
+  const secondSnapshot = capturePredictionInputBaseline({ source: secondBefore, date: secondDate });
+  for (const snapshot of [secondSnapshot, { ...secondSnapshot, date: preservationDate }]) {
+    const progress = [];
+    assert.throws(() => preparePredictionGitSave({ rootDirectory, all: true, rawSaveLimitBytes: 1,
+      sourceBaselineSnapshots: { [preservationDate]: capturedBefore, [secondDate]: snapshot },
+      onProgress: row => progress.push(row)
+    }), /予想入力|snapshot/);
+    assert.deepEqual(preservationSnapshot(rootDirectory), beforeSave,
+      "second-day invalid/mismatched snapshot leaves both days and the full stage unchanged");
+    assert.ok(progress.every(row => row.phase === "selection"));
+    captureCases += 1;
+  }
+});
+console.log(`prediction input capture fixtures: passed (${captureCases} contract cases, ${captureSaveCases} synthetic save-boundary fixtures)`);
 
 console.log(
   "日次予想原本archive・Git保存テスト: 合格"
