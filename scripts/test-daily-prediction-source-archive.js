@@ -6,7 +6,8 @@ const os = require("node:os");
 const path = require("node:path");
 const zlib = require("node:zlib");
 const {
-  execFileSync
+  execFileSync,
+  spawnSync
 } = require("node:child_process");
 const archiveApi = require(
   "./daily-prediction-source-archive"
@@ -599,16 +600,51 @@ try {
     "-c", "user.name=archive-test", "-c", "user.email=archive@example.invalid",
     "commit", "--allow-empty", "-qm", "CLI fixture"
   ]);
-  const runCli = () => execFileSync(process.execPath, [
+  const progressVersion = "daily-prediction-git-save-progress-v1";
+  const readProgress = result => {
+    const records = result.stderr.split(/\r?\n/)
+      .filter(line => line.startsWith(`{"version":"${progressVersion}"`))
+      .map(line => JSON.parse(line));
+    let previousElapsed = 0;
+    for (const record of records) {
+      assert.equal(record.version, progressVersion);
+      assert.ok(Number.isFinite(record.elapsedMs) && record.elapsedMs >= previousElapsed);
+      previousElapsed = record.elapsedMs;
+      assert.ok(Object.keys(record).every(key => [
+        "version", "phase", "status", "elapsedMs", "date", "count",
+        "resultStatus", "reused", "sourceBytes", "archiveBytes"
+      ].includes(key)), "progress contains only bounded diagnostics");
+    }
+    return records;
+  };
+  const phases = records => records.map(record => [record.phase, record.status]);
+  const completedPhases = [
+    ["selection", "started"], ["selection", "completed"],
+    ["archive", "started"], ["archive", "completed"],
+    ["stage", "started"], ["stage", "completed"],
+    ["cleanup", "started"], ["cleanup", "completed"]
+  ];
+  const runCli = (cwd = cliRoot) => spawnSync(process.execPath, [
     path.join(__dirname, "prepare-daily-prediction-git-save.js"), "--all"
   ], {
-    cwd: cliRoot,
+    cwd,
     encoding: "utf8",
     env: { ...process.env, DAILY_PREDICTION_RAW_SAVE_LIMIT_BYTES: "1024" }
   });
 
   fs.writeFileSync(sourcePath, raw);
-  const created = runCli();
+  const createdRun = runCli();
+  assert.equal(createdRun.status, 0, createdRun.stderr);
+  const createdProgress = readProgress(createdRun);
+  assert.deepEqual(phases(createdProgress), completedPhases,
+    "CLI exposes each completed boundary before returning its final summary");
+  assert.equal(createdProgress[1].count, 1);
+  assert.equal(createdProgress[2].date, date);
+  assert.equal(createdProgress[3].resultStatus, "archived");
+  assert.equal(createdProgress[3].reused, false);
+  assert.equal(createdProgress[3].sourceBytes, raw.length);
+  assert.equal(createdProgress[6].date, date);
+  const created = createdRun.stdout;
   assert.match(created, /日次予想原本を新規圧縮保存：20300101・2002 → \d+ bytes/);
   assert.doesNotMatch(created, /再利用/);
   const archiveBytes = fs.readFileSync(archivePath);
@@ -623,13 +659,89 @@ try {
   ]);
 
   fs.writeFileSync(sourcePath, raw);
-  const reused = runCli();
+  const reusedRun = runCli();
+  assert.equal(reusedRun.status, 0, reusedRun.stderr);
+  const reusedProgress = readProgress(reusedRun);
+  assert.deepEqual(phases(reusedProgress), completedPhases);
+  assert.equal(reusedProgress[3].reused, true);
+  const reused = reusedRun.stdout;
   assert.match(reused, /日次予想原本archiveを再利用：20300101・2002 → \d+ bytes/);
   assert.doesNotMatch(reused, /新規圧縮保存/);
   assert.deepEqual(fs.readFileSync(archivePath), archiveBytes);
   assert.deepEqual(fs.readFileSync(metadataPath), metadataBytes);
   assert.equal(git(cliRoot, ["ls-files", "-s"]), staged);
   assert.equal(fs.existsSync(sourcePath), false);
+  const emptyRun = runCli();
+  assert.equal(emptyRun.status, 0, emptyRun.stderr);
+  const emptyProgress = readProgress(emptyRun);
+  assert.deepEqual(phases(emptyProgress), [
+    ["selection", "started"], ["selection", "completed"],
+    ["stage", "started"], ["stage", "completed"]
+  ]);
+  assert.equal(emptyProgress[1].count, 0);
+  assert.equal(emptyRun.stdout, "変更された日次予想原本はありません\n");
+
+  const invalidPath = archiveApi.sourcePathFor(cliRoot, "20300102");
+  fs.writeFileSync(invalidPath, "invalid synthetic JSON");
+  const invalidRun = runCli();
+  assert.notEqual(invalidRun.status, 0);
+  assert.deepEqual(phases(readProgress(invalidRun)), [
+    ["selection", "started"], ["selection", "completed"], ["archive", "started"]
+  ], "failed archive has no completion or later stage events");
+  assert.equal(readProgress(invalidRun).at(-1).date, "20300102");
+  assert.equal(fs.readFileSync(invalidPath, "utf8"), "invalid synthetic JSON");
+  assert.equal(git(cliRoot, ["ls-files", "-s"]), staged);
+  fs.unlinkSync(invalidPath);
+
+  const smallPath = archiveApi.sourcePathFor(cliRoot, "20300103");
+  const smallRaw = "{\"date\":\"20300103\",\"predictions\":[]}\n";
+  fs.writeFileSync(smallPath, smallRaw);
+  const lockPath = path.join(cliRoot, ".git", "index.lock");
+  fs.writeFileSync(lockPath, "synthetic lock owned by this fixture\n");
+  let lockedRun;
+  try { lockedRun = runCli(); }
+  finally { fs.unlinkSync(lockPath); }
+  assert.notEqual(lockedRun.status, 0);
+  assert.match(lockedRun.stderr, /index\.lock/);
+  assert.deepEqual(phases(readProgress(lockedRun)), [
+    ["selection", "started"], ["selection", "completed"],
+    ["archive", "started"], ["archive", "completed"], ["stage", "started"]
+  ], "failed stage has no completion or cleanup events");
+  assert.equal(fs.readFileSync(smallPath, "utf8"), smallRaw);
+  assert.equal(git(cliRoot, ["ls-files", "-s"]), staged);
+
+  const outsideGit = fs.mkdtempSync(path.join(os.tmpdir(), "chappy-prepare-outside-git-"));
+  try {
+    const selectionRun = runCli(outsideGit);
+    assert.notEqual(selectionRun.status, 0);
+    assert.deepEqual(phases(readProgress(selectionRun)), [["selection", "started"]],
+      "failed Git selection emits no completion or subsequent phase");
+  } finally { fs.rmSync(outsideGit, { recursive: true, force: true }); }
+
+  const silentRun = spawnSync(process.execPath, ["-e",
+    `require(${JSON.stringify(path.join(__dirname, "prepare-daily-prediction-git-save.js"))})` +
+    `.preparePredictionGitSave({all:true,rawSaveLimitBytes:1024})`
+  ], { cwd: cliRoot, encoding: "utf8" });
+  assert.equal(silentRun.status, 0, silentRun.stderr);
+  assert.equal(silentRun.stdout, "");
+  assert.equal(silentRun.stderr, "", "library defaults to no progress output");
+  const stageBeforeObserver = git(cliRoot, ["ls-files", "-s"]);
+  const observed = [];
+  const observedResult = preparePredictionGitSave({
+    rootDirectory: cliRoot, all: true, rawSaveLimitBytes: 1024,
+    onProgress: record => observed.push(record)
+  });
+  assert.deepEqual(observedResult.dates, ["20300103"]);
+  assert.deepEqual(phases(observed), [
+    ["selection", "started"], ["selection", "completed"],
+    ["archive", "started"], ["archive", "completed"],
+    ["stage", "started"], ["stage", "completed"]
+  ]);
+  assert.equal(git(cliRoot, ["ls-files", "-s"]), stageBeforeObserver);
+  assert.equal(fs.readFileSync(smallPath, "utf8"), smallRaw);
+  assert.deepEqual(fs.readFileSync(archivePath), archiveBytes);
+  assert.deepEqual(fs.readFileSync(metadataPath), metadataBytes);
+  console.log("prepare progress fixtures: passed (stderr boundaries, failures, silent library, unchanged bytes/stage)");
   console.log("archive CLI fixtures: passed (new compression, reuse, unchanged bytes/stage)");
 } finally {
   fs.rmSync(cliRoot, { recursive: true, force: true });

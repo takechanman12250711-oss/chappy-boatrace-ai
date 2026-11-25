@@ -316,8 +316,22 @@ function preparePredictionGitSave({
   env = process.env,
   now = new Date(),
   rawSaveLimitBytes =
-    rawSaveLimitFromEnv(env)
+    rawSaveLimitFromEnv(env),
+  onProgress = null
 } = {}) {
+  const startedAt = process.hrtime.bigint();
+  const progress = (phase, status, details = {}) => {
+    if (typeof onProgress === "function") {
+      onProgress({
+        version: "daily-prediction-git-save-progress-v1",
+        phase,
+        status,
+        ...details,
+        elapsedMs: Number(process.hrtime.bigint() - startedAt) / 1e6
+      });
+    }
+  };
+  progress("selection", "started");
   const dates = all
     ? modifiedPredictionSourceDates(
         rootDirectory
@@ -330,14 +344,23 @@ function preparePredictionGitSave({
           now
         })
       ];
-  const archiveResults = dates.map(
-    targetDate =>
-      archiveApi.archivePredictionSource({
+  progress("selection", "completed", { count: dates.length });
+  const archiveResults = dates.map(targetDate => {
+      progress("archive", "started", { date: targetDate });
+      const result = archiveApi.archivePredictionSource({
         rootDirectory,
         date: targetDate,
         rawSaveLimitBytes
-      })
-  );
+      });
+      progress("archive", "completed", {
+        date: targetDate,
+        resultStatus: result.status,
+        reused: result.reused === true,
+        sourceBytes: result.sourceBytes,
+        archiveBytes: result.archiveBytes
+      });
+      return result;
+  });
   const archivedResults = archiveResults.filter(
     result => result.status === "archived"
   );
@@ -350,6 +373,7 @@ function preparePredictionGitSave({
     )
   );
 
+  progress("stage", "started", { count: dates.length });
   git(
     rootDirectory,
     [
@@ -363,9 +387,11 @@ function preparePredictionGitSave({
       )
     ]
   );
+  progress("stage", "completed", { count: dates.length });
 
   archivedResults
     .forEach(result => {
+      progress("cleanup", "started", { date: result.date });
       const rawPath = relativeGitPath(
         rootDirectory,
         result.sourcePath
@@ -395,6 +421,7 @@ function preparePredictionGitSave({
       ) {
         fs.unlinkSync(result.sourcePath);
       }
+      progress("cleanup", "completed", { date: result.date });
     });
 
   return {
@@ -437,7 +464,11 @@ function main() {
     return;
   }
   const result = preparePredictionGitSave({
-    all
+    all,
+    onProgress: record => {
+      // Synchronous stderr keeps a start visible before blocking Git/archive work.
+      fs.writeSync(2, `${JSON.stringify(record)}\n`);
+    }
   });
 
   if (!result.archiveResults.length) {
