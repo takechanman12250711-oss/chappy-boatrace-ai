@@ -376,6 +376,94 @@ async function checkResponseUrls() {
   console.log("schedule response URL tests passed (one integrated mock scenario)");
 }
 
-checkFetchDiagnostics().then(checkIndexEvidence).then(checkIndexLinkDates).then(checkResponseUrls).then(() => console.log("schedule parser tests passed")).catch(error => {
+// Unusable deadline slots remain unknown without shifting the known race slots.
+async function checkUnknownDeadlines() {
+  const { createHash } = require("node:crypto");
+  const originalFetch = global.fetch, RealDate = global.Date;
+  const date = "20990108", checkedAt = "2099-01-08T03:00:00.000Z";
+  const indexUrl = "https://www.boatrace.jp/owpc/pc/race/index?hd=" + date;
+  const venueUrl = "https://www.boatrace.jp/owpc/pc/race/racelist?rno=1&jcd=03&hd=" + date;
+  const times = ["11:45", "12:00", "12:15", "12:30", "12:45", "13:00", "13:15", "13:30", "13:45", "14:00", "14:15", "14:30"];
+  const partialTimes = times.map((time, index) => index === 5 ? "25:00" : time);
+  const badTimes = Array.from({ length: 12 }, (_, index) => ["25:00", "12:60", "99:99"][index % 3]);
+  const bodyFor = entries => "締切予定時刻 " + entries.join(" ");
+  const preparingBody = '<tbody><a href="/owpc/pc/race/racelist?hd=20990108&jcd=03&rno=1">出走表</a><span>発売準備中</span></tbody>';
+  const unknown = raceNo => ({ raceNo, deadline: "", deadlineAt: "", status: "unknown", selectable: false });
+  const normalRaces = times.map((deadline, index) => ({ raceNo: index + 1, deadline,
+    deadlineAt: "2099-01-08T" + deadline + ":00+09:00",
+    status: index < 2 ? "closed" : "before_deadline", selectable: index >= 2 }));
+  const partialRaces = normalRaces.map((race, index) => index === 5 ? unknown(6) : race);
+  const unknownRaces = Array.from({ length: 12 }, (_, index) => unknown(index + 1));
+  for (const time of ["25:00", "12:60", "99:99"]) {
+    assert.equal(Number.isNaN(RealDate.parse("2099-01-08T" + time + ":00+09:00")), true, "fixture timestamp must be unusable");
+  }
+  class FixtureDate extends RealDate {
+    constructor(...args) { super(...(args.length ? args : [checkedAt])); }
+    static now() { return RealDate.parse(checkedAt); }
+  }
+
+  async function invoke(query, replies) {
+    const calls = [], bodyReads = [], headers = {};
+    let status = 200, data;
+    global.Date = FixtureDate;
+    global.fetch = async (url, options) => {
+      const item = replies[calls.length]; calls.push(url);
+      assert.ok(item, "deadline interpretation must not add HTTP calls");
+      assert.equal(url, item.url); assert.ok(options.signal);
+      return { url, ok: true, status: 200, async text() { bodyReads.push(url); return item.body; } };
+    };
+    try {
+      const req = Object.freeze({ query: Object.freeze({ ...query }) });
+      await schedule(req, { setHeader(name, value) { headers[name] = value; },
+        status(value) { status = value; return this; }, json(value) { data = value; return value; } });
+      assert.deepEqual(req.query, query);
+      assert.equal(status, 200); assert.equal(data.ok, true);
+      assert.deepEqual(calls, replies.map(item => item.url)); assert.deepEqual(bodyReads, calls);
+      return { data, headers };
+    } finally { global.fetch = originalFetch; global.Date = RealDate; }
+  }
+
+  function checkDirect(result, races, complete, remainingRaces, next) {
+    assert.deepEqual(result.data, { ok: true, source: "boatrace-official", date, today: date, isToday: true,
+      checkedAt, venueCount: 1, liveVenueCount: remainingRaces ? 1 : 0,
+      hasUpcomingRace: Boolean(next), nextRace: next ? { jcd: "03", place: "江戸川", ...next } : null,
+      venues: [], liveVenues: [], selectedVenue: { jcd: "03", place: "江戸川", sourceUrl: venueUrl,
+        races, remainingRaces, scheduleAvailable: complete, error: "" }, warnings: [] });
+    assert.deepEqual(result.headers, { "Cache-Control": complete
+      ? "public, max-age=0, s-maxage=300, stale-while-revalidate=3600" : "private, no-store, max-age=0" });
+  }
+
+  const normal = await invoke({ date, jcd: "03" }, [{ url: venueUrl, body: bodyFor(times) }]);
+  checkDirect(normal, normalRaces, true, 10, normalRaces[2]);
+  const partial = await invoke({ date, jcd: "03" }, [{ url: venueUrl, body: bodyFor(partialTimes) }]);
+  assert.deepEqual(partial.data.selectedVenue.races[5], unknown(6), "an unusable deadline is unknown, never proved closed");
+  checkDirect(partial, partialRaces, false, 9, normalRaces[2]);
+  assert.deepEqual(partial.data.selectedVenue.races.slice(6), normalRaces.slice(6), "later race numbers and known deadlines must not shift");
+  const allUnknown = await invoke({ date, jcd: "03" }, [{ url: venueUrl, body: bodyFor(badTimes) }]);
+  checkDirect(allUnknown, unknownRaces, false, 0, null);
+  assert.equal(allUnknown.data.selectedVenue.races.filter(race => race.status === "closed").length, 0);
+
+  for (const [entries, next] of [[partialTimes, normalRaces[2]], [badTimes, null]]) {
+    const result = await invoke({ date }, [{ url: indexUrl, body: preparingBody }, { url: venueUrl, body: bodyFor(entries) }]);
+    const expectedVenue = { jcd: "03", place: "江戸川", eventTitle: "", eventGrade: "", eventSession: "",
+      currentRaceNo: next ? 3 : 1, nextDeadline: next ? "12:15" : "", deadlineAt: next ? "2099-01-08T12:15:00+09:00" : "",
+      status: next ? "before_deadline" : "schedule_pending", selectable: Boolean(next), finalClosed: false };
+    const { indexEvidence, ...payload } = result.data;
+    assert.deepEqual(payload, { ok: true, source: "boatrace-official", date, today: date, isToday: true, checkedAt,
+      indexUrl, venueCount: 1, liveVenueCount: next ? 1 : 0, hasUpcomingRace: Boolean(next),
+      nextRace: next ? { jcd: "03", place: "江戸川", raceNo: 3, deadline: "12:15", deadlineAt: "2099-01-08T12:15:00+09:00",
+        status: "before_deadline", selectable: true } : null,
+      venues: [expectedVenue], liveVenues: next ? [expectedVenue] : [], selectedVenue: null, warnings: [] });
+    assert.deepEqual(indexEvidence, { version: "schedule-index-evidence-v1", status: "captured", requestedUrl: indexUrl,
+      requestedDate: date, fetchedAt: checkedAt, responseTextSha256: createHash("sha256").update(preparingBody, "utf8").digest("hex"),
+      responseTextUtf8Bytes: Buffer.byteLength(preparingBody, "utf8"), parsedVenueCodes: ["03"],
+      unknownVenueCodes: Array.from({ length: 24 }, (_, index) => String(index + 1).padStart(2, "0")).filter(code => code !== "03"),
+      venueUniverseStatus: "unverified" });
+    assert.deepEqual(result.headers, { "Cache-Control": "public, max-age=0, s-maxage=60, stale-while-revalidate=300" });
+  }
+  console.log("schedule unknown deadline tests passed (one integrated mock scenario)");
+}
+
+checkFetchDiagnostics().then(checkIndexEvidence).then(checkIndexLinkDates).then(checkResponseUrls).then(checkUnknownDeadlines).then(() => console.log("schedule parser tests passed")).catch(error => {
   console.error(error); process.exitCode = 1;
 });
