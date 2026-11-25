@@ -14,6 +14,10 @@ const {
 // node scripts/prepare-daily-prediction-git-save.js --all --baseline-snapshots "$RUNNER_TEMP/before.json"
 // Check each exit status; use a fresh output path for each attempt. --all uses
 // the save CLI's current modified-raw selection, not every historical archive.
+// With --all, repeat --include-date DATE (or =DATE) for currently clean raw
+// sources that the caller plans to match. Include only explicit, existing
+// sources; this does not infer a repair window or enable the full workflow.
+// Later builders can change protected fields and need a separate contract.
 // Added dates fail the later save preflight if their baseline is absent. This
 // does not lock writers or prove source authenticity, freshness or capture time.
 // The selected date identifies the map entry; source.date is hashed unchanged,
@@ -24,10 +28,20 @@ function capturePredictionInputBaselines({
   all = false,
   argv = process.argv.slice(2),
   env = process.env,
-  now = new Date()
+  now = new Date(),
+  includeDates = []
 } = {}) {
+  if (!Array.isArray(includeDates)) throw new Error("includeDates は日付文字列の配列で指定してください");
+  const additionalDates = [];
+  for (const value of includeDates) {
+    if (typeof value !== "string" || !value.trim()) {
+      throw new Error("includeDates は空でない日付文字列で指定してください");
+    }
+    additionalDates.push(archiveApi.normalizeDate(value));
+  }
+  if (additionalDates.length && !all) throw new Error("--include-date/includeDates は --all と併用してください");
   const dates = all
-    ? modifiedPredictionSourceDates(rootDirectory)
+    ? [...new Set([...modifiedPredictionSourceDates(rootDirectory), ...additionalDates])].sort()
     : [archiveApi.resolveTargetDate({ argv, env, now })];
   const snapshots = {};
   for (const date of dates) {
@@ -47,6 +61,22 @@ function capturePredictionInputBaselines({
     snapshots[date] = capturePredictionInputBaseline({ source, date });
   }
   return snapshots;
+}
+
+function includeDateArguments(argv) {
+  const flag = "--include-date";
+  const dates = [];
+  for (let index = 0; index < argv.length; index += 1) {
+    const argument = argv[index];
+    if (argument !== flag && !argument.startsWith(flag + "=")) continue;
+    const value = argument === flag ? argv[++index] : argument.slice(flag.length + 1);
+    if (typeof value !== "string" || !value.trim() ||
+      (argument === flag && value.startsWith("--"))) {
+      throw new Error("--include-date に追加する日付を指定してください");
+    }
+    dates.push(value);
+  }
+  return dates;
 }
 
 function outputArgument(argv) {
@@ -114,7 +144,8 @@ function main(argv = process.argv.slice(2)) {
   const snapshots = capturePredictionInputBaselines({
     rootDirectory,
     all: archiveApi.hasFlag("all", argv),
-    argv
+    argv,
+    includeDates: includeDateArguments(argv)
   });
   let descriptor;
   let created;
