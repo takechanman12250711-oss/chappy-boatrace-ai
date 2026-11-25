@@ -210,6 +210,72 @@ async function checkIndexEvidence() {
   console.log("schedule index evidence tests passed (one integrated mock scenario)");
 }
 
-checkFetchDiagnostics().then(checkIndexEvidence).then(() => console.log("schedule parser tests passed")).catch(error => {
+// Links from another day cannot become a schedule for the requested day.
+async function checkIndexLinkDates() {
+  const { createHash } = require("node:crypto");
+  const RealDate = global.Date;
+  const originalFetch = global.fetch;
+  const date = "20990108", checkedAt = "2099-01-08T03:00:00.000Z";
+  const indexUrl = "https://www.boatrace.jp/owpc/pc/race/index?hd=" + date;
+  const codes = Array.from({ length: 24 }, (_, index) => String(index + 1).padStart(2, "0"));
+  const row = (query, text) => '<tbody><a href="/owpc/pc/race/racelist?' + query + '">出走表</a><span>' + text + '</span></tbody>';
+  const stale = row("hd=20990107&jcd=07&rno=5", "13:00");
+  const future = row("hd=20990109&jcd=02&rno=1", "発売準備中");
+  const missing = row("jcd=24&rno=1", "発売準備中");
+  const current = row("hd=20990108&jcd=02&rno=6", "13:14");
+  const legacy = row("rno=3&amp;jcd=24&amp;hd=20990108", "12:45");
+  const expectedVenues = [
+    { jcd: "02", place: "戸田", eventTitle: "", eventGrade: "", eventSession: "",
+      currentRaceNo: 6, nextDeadline: "13:14", deadlineAt: "2099-01-08T13:14:00+09:00",
+      status: "before_deadline", selectable: true, finalClosed: false },
+    { jcd: "24", place: "大村", eventTitle: "", eventGrade: "", eventSession: "",
+      currentRaceNo: 3, nextDeadline: "12:45", deadlineAt: "2099-01-08T12:45:00+09:00",
+      status: "before_deadline", selectable: true, finalClosed: false }
+  ];
+
+  class FixtureDate extends RealDate {
+    constructor(...args) { super(...(args.length ? args : [checkedAt])); }
+    static now() { return RealDate.parse(checkedAt); }
+  }
+  for (const [body, accepted] of [[stale, []], [future, []], [missing, []],
+    [future + current + missing + legacy + stale, expectedVenues]]) {
+    let calls = 0, bodyCalls = 0, status = 200, data;
+    const headers = {};
+    global.Date = FixtureDate;
+    global.fetch = async (url, options) => {
+      calls += 1;
+      assert.equal(url, indexUrl, "rejected rows must not cause venue schedule requests");
+      assert(options.signal, "the existing timeout remains enabled");
+      return { ok: true, status: 200, async text() { bodyCalls += 1; return body; } };
+    };
+    try {
+      const req = Object.freeze({ query: Object.freeze({ date }) });
+      await schedule(req, { setHeader(name, value) { headers[name] = value; },
+        status(value) { status = value; return this; }, json(value) { data = value; return value; } });
+      assert.equal(status, 200); assert.equal(data.ok, true);
+      assert.deepEqual(data.venues, accepted, "only requested-day links may supply venues and deadlines");
+      assert.equal(calls, 1); assert.equal(bodyCalls, 1);
+      assert.deepEqual(req.query, { date });
+      const parsedVenueCodes = accepted.map(venue => venue.jcd);
+      const { indexEvidence, ...payload } = data;
+      assert.deepEqual(payload, { ok: true, source: "boatrace-official", date, today: date, isToday: true,
+        checkedAt, indexUrl, venueCount: accepted.length, liveVenueCount: accepted.length,
+        hasUpcomingRace: Boolean(accepted.length), nextRace: accepted.length ? {
+          jcd: "24", place: "大村", raceNo: 3, deadline: "12:45", deadlineAt: "2099-01-08T12:45:00+09:00",
+          status: "before_deadline", selectable: true
+        } : null, venues: accepted, liveVenues: accepted, selectedVenue: null, warnings: [] });
+      assert.deepEqual(indexEvidence, { version: "schedule-index-evidence-v1",
+        status: accepted.length ? "captured" : "no-venues-parsed", requestedUrl: indexUrl,
+        requestedDate: date, fetchedAt: checkedAt,
+        responseTextSha256: createHash("sha256").update(body, "utf8").digest("hex"),
+        responseTextUtf8Bytes: Buffer.byteLength(body, "utf8"), parsedVenueCodes,
+        unknownVenueCodes: codes.filter(code => !parsedVenueCodes.includes(code)), venueUniverseStatus: "unverified" });
+      assert.equal(headers["Cache-Control"], "public, max-age=0, s-maxage=60, stale-while-revalidate=300");
+    } finally { global.Date = RealDate; global.fetch = originalFetch; }
+  }
+  console.log("schedule index link date tests passed (one integrated mock scenario)");
+}
+
+checkFetchDiagnostics().then(checkIndexEvidence).then(checkIndexLinkDates).then(() => console.log("schedule parser tests passed")).catch(error => {
   console.error(error); process.exitCode = 1;
 });
