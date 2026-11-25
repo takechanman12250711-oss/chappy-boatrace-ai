@@ -458,6 +458,8 @@ try {
     ['duplicate race', b => replaceContent(b, 0, d => { d.races.push(d.races[0]); })],
     ['invalid venue', b => replaceContent(b, 0, d => { d.races[0].jcd = '25'; })],
     ['invalid race number', b => replaceContent(b, 0, d => { d.races[0].raceNo = 13; })],
+    ['wrong venue count', b => replaceContent(b, 0, d => { d.venueCount = 99; })],
+    ['missing venue count', b => replaceContent(b, 0, d => { delete d.venueCount; })],
     ['wrong totals', b => replaceContent(b, 0, d => { d.completedRaces = 99; })],
     ['false completion', b => replaceContent(b, 0, d => { d.complete = false; })],
   ]) {
@@ -466,6 +468,11 @@ try {
     assertClean(validation, label + ' must fail before any writes');
   }
   assert.throws(() => validateResult(JSON.stringify(official(anchorDate, [])), anchorDate), /Invalid official result/);
+  const venueWithoutRaces = official(anchorDate);
+  venueWithoutRaces.venues.push({ jcd: '05', place: '多摩川' });
+  venueWithoutRaces.venueCount = 2;
+  assert.equal(validateResult(JSON.stringify(venueWithoutRaces), anchorDate).venueCount, 2,
+    'venueCount includes a saved venue without race rows');
   for (const artifactId of [undefined, '', '0', '-1', '1.5', 'not-an-id']) {
     assert.throws(() => apply({ root: validation.root, bundle: validBundle,
       context: context(validation, { artifactId }) }), /context/);
