@@ -128,8 +128,8 @@ function parseVenues(indexHtml, date, nowMs) {
       eventGrade,
       eventSession: parseEventSession(block),
       currentRaceNo: raceLink.raceNo,
-      nextDeadline,
-      deadlineAt,
+      nextDeadline: Number.isFinite(deadlineMs) ? nextDeadline : "",
+      deadlineAt: Number.isFinite(deadlineMs) ? deadlineAt : "",
       status: finalClosed || dateEnded ? "closed" : isBeforeDeadline ? "before_deadline" : "schedule_pending",
       selectable,
       finalClosed
