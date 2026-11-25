@@ -624,7 +624,75 @@ function preparePredictionGitSave({
   };
 }
 
+// Explicit CLI transfer only: the caller must capture this map before matching.
+// The file is read-only and must stay outside the broad predictions Git stage.
+// This does not establish capture provenance, freshness or concurrent-writer safety.
+function cliBaselineSnapshots(
+  argv = process.argv.slice(2),
+  rootDirectory = process.cwd()
+) {
+  const flag = "--baseline-snapshots";
+  let inputPath;
+  for (let index = 0; index < argv.length; index += 1) {
+    const argument = argv[index];
+    if (argument !== flag && !argument.startsWith(flag + "=")) continue;
+    if (inputPath !== undefined) {
+      throw new Error("--baseline-snapshots は1回だけ指定してください");
+    }
+    const value = argument === flag ? argv[++index] : argument.slice(flag.length + 1);
+    if (typeof value !== "string" || !value.trim() ||
+      (argument === flag && value.startsWith("--"))) {
+      throw new Error("--baseline-snapshots に入力JSONファイルを指定してください");
+    }
+    inputPath = value;
+  }
+  if (inputPath === undefined) return undefined;
+  if (argv.includes("--verify-prepared") || argv.includes("--cleanup-restored")) {
+    throw new Error("--baseline-snapshots はverify-prepared/cleanup-restoredと併用できません");
+  }
+  const contained = (directory, file) => {
+    const relative = path.relative(directory, file);
+    return relative === "" || (relative !== ".." &&
+      !relative.startsWith(".." + path.sep) && !path.isAbsolute(relative));
+  };
+  const sourceDirectory = path.resolve(archiveApi.predictionDirectory(rootDirectory));
+  const file = path.resolve(rootDirectory, inputPath);
+  const unsafePath = () => new Error("snapshot入力ファイルは予想のGit保存範囲外に置いてください");
+  // A lexical in-tree symlink is itself staged even if its target is outside.
+  if (contained(sourceDirectory, file)) throw unsafePath();
+  let canonicalFile;
+  let canonicalSourceDirectory;
+  try {
+    canonicalFile = fs.realpathSync(file);
+    if (!fs.statSync(canonicalFile).isFile()) throw new Error("not a regular file");
+    canonicalSourceDirectory = fs.existsSync(sourceDirectory)
+      ? fs.realpathSync(sourceDirectory)
+      : path.join(fs.realpathSync(rootDirectory), "data", "predictions");
+  } catch {
+    throw new Error("snapshot入力ファイルを読めません");
+  }
+  // Also reject an outside file/directory alias resolving into predictions.
+  if (contained(canonicalSourceDirectory, canonicalFile)) throw unsafePath();
+  let raw;
+  try {
+    raw = fs.readFileSync(canonicalFile, "utf8");
+  } catch {
+    throw new Error("snapshot入力ファイルを読めません");
+  }
+  let snapshots;
+  try {
+    snapshots = JSON.parse(raw);
+  } catch {
+    // Do not expose parser snippets from a caller's input file.
+    throw new Error("snapshot入力JSONが不正です");
+  }
+  if (!isPlainObject(snapshots)) throw new Error("snapshot入力mapが不正です");
+  // Selected dates/snapshot fields are checked by the existing save preflight.
+  return snapshots;
+}
+
 function main() {
+  const sourceBaselineSnapshots = cliBaselineSnapshots();
   if (archiveApi.hasFlag("verify-prepared")) {
     verifyPreparedPredictionGitSave();
     console.log("検証済み予想のGit stageを確認（再圧縮なし）");
@@ -647,6 +715,7 @@ function main() {
   }
   const result = preparePredictionGitSave({
     all,
+    sourceBaselineSnapshots,
     onProgress: record => {
       // Synchronous stderr keeps a start visible before blocking Git/archive work.
       fs.writeSync(2, `${JSON.stringify(record)}\n`);

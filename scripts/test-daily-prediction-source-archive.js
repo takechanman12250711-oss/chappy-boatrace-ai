@@ -1595,6 +1595,141 @@ withCaptureSaveFixture([preservationBefore, secondBefore], rootDirectory => {
 });
 console.log(`prediction input capture fixtures: passed (${captureCases} contract cases, ${captureSaveCases} synthetic save-boundary fixtures)`);
 
+// The opt-in CLI consumes a caller-captured map, never a daily source or an
+// automatically staged predictions file. Exercise the real process boundary.
+let baselineCliCases = 0;
+const baselineCliPath = path.join(__dirname, "prepare-daily-prediction-git-save.js");
+function runBaselineCli(rootDirectory, args, limit = "1") {
+  const result = spawnSync(process.execPath, [
+    baselineCliPath, "--date=" + preservationDate, ...args
+  ], {
+    cwd: rootDirectory, encoding: "utf8",
+    env: { ...process.env, DAILY_PREDICTION_RAW_SAVE_LIMIT_BYTES: limit }
+  });
+  assert.equal(result.error, undefined);
+  return result;
+}
+function writeCliBaseline(rootDirectory, value, relativePath = "inputs/baseline input.json") {
+  const file = path.join(rootDirectory, relativePath);
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file, JSON.stringify(value));
+  return file;
+}
+function rejectBaselineCli(rootDirectory, args, pattern) {
+  const before = preservationSnapshot(rootDirectory);
+  const result = runBaselineCli(rootDirectory, args);
+  assert.notEqual(result.status, 0, "explicit CLI baseline must reject before saving");
+  assert.match(result.stderr, pattern);
+  assert.equal(result.stdout, "");
+  assert.doesNotMatch(result.stderr, /SENSITIVE-SNAPSHOT-BODY/);
+  assert.deepEqual(preservationSnapshot(rootDirectory), before,
+    "failed CLI transfer preserves all prediction files and the complete Git stage");
+  baselineCliCases += 1;
+}
+withPreservationFixture([preservationBefore], rootDirectory => {
+  const input = writeCliBaseline(rootDirectory, { [preservationDate]: captureInput(preservationBefore) });
+  const changed = structuredClone(preservationBefore);
+  changed.predictions[0].prediction.practicalTickets[0].ticket = "4-5-6";
+  fs.writeFileSync(archiveApi.sourcePathFor(rootDirectory, preservationDate), JSON.stringify(changed));
+  rejectBaselineCli(rootDirectory, ["--baseline-snapshots", input], /結果照合前後の予想入力/);
+});
+
+for (const archive of [false, true]) {
+  withPreservationFixture([preservationBefore], rootDirectory => {
+    const relativeInput = archive ? "inputs/baseline input.json" : "data/predictions-other/baseline input.json";
+    const input = writeCliBaseline(rootDirectory, { [preservationDate]: captureInput(preservationBefore) }, relativeInput);
+    const inputBytes = fs.readFileSync(input);
+    const outsideMarker = path.join(rootDirectory, "outside-stage.txt");
+    fs.writeFileSync(outsideMarker, "pre-existing unrelated stage\n");
+    git(rootDirectory, ["add", "--", "outside-stage.txt"]);
+    const after = structuredClone(preservationBefore);
+    after.resultSummary = { settledCount: 2 };
+    after.predictions[0].result = { settled: true };
+    const raw = JSON.stringify(Object.fromEntries(Object.entries(after).reverse()), null, 2) + "\n";
+    fs.writeFileSync(archiveApi.sourcePathFor(rootDirectory, preservationDate), raw);
+    const args = archive ? ["--baseline-snapshots=" + relativeInput] : ["--baseline-snapshots", relativeInput];
+    const result = runBaselineCli(rootDirectory, args, archive ? "1" : "1000000");
+    assert.equal(result.status, 0, result.stderr);
+    assert.match(result.stdout, archive ? /新規圧縮保存/ : /通常保存/);
+    assert.equal(git(rootDirectory, ["show", ":outside-stage.txt"]), "pre-existing unrelated stage\n");
+    assert.doesNotMatch(git(rootDirectory, ["diff", "--cached", "--name-only"]), /baseline input/);
+    assert.deepEqual(fs.readFileSync(input), inputBytes, "snapshot input is read-only");
+    if (archive) {
+      const archived = archiveApi.readPredictionSourceArchive({ rootDirectory, date: preservationDate });
+      assert.equal(archived.raw.toString(), raw);
+      const beforeReuse = preservationSnapshot(rootDirectory);
+      fs.writeFileSync(archiveApi.sourcePathFor(rootDirectory, preservationDate), raw);
+      const reused = runBaselineCli(rootDirectory, args);
+      assert.equal(reused.status, 0, reused.stderr);
+      assert.match(reused.stdout, /archiveを再利用/);
+      assert.deepEqual(preservationSnapshot(rootDirectory), beforeReuse);
+      baselineCliCases += 1;
+    } else {
+      assert.equal(git(rootDirectory, ["show", ":data/predictions/" + preservationDate + ".json"]), raw);
+    }
+    baselineCliCases += 1;
+  });
+}
+
+withPreservationFixture([preservationBefore, secondBefore], rootDirectory => {
+  const input = writeCliBaseline(rootDirectory, {
+    [preservationDate]: captureInput(preservationBefore),
+    [secondDate]: capturePredictionInputBaseline({ source: secondBefore, date: secondDate })
+  });
+  const first = { ...preservationBefore, resultSummary: { settledCount: 1 } };
+  const second = structuredClone(secondBefore);
+  second.verificationPredictions[0].prediction.practicalTickets.reverse();
+  for (const value of [first, second]) {
+    fs.writeFileSync(archiveApi.sourcePathFor(rootDirectory, value.date), JSON.stringify(value));
+  }
+  rejectBaselineCli(rootDirectory, ["--all", "--baseline-snapshots", input], /結果照合前後の予想入力/);
+});
+
+withPreservationFixture([preservationBefore], rootDirectory => {
+  const map = { [preservationDate]: captureInput(preservationBefore) };
+  const input = writeCliBaseline(rootDirectory, map);
+  for (const args of [
+    ["--baseline-snapshots"], ["--baseline-snapshots="], ["--baseline-snapshots", "   "],
+    ["--baseline-snapshots", "--all"],
+    ["--baseline-snapshots", input, "--baseline-snapshots=" + input],
+    ["--baseline-snapshots=" + input, "--baseline-snapshots=" + input],
+    ["--verify-prepared", "--baseline-snapshots", input],
+    ["--cleanup-restored", "--baseline-snapshots=" + input]
+  ]) rejectBaselineCli(rootDirectory, args, /baseline-snapshots/);
+  for (const badPath of [path.join(rootDirectory, "missing-input.json"), path.dirname(input)]) {
+    rejectBaselineCli(rootDirectory, ["--baseline-snapshots", badPath], /snapshot入力ファイルを読めません/);
+  }
+  fs.writeFileSync(input, '{"SENSITIVE-SNAPSHOT-BODY":');
+  rejectBaselineCli(rootDirectory, ["--baseline-snapshots", input], /snapshot入力JSONが不正/);
+  for (const invalid of [null, [], 7]) {
+    fs.writeFileSync(input, JSON.stringify(invalid));
+    rejectBaselineCli(rootDirectory, ["--all", "--baseline-snapshots", input], /snapshot入力mapが不正/);
+  }
+  for (const invalid of [
+    {}, { [preservationDate]: { ...map[preservationDate], date: secondDate } },
+    { [preservationDate]: { ...map[preservationDate], sha256: "a".repeat(63) } }
+  ]) {
+    fs.writeFileSync(input, JSON.stringify(invalid));
+    rejectBaselineCli(rootDirectory, ["--baseline-snapshots", input], /baselineがありません|比較snapshotが不正/);
+  }
+});
+
+withPreservationFixture([preservationBefore], rootDirectory => {
+  const map = { [preservationDate]: captureInput(preservationBefore) };
+  const outside = writeCliBaseline(rootDirectory, map);
+  const inside = writeCliBaseline(rootDirectory, map, "data/predictions/baseline-input.json");
+  const insideLink = path.join(rootDirectory, "data/predictions/input-link.json");
+  const outsideLink = path.join(rootDirectory, "inputs/internal-link.json");
+  const directoryAlias = path.join(rootDirectory, "prediction-alias");
+  fs.symlinkSync(outside, insideLink);
+  fs.symlinkSync(inside, outsideLink);
+  fs.symlinkSync(archiveApi.predictionDirectory(rootDirectory), directoryAlias, "dir");
+  for (const file of [inside, insideLink, outsideLink, path.join(directoryAlias, "baseline-input.json")]) {
+    rejectBaselineCli(rootDirectory, ["--baseline-snapshots", file], /snapshot入力ファイルは予想のGit保存範囲外/);
+  }
+});
+console.log("prediction baseline CLI fixtures: passed (" + baselineCliCases + " real subprocess cases)");
+
 console.log(
   "日次予想原本archive・Git保存テスト: 合格"
 );
