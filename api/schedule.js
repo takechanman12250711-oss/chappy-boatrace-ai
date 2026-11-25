@@ -167,6 +167,7 @@ async function loadVenueSchedule(venue, date, nowMs) {
       if (!deadline) return { raceNo, deadline: "", deadlineAt: "", status: "unknown", selectable: false };
       const deadlineAt = createDeadlineAt(date, deadline);
       const deadlineMs = Date.parse(deadlineAt);
+      if (!Number.isFinite(deadlineMs)) return { raceNo, deadline: "", deadlineAt: "", status: "unknown", selectable: false };
       const isBeforeDeadline = Number.isFinite(deadlineMs) && deadlineMs > nowMs;
       return {
         raceNo,
@@ -181,7 +182,7 @@ async function loadVenueSchedule(venue, date, nowMs) {
       sourceUrl,
       races,
       remainingRaces: races.filter(race => race.selectable).length,
-      scheduleAvailable: deadlineTimes.length === 12,
+      scheduleAvailable: deadlineTimes.length === 12 && races.every(race => race.status !== "unknown"),
       error: ""
     };
   } catch (error) {
