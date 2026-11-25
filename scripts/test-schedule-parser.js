@@ -65,7 +65,7 @@ async function checkFetchDiagnostics() {
       assert.equal(url, "https://www.boatrace.jp/owpc/pc/race/index?hd=20260807");
       assert(options.signal, "the existing request timeout is retained");
       if (item.error) throw item.error;
-      return { ok: !item.httpStatus, status: item.httpStatus || 200, async text() {
+      return { url, ok: !item.httpStatus, status: item.httpStatus || 200, async text() {
         bodyCalls += 1;
         if (item.httpStatus) throw new Error("a failed HTTP response body must not be read");
         if (item.bodyError) throw item.bodyError;
@@ -114,7 +114,7 @@ async function checkIndexEvidence() {
       calls += 1; urls.push(url);
       assert(options.signal, "the existing request timeout is retained");
       if (item.error) throw item.error;
-      return { ok: !item.httpStatus, status: item.httpStatus || 200, async text() {
+      return { url, ok: !item.httpStatus, status: item.httpStatus || 200, async text() {
         bodyCalls += 1;
         assert(!item.httpStatus, "an unsuccessful HTTP body must not be read");
         clock += 2000;
@@ -246,7 +246,7 @@ async function checkIndexLinkDates() {
       calls += 1;
       assert.equal(url, indexUrl, "rejected rows must not cause venue schedule requests");
       assert(options.signal, "the existing timeout remains enabled");
-      return { ok: true, status: 200, async text() { bodyCalls += 1; return body; } };
+      return { url, ok: true, status: 200, async text() { bodyCalls += 1; return body; } };
     };
     try {
       const req = Object.freeze({ query: Object.freeze({ date }) });
@@ -276,6 +276,106 @@ async function checkIndexLinkDates() {
   console.log("schedule index link date tests passed (one integrated mock scenario)");
 }
 
-checkFetchDiagnostics().then(checkIndexEvidence).then(checkIndexLinkDates).then(() => console.log("schedule parser tests passed")).catch(error => {
+// A response from another URL cannot provide this request's official schedule.
+async function checkResponseUrls() {
+  const { createHash } = require("node:crypto");
+  const originalFetch = global.fetch, RealDate = global.Date;
+  const date = "20990108", checkedAt = "2099-01-08T03:00:00.000Z";
+  const indexUrl = "https://www.boatrace.jp/owpc/pc/race/index?hd=" + date;
+  const venueUrl = "https://www.boatrace.jp/owpc/pc/race/racelist?rno=1&jcd=03&hd=" + date;
+  const indexBody = '<tbody><a href="/owpc/pc/race/racelist?hd=20990108&jcd=03&rno=1">出走表</a><span>12:45</span></tbody>';
+  const preparingBody = indexBody.replace("12:45", "発売準備中");
+  const venueBody = "締切予定時刻 12:45 13:00 13:15 13:30 13:45 14:00 14:15 14:30 14:45 15:00 15:15 15:30";
+  const mismatch = "公式情報の取得URLが要求と一致しません";
+  class FixtureDate extends RealDate {
+    constructor(...args) { super(...(args.length ? args : [checkedAt])); }
+    static now() { return RealDate.parse(checkedAt); }
+  }
+
+  async function invoke(query, replies) {
+    const calls = [], bodyReads = [], headers = {};
+    let status = 200, data;
+    global.Date = FixtureDate;
+    global.fetch = async (url, options) => {
+      const item = replies[calls.length];
+      calls.push(url);
+      assert.ok(item, "URL validation must not add HTTP calls");
+      assert.equal(url, item.requestUrl);
+      assert.ok(options.signal, "the existing timeout remains enabled");
+      const response = { ok: !item.httpStatus, status: item.httpStatus || 200,
+        redirected: Boolean(item.redirected),
+        async text() { bodyReads.push(url); return item.body; } };
+      if (!item.omitUrl) response.url = Object.hasOwn(item, "finalUrl") ? item.finalUrl : url;
+      return response;
+    };
+    try {
+      const req = Object.freeze({ query: Object.freeze({ ...query }) });
+      await schedule(req, { setHeader(name, value) { headers[name] = value; },
+        status(value) { status = value; return this; }, json(value) { data = value; return value; } });
+      assert.deepEqual(req.query, query);
+      return { status, data, headers, calls, bodyReads };
+    } finally { global.fetch = originalFetch; global.Date = RealDate; }
+  }
+
+  const matching = await invoke({ date }, [{ requestUrl: indexUrl, body: indexBody, redirected: true }]);
+  assert.equal(matching.status, 200); assert.equal(matching.data.ok, true);
+  assert.equal(matching.data.nextRace.jcd, "03"); assert.equal(matching.data.nextRace.deadline, "12:45");
+  assert.equal(matching.data.indexEvidence.responseTextSha256, createHash("sha256").update(indexBody, "utf8").digest("hex"));
+  assert.equal(matching.data.indexEvidence.venueUniverseStatus, "unverified");
+  assert.equal(matching.headers["Cache-Control"], "public, max-age=0, s-maxage=60, stale-while-revalidate=300");
+  assert.deepEqual(matching.calls, [indexUrl]); assert.deepEqual(matching.bodyReads, [indexUrl]);
+
+  for (const reply of [
+    { finalUrl: indexUrl.replace("www.boatrace.jp", "untrusted.invalid"), redirected: true },
+    { finalUrl: indexUrl.replace("/index?", "/raceindex?") },
+    { finalUrl: indexUrl.replace(date, "20990107"), redirected: true },
+    { omitUrl: true }
+  ]) {
+    const result = await invoke({ date }, [{ requestUrl: indexUrl, body: indexBody, ...reply }]);
+    assert.equal(result.status, 500, "a foreign final URL must not supply the requested index");
+    assert.deepEqual(result.data, { ok: false, error: mismatch, name: "Error" });
+    assert.deepEqual(result.headers, {});
+    assert.deepEqual(result.calls, [indexUrl]); assert.deepEqual(result.bodyReads, []);
+  }
+
+  const failedVenue = { jcd: "03", place: "江戸川", sourceUrl: venueUrl, races: [],
+    remainingRaces: 0, scheduleAvailable: false, error: mismatch };
+  for (const finalUrl of [venueUrl.replace(date, "20990107"), venueUrl.replace("jcd=03", "jcd=04"), venueUrl.replace("rno=1", "rno=2")]) {
+    const result = await invoke({ date, jcd: "03" }, [{ requestUrl: venueUrl, finalUrl, body: venueBody }]);
+    assert.equal(result.status, 200);
+    assert.deepEqual(result.data, { ok: true, source: "boatrace-official", date, today: date, isToday: true,
+      checkedAt, venueCount: 1, liveVenueCount: 0, hasUpcomingRace: false, nextRace: null,
+      venues: [], liveVenues: [], selectedVenue: failedVenue,
+      warnings: [{ jcd: "03", place: "江戸川", error: mismatch }] });
+    assert.equal(result.headers["Cache-Control"], "private, no-store, max-age=0");
+    assert.deepEqual(result.calls, [venueUrl]); assert.deepEqual(result.bodyReads, []);
+  }
+
+  const fallback = await invoke({ date }, [
+    { requestUrl: indexUrl, body: preparingBody },
+    { requestUrl: venueUrl, finalUrl: venueUrl.replace(date, "20990107"), body: venueBody, redirected: true }
+  ]);
+  assert.equal(fallback.status, 200); assert.equal(fallback.data.ok, true);
+  assert.equal(fallback.data.hasUpcomingRace, false); assert.equal(fallback.data.nextRace, null);
+  assert.equal(fallback.data.liveVenueCount, 0); assert.deepEqual(fallback.data.liveVenues, []);
+  assert.equal(fallback.data.venues.length, 1);
+  assert.equal(fallback.data.venues[0].status, "schedule_pending");
+  assert.equal(fallback.data.venues[0].selectable, false);
+  assert.equal(fallback.data.venues[0].deadlineAt, "");
+  assert.deepEqual(fallback.data.warnings, []);
+  assert.equal(fallback.data.indexEvidence.responseTextSha256, createHash("sha256").update(preparingBody, "utf8").digest("hex"));
+  assert.deepEqual(fallback.data.indexEvidence.parsedVenueCodes, ["03"]);
+  assert.equal(fallback.data.indexEvidence.unknownVenueCodes.length, 23);
+  assert.equal(fallback.data.indexEvidence.venueUniverseStatus, "unverified");
+  assert.deepEqual(fallback.calls, [indexUrl, venueUrl]); assert.deepEqual(fallback.bodyReads, [indexUrl]);
+
+  const httpFailure = await invoke({ date }, [{ requestUrl: indexUrl, finalUrl: "https://untrusted.invalid/", httpStatus: 503, body: indexBody }]);
+  assert.equal(httpFailure.status, 500);
+  assert.deepEqual(httpFailure.data, { ok: false, error: "公式情報取得失敗: 503", name: "Error" });
+  assert.deepEqual(httpFailure.calls, [indexUrl]); assert.deepEqual(httpFailure.bodyReads, []);
+  console.log("schedule response URL tests passed (one integrated mock scenario)");
+}
+
+checkFetchDiagnostics().then(checkIndexEvidence).then(checkIndexLinkDates).then(checkResponseUrls).then(() => console.log("schedule parser tests passed")).catch(error => {
   console.error(error); process.exitCode = 1;
 });

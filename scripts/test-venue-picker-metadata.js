@@ -214,7 +214,7 @@ async function main() {
   const originalFetch = global.fetch;
   let fetchCount = 0;
   try {
-    global.fetch = async () => { fetchCount += 1; return { ok: true, text: async () => fixture }; };
+    global.fetch = async url => { fetchCount += 1; return { url, ok: true, text: async () => fixture }; };
     const response = { headers: {}, status(code) { this.code = code; return this; }, setHeader(key, value) { this.headers[key] = value; }, json(value) { this.body = value; return this; } };
     await schedule({ query: { date: "20261007" } }, response);
     assert.equal(response.code, 200);

@@ -152,6 +152,7 @@ async function fetchOfficial(url) {
     signal: AbortSignal.timeout(15000)
   });
   if (!response.ok) throw new Error(`公式情報取得失敗: ${response.status}`);
+  if (response.url !== url) throw new Error("公式情報の取得URLが要求と一致しません");
   return response.text();
 }
 
