@@ -58,7 +58,7 @@ function validateResult(content, date) {
   if (data.races.some(r => String(r.date || date) !== date || r.source && r.source !== 'boatrace-official'))
     throw Error(`Invalid official race date/source: ${date}`);
   const normalized = mergeOfficialResults(null, data);
-  for (const key of ['raceCount', 'completedRaces', 'voidRaces', 'resolvedRaces', 'pendingRaces', 'failedRaces', 'complete']) {
+  for (const key of ['venueCount', 'raceCount', 'completedRaces', 'voidRaces', 'resolvedRaces', 'pendingRaces', 'failedRaces', 'complete']) {
     if (data[key] !== normalized[key]) throw Error(`Invalid official result counts: ${date}/${key}`);
   }
   return data;
