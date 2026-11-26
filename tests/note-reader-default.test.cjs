@@ -120,7 +120,9 @@ test("independent defaults lead with tickets and keep saved reasons and v9 ticke
   assert.equal(next.presentationVersion,"readable-v11");
   assert.equal(next.freeText.split("\n").length, 2);
   assert.match(next.closingText,/監視の根拠\n元の理由を短縮・差し替えしない。\n別の観察も残す。/);
-  assert.ok(next.body.indexOf("🎯 独立本命") < next.body.indexOf("監視の根拠"));
+  const heading=kind==="escape"?"🎯 独立本命":"💥 独立万舟";
+  const ticketsAt=next.body.indexOf(heading),reasonAt=next.body.indexOf("監視の根拠");
+  assert.ok(ticketsAt>=0&&reasonAt>ticketsAt);
   assert.deepEqual(parsePublishedDisplayProof(next),{...parsePublishedDisplayProof(old),presentationVersion:"readable-v11"});
  }
 });
