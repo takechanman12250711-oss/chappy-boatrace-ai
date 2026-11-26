@@ -369,29 +369,100 @@ for (const sourcesOnly of [true, false]) {
   fs.mkdirSync(path.join(root, "scripts"), { recursive: true });
   fs.mkdirSync(path.join(root, "data/results"), { recursive: true });
   fs.mkdirSync(path.join(root, "data/predictions"), { recursive: true });
-  fs.writeFileSync(path.join(root, "scripts/collect-results.js"), "throw Error('network collector must not run');");
+  fs.writeFileSync(path.join(root, "scripts/collect-results.js"),
+    "require('node:fs').writeFileSync('collector-called.txt', 'unexpected'); throw Error('network collector must not run');");
   fs.writeFileSync(path.join(root, "scripts/match-predictions.js"), `
     const fs=require('node:fs');
     const date=process.argv.find(x=>x.startsWith('--date=')).slice(7);
     const prediction=JSON.parse(fs.readFileSync('data/predictions/'+date+'.json'));
     if(prediction.predictions[0].currentMain!==true)throw Error('stale prediction');
     fs.appendFileSync('matched.txt', date+'\\n');
+    prediction.resultsMatchedAt='fixture-result-annotation';
+    fs.writeFileSync('data/predictions/'+date+'.json',JSON.stringify(prediction));
+    if(process.env.CHAPPY_REPAIR_PREFLIGHT_MUTATE_DATE) {
+      fs.writeFileSync('data/results/'+process.env.CHAPPY_REPAIR_PREFLIGHT_MUTATE_DATE+'.json','{}');
+    }
   `);
   const dates = ['20260227','20260228','20260301'];
-  for (const date of dates) {
-    fs.writeFileSync(path.join(root, `data/results/${date}.json`), JSON.stringify({
-      date, source:'boatrace-official', races:[{jcd:'01',raceNo:1,resultAvailable:true,trifecta:{combination:'1-2-3'}}]
-    }));
-    fs.writeFileSync(path.join(root, `data/predictions/${date}.json`), JSON.stringify({
-      predictions:[{raceKey:`${date}-01-1`,currentMain:true,result:null}]
-    }));
+  const bothFlags = ['--sources-only', '--match-only'];
+  let boundaryCases = 0;
+  const run = (flags = bothFlags, env = {}) => {
+    boundaryCases += 1;
+    return execFileSync(process.execPath, [path.join(__dirname, 'repair-recent-results.js'), ...flags], {
+      cwd: root,
+      env: { ...process.env, COLLECT_DATE: '20260301', PREDICT_DATE: '20990101', CHAPPY_REPAIR_PREFLIGHT_MUTATE_DATE: '', ...env },
+      stdio: 'pipe'
+    });
+  };
+  const reset = () => {
+    for (const name of ['matched.txt', 'collector-called.txt']) fs.rmSync(path.join(root, name), { force: true });
+    for (const date of dates) {
+      fs.writeFileSync(path.join(root, `data/results/${date}.json`), JSON.stringify({
+        date, source:'boatrace-official', races:[{jcd:'01',raceNo:1,resultAvailable:true,trifecta:{combination:'1-2-3'}}]
+      }));
+      fs.writeFileSync(path.join(root, `data/predictions/${date}.json`), JSON.stringify({
+        predictions:[{raceKey:`${date}-01-1`,currentMain:true,result:null,tickets:['1-2-3'],unknown:{result:'keep'}}]
+      }));
+    }
+  };
+  const calls = () => fs.existsSync(path.join(root, 'matched.txt'))
+    ? fs.readFileSync(path.join(root, 'matched.txt'), 'utf8').trim().split('\n') : [];
+  const dataBytes = () => Object.fromEntries(['results', 'predictions'].flatMap(directory =>
+    fs.readdirSync(path.join(root, 'data', directory)).sort().map(name =>
+      [`${directory}/${name}`, fs.readFileSync(path.join(root, 'data', directory, name), 'utf8')])));
+
+  reset();
+  run();
+  assert.deepEqual(calls(), dates, 'valid source-only matching keeps the existing ascending date window and ignores PREDICT_DATE');
+  assert.equal(fs.existsSync(path.join(root, 'collector-called.txt')), false);
+
+  // A later invalid acquired result must stop the entire source-only window
+  // before any child matcher can annotate an earlier synthetic raw source.
+  const invalid = [
+    { kind: 'missing', index: 0 }, { kind: 'missing', index: 1 }, { kind: 'missing', index: 2 },
+    { kind: 'bad-json', index: 2 }, { kind: 'source', index: 2 },
+    { kind: 'date', index: 2 }, { kind: 'races', index: 2 }
+  ];
+  for (const { kind, index } of invalid) {
+    reset();
+    const file = path.join(root, `data/results/${dates[index]}.json`);
+    if (kind === 'missing') fs.unlinkSync(file);
+    else if (kind === 'bad-json') fs.writeFileSync(file, '{');
+    else {
+      const result = JSON.parse(fs.readFileSync(file, 'utf8'));
+      result[kind] = kind === 'races' ? {} : 'invalid-fixture';
+      fs.writeFileSync(file, JSON.stringify(result));
+    }
+    const before = dataBytes();
+    assert.throws(() => run(), `${kind}/${index}: acquired input must fail without a network repair`);
+    assert.deepEqual(calls(), [], `${kind}/${index}: no date may be partially matched`);
+    assert.deepEqual(dataBytes(), before, `${kind}/${index}: original synthetic result and prediction bytes stay unchanged`);
+    assert.equal(fs.existsSync(path.join(root, 'collector-called.txt')), false);
   }
-  const args=[path.join(__dirname,'repair-recent-results.js'),'--sources-only','--match-only'];
-  execFileSync(process.execPath,args,{cwd:root,env:{...process.env,COLLECT_DATE:'20260301'},stdio:'pipe'});
-  assert.deepEqual(fs.readFileSync(path.join(root,'matched.txt'),'utf8').trim().split('\n'),dates);
-  fs.unlinkSync(path.join(root, 'data/results/20260228.json'));
-  assert.throws(()=>execFileSync(process.execPath,args,{cwd:root,env:{...process.env,COLLECT_DATE:'20260301'},stdio:'pipe'}),
-    'missing acquired result must not silently trigger a network repair');
+
+  reset();
+  for (const date of dates) fs.writeFileSync(path.join(root, `data/results/${date}.json`),
+    JSON.stringify({ date, source: 'boatrace-official', races: [], complete: false }));
+  const incompleteBefore = dataBytes();
+  const output = run().toString();
+  assert.deepEqual(calls(), [], 'shape-valid empty/incomplete results remain allowed');
+  assert.deepEqual(dataBytes(), incompleteBefore);
+  assert.ok(output.includes('直近3日間の公式結果・予想照合はすべて完成済みです'), 'existing no-match early return stays intact');
+
+  reset();
+  run([...bothFlags, '--date=20260301'], { COLLECT_DATE: '20261231' });
+  assert.deepEqual(calls(), dates, 'explicit --date continues to override COLLECT_DATE');
+
+  reset();
+  fs.unlinkSync(path.join(root, `data/results/${dates[2]}.json`));
+  assert.throws(() => run(['--match-only']), 'standalone match-only still fails at its existing per-date boundary');
+  assert.deepEqual(calls(), dates.slice(0, 2), 'the earlier full-window check is limited to the combination of both flags');
+
+  reset();
+  assert.throws(() => run(bothFlags, { CHAPPY_REPAIR_PREFLIGHT_MUTATE_DATE: dates[1] }),
+    'the existing per-date recheck still rejects a result changed after preflight');
+  assert.deepEqual(calls(), [dates[0]], 'preflight does not replace per-date checks or claim a writer lock');
+  console.log(`公式結果入力preflight境界：${boundaryCases} CLI合成例に合格しました`);
 }
 fs.rmSync(tempDirectory, { recursive: true, force: true });
 

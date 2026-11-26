@@ -409,6 +409,13 @@ function refreshOfficialResultFile(
   };
 }
 
+function validateMatchOnlyResultFile(resultPath, date) {
+  const result = JSON.parse(fs.readFileSync(resultPath, "utf8"));
+  if (result.source !== "boatrace-official" || result.date !== date || !Array.isArray(result.races)) {
+    throw new Error(`${date}：照合用の公式結果が不正です`);
+  }
+}
+
 function main() {
   const anchorDate = normalizeDateKey(readArgument("date"));
   const dates = getRecentDateKeys(anchorDate);
@@ -419,6 +426,15 @@ function main() {
   const matchedDates = [];
 
   console.log(`直近${dates.length}日間の公式結果を確認します：${dates.join(", ")}`);
+
+  // The source-only writer must validate its entire acquired date window
+  // before starting a matcher. Keep the per-date recheck below as well;
+  // this preflight does not lock results against later changes.
+  if (matchOnly && process.argv.includes("--sources-only")) {
+    for (const date of dates) {
+      validateMatchOnlyResultFile(path.join(resultsDirectory, `${date}.json`), date);
+    }
+  }
 
   for (const date of dates) {
     const resultPath = path.join(resultsDirectory, `${date}.json`);
@@ -436,10 +452,7 @@ function main() {
     } else {
       // The workflow first verifies and applies its exact acquisition artifact.
       // Only match current-main predictions here; never fetch while holding the writer.
-      const result = JSON.parse(fs.readFileSync(resultPath, "utf8"));
-      if (result.source !== "boatrace-official" || result.date !== date || !Array.isArray(result.races)) {
-        throw new Error(`${date}：照合用の公式結果が不正です`);
-      }
+      validateMatchOnlyResultFile(resultPath, date);
     }
 
     if (
