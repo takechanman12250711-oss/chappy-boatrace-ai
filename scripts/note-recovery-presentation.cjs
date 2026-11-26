@@ -29,7 +29,8 @@ const PATHS = Object.freeze({
   readerPresentationSha256: 'scripts/note-reader-presentation.cjs',
   readerContractSha256: 'js/forecast-reader-contract.js',
   legacyV9RendererSha256: 'scripts/note-recovery-readable-v9.cjs',
-  purchasePolicySha256: 'js/practical-selection.js'
+  purchasePolicySha256: 'js/practical-selection.js',
+  compactPresentationSha256: 'scripts/note-compact-presentation.cjs'
 });
 const COMMON = Object.freeze({
   generatorSha256: LEGACY_READABLE.generatorSha256,
@@ -45,8 +46,30 @@ const FROZEN = Object.freeze({
   navigationSha256: 'scripts/note-recovery-marketing-content-v1.cjs',
   navigationConfigSha256: 'config/note-marketing.recovery-v1.json'
 });
-const CURRENT_VERSION = 'readable-v10';
+const CURRENT_VERSION = 'readable-v11';
 const HISTORICAL = Object.freeze({
+  // Preserve the exact dependency set of issued v10 claims.
+  'readable-v10': Object.freeze({
+    rendererSha256: '7ac39b3e00d7a4f070ee758e32c44bf488fd351df334b920fcb93d64c398f845',
+    publicationSourceSha256: 'c02041e48bbe97404ac666aa71faa78085d0054a5c6ec15eb05df16ca85122b0',
+    generatorSha256: '2f4b9769f34e29287e8b23bae208a694c39eca66700850397a64879619d48be3',
+    categorySha256: 'ee5b85c309ba1cb896c5b9efea46dc8a4a3bbdeaf781995faa6ec596a16c5f87',
+    modelSha256: '992a8f844f90c3a22cb20cbcc6de4bb87d0d990d35e888495775973a146666d6',
+    publishedSectionsSha256: 'dde104b89b17d15ea227bca46032d241ba4bd9a194e3fb9ef8743bbda389869f',
+    seriesSha256: '71c1b74fdb3008c69e1ece95620d5063fab824aab0f5522edce1b2a602b7a443',
+    pricingSha256: 'c14d961cefbaf01638abf79e89cf4516bdf7d20e90ae71039f1c8ac76be64518',
+    navigationSha256: 'eacfca9690f6aa999a25fba6f3adb7fdc29c49f1799bffc5377f230ae1106e2c',
+    navigationConfigSha256: '71b0960e64ea111fe97e174c4dd090b69d23278aa1995eb0aaa25951e71101fe',
+    freeExplanationSha256: '32d9ae3a503d277e68200c94b2dcbefd0fceac143aec8bd6606e39e91a2ef1bc',
+    plainSha256: '1a7e9ec3e294b4ae9e53994889be1fddff7da4e46ab4e30ef5087e03c74d144f',
+    centerSha256: 'eb96f388034b33718c7b6b2124fb151e5f62df083279a50fb3d8bbc26d2ed04a',
+    ticketLimitSha256: '95adbbaacc8ef2be7b86eb8eb24d1f53ecea4b7119e8ae36d9025d00bef7ea3d',
+    scenarioSha256: '932c313e9cdda154449c211a6b0afd5a204c175d8663780ea37b018683410f66',
+    readerPresentationSha256: 'a194065785bfc10182eebaa7d7a082807916f2a58d8fc161fe4fd016479e433e',
+    readerContractSha256: '6a8f15985c040be070677606aa369177dce7dd64703f9e1a506853dfe3d45b72',
+    legacyV9RendererSha256: 'fc25ab24264f9ca0a72c7a0faacd7014d2b7d9991ef7e69639980b7f61c7a2a6',
+    purchasePolicySha256: 'cae45247f4afe19e3b3a83cfec80dc6bf9f46151bf71600631713aeddd7f5be3'
+  }),
   // Preserve immutable v9 claims after the owner-approved v10 default change.
   'readable-v9': Object.freeze({"rendererSha256":"fc25ab24264f9ca0a72c7a0faacd7014d2b7d9991ef7e69639980b7f61c7a2a6","publicationSourceSha256":"be6bd68379b0b60e9ae451cd2f858c957a37607aa144159858c8c2d1504dfc85","generatorSha256":"2f4b9769f34e29287e8b23bae208a694c39eca66700850397a64879619d48be3","categorySha256":"ee5b85c309ba1cb896c5b9efea46dc8a4a3bbdeaf781995faa6ec596a16c5f87","modelSha256":"992a8f844f90c3a22cb20cbcc6de4bb87d0d990d35e888495775973a146666d6","publishedSectionsSha256":"378c33934950c1da5a14b4d45b2b1074a81275b8d707ac6cb886e81cf5a31099","seriesSha256":"71c1b74fdb3008c69e1ece95620d5063fab824aab0f5522edce1b2a602b7a443","pricingSha256":"4c042df30092584afba4f2e98f3e01704c1c521e050c3c7d1936ff2f5bba79de","navigationSha256":"eacfca9690f6aa999a25fba6f3adb7fdc29c49f1799bffc5377f230ae1106e2c","navigationConfigSha256":"71b0960e64ea111fe97e174c4dd090b69d23278aa1995eb0aaa25951e71101fe","freeExplanationSha256":"32d9ae3a503d277e68200c94b2dcbefd0fceac143aec8bd6606e39e91a2ef1bc","plainSha256":"1a7e9ec3e294b4ae9e53994889be1fddff7da4e46ab4e30ef5087e03c74d144f","centerSha256":"eb96f388034b33718c7b6b2124fb151e5f62df083279a50fb3d8bbc26d2ed04a","ticketLimitSha256":"95adbbaacc8ef2be7b86eb8eb24d1f53ecea4b7119e8ae36d9025d00bef7ea3d","scenarioSha256":"932c313e9cdda154449c211a6b0afd5a204c175d8663780ea37b018683410f66"}),
   // Frozen 2026-11-16 when readable-v9 added the two independent-scenario sections. Renderer copy: note-recovery-readable-v8.cjs.
@@ -160,6 +183,13 @@ async function verifyRecoveryPresentation(identity, claimSha, { base, options, r
     check(hash(fs.readFileSync(path.join(__dirname, 'note-recovery-readable-v1.cjs'))) === LEGACY_READABLE.rendererSha256,
       'publication_recovery_local_renderer_changed');
     check(frozen.navigationSha256 === HISTORICAL['readable-v2'].navigationSha256, 'publication_recovery_local_dependency_changed');
+    if (presentationVersion === 'readable-v10') {
+      // The explicit v10 route uses these unchanged render and source dependencies.
+      const versioned = ['rendererSha256', 'publicationSourceSha256', 'publishedSectionsSha256', 'pricingSha256'];
+      for (const key of Object.keys(expected).filter(key => !versioned.includes(key))) {
+        check(current[key] === expected[key], 'publication_recovery_local_dependency_changed');
+      }
+    }
     if (presentationVersion === 'readable-v9') {
       for (const key of ['categorySha256', 'modelSha256', 'freeExplanationSha256', 'plainSha256', 'centerSha256', 'ticketLimitSha256', 'scenarioSha256']) check(current[key] === expected[key], 'publication_recovery_local_dependency_changed');
       check(hash(fs.readFileSync(path.join(__dirname, 'note-recovery-readable-v9.cjs'))) === expected.rendererSha256, 'publication_recovery_local_renderer_changed');

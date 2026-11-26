@@ -1,7 +1,7 @@
 "use strict";
 const test=require("node:test"),assert=require("node:assert/strict"),{createHash}=require("node:crypto");
 const sample=require("../scripts/fixtures/reader-presentation.json");
-const reader=require("../scripts/note-reader-presentation.cjs");
+const reader=require("../scripts/note-compact-presentation.cjs");
 const contract=require("../js/forecast-reader-contract");
 const {fixture}=require("../scripts/note-independent-monitor-fixture");
 const {sectionProof,publishedTicketSections,classifyPublishedTickets,verifiedModelSubset,extractPublishedTicketSections}=require("../scripts/note-published-ticket-sections");
@@ -9,7 +9,7 @@ const {winningProvenance,validateWinningProvenance}=require("../scripts/note-res
 const {priceForPresentation}=require("../scripts/note-pricing");
 const hash=value=>createHash("sha256").update(value).digest("hex");
 const clone=value=>structuredClone(value);
-const VERSION="readable-v10";
+const VERSION="readable-v11";
 function normal(){
  const b=clone(sample.bundle);
  b.capturedAt="2026-11-16T10:52:30.391Z";
@@ -31,7 +31,7 @@ function input(bundle=normal()){
   url:row.url,price:row.price,publishedDisplayProof:clone(proof)};
  return {bundle,bytes,row,text,proof,receipt,now:deadline+60000,deadline};
 }
-test("v10 receipt reconstitutes exact 7/13/17/4 source groups and counts primary only once",()=>{
+test("v11 receipt reconstitutes exact 7/13/17/4 source groups and counts primary only once",()=>{
  const f=input(),before=JSON.stringify(f),s=publishedTicketSections(f.row,f.bytes,f.now);
  assert.equal(s.status,"verified");assert.equal(s.presentationVersion,VERSION);
  assert.deepEqual(s.sections.map(g=>g.tickets.length),[7,13,17]);
@@ -82,12 +82,12 @@ test("count, union, reference ledger, model subset and immutable source tamperin
 });
 test("malformed body counts and unknown versions cannot mint a receipt proof",()=>{
  const f=input();
- assert.throws(()=>sectionProof(f.text.replace("公開予想：37点","公開予想：38点"),VERSION,{sourceSha256:f.row.sourceSha256}),/count_invalid/);
- assert.throws(()=>sectionProof(f.text,"readable-v11",{sourceSha256:f.row.sourceSha256}),/unsupported/);
- assert.equal(extractPublishedTicketSections(f.text,{presentationVersion:"readable-v11"}).status,"review");
+ assert.throws(()=>sectionProof(f.text.replace("公開予想37点","公開予想38点"),VERSION,{sourceSha256:f.row.sourceSha256}),/count_invalid/);
+ assert.throws(()=>sectionProof(f.text,"readable-v12",{sourceSha256:f.row.sourceSha256}),/unsupported/);
+ assert.equal(extractPublishedTicketSections(f.text,{presentationVersion:"readable-v12"}).status,"review");
  assert.equal(priceForPresentation(VERSION),0);
 });
-test("v10 model subset binds actual saved selection and receipt while result lists stay closed before deadline",()=>{
+test("v11 model subset binds actual saved selection and receipt while result lists stay closed before deadline",()=>{
  const f=input(),at=Date.parse(f.receipt.verifiedAt);
  const subset=verifiedModelSubset(f.row,f.bytes,f.receipt,at);
  assert.equal(subset.label,contract.MAIN);assert.equal(subset.ticketCount,7);
@@ -114,7 +114,7 @@ test("new main display never changes the original source-category result provena
   sectionsSha256:section.sectionsSha256,matchedSections};
  assert.deepEqual(validateWinningProvenance(proof,binding).map(o=>o.categoryId),["flow"]);
 });
-test("independent v10 kinds retain v9 category/reference bytes and the excluded separate model ledger",()=>{
+test("independent v11 kinds retain v9 category/reference bytes and the excluded separate model ledger",()=>{
  for(const kind of ["escape","manshu"]){
   const b=fixture();b.monitor.kind=kind;
   b.article.paidText+="\n\n参考\n・6-1-2";b.monitor.article=clone(b.article);

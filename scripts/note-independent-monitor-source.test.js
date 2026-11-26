@@ -30,14 +30,14 @@ try {
   test('actual publication adapter preserves title, reasons, formation and paywall', () => {
     const b = fixture(), p = publicationPayload(save(b), root, NOW);
     assert.equal(p.title, b.article.title);
-    assert.ok(p.freeText.includes('元の理由を短縮・差し替えしない。'));
+    assert.ok(p.closingText.includes('元の理由を短縮・差し替えしない。'));
     assert.ok(p.paidText.startsWith('🎯 独立本命'));
     const shown=require('./note-plain-presentation.cjs').parsePaidText(p.paidText);
     assert.deepEqual(shown.sections.flatMap(section=>section.tickets).sort(), ['1-2-3', '1-2-4']);
     assert.deepEqual(shown.modelTickets.sort(), ['1-2-3', '1-2-4']);
     assert.equal(shown.sections.length,1, 'model subset replay is not another prediction category');
     assert.deepEqual(b.article, b.monitor.article);
-    assert.equal(p.price, 0); assert.equal(p.presentationVersion, 'readable-v10'); assert.equal(p.practicalTicketCount, 2);
+    assert.equal(p.price, 0); assert.equal(p.presentationVersion, 'readable-v11'); assert.equal(p.practicalTicketCount, 2);
     assert.ok(!p.body?.includes?.(b.article.paywallMarker) && !p.freeText.includes('有料'));
     assert.deepEqual(verifyPublicationSource(p, root, NOW), p);
   });

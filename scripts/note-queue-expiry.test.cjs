@@ -132,7 +132,7 @@ function harness(options = {}) {
   };
   // Free articles (readable-v6): the anonymous page shows the whole body with
   // no paid area or price button.
-  const publicBody = { ...locator(), count: async () => 1, innerText: async () => `${state.active.freeText}\n\n${state.active.paidText}` };
+  const publicBody = { ...locator(), count: async () => 1, innerText: async () => [state.active.freeText, state.active.paidText, state.active.closingText].join('\n\n') };
   const absent = { ...locator(), count: async () => 0 };
   const publicPage = { goto: async url => { publicPage.address = url; return { ok: () => true }; }, url: () => publicPage.address,
     getByRole: (role, query) => role === 'button' || query?.name === 'ここから先は' ? absent : locator(),
@@ -166,7 +166,7 @@ function harness(options = {}) {
       event('fill-draft');
       if (first() && options.fillError) throw options.fillError;
       assert.equal(draft.title, state.active.title);
-      assert.equal(draft.body, `${state.active.freeText}\n\n${state.active.paidText}`);
+      assert.equal(draft.body, [state.active.freeText, state.active.paidText, state.active.closingText].join('\n\n'));
       currentUrl = `https://editor.note.com/notes/n0000000${first() ? '6' : '7'}/publish`;
       return { url: currentUrl };
     } };

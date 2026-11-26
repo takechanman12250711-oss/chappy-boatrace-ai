@@ -4,6 +4,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const { execFileSync, spawnSync } = require('node:child_process');
 const { createHash } = require('node:crypto');
 const { fixture } = require('./note-independent-monitor-fixture');
 const { publicationPayload, parsePublishedDisplayProof } = require('./note-publication-source');
@@ -104,11 +105,14 @@ test('historical v1-v5 recovery pins exact old body and proof; new publication u
       assert.equal(fs.readFileSync(path.join(f.rootDir, f.sourcePath), 'utf8'), before);
       assert.throws(() => requirePublicationGate(p.payload, f.rootDir, f.identity.sourceTime), /handoff_mismatch/);
       const current = publicationPayload(f.sourcePath, f.rootDir, f.identity.sourceTime);
-      assert.equal(current.presentationVersion, 'readable-v10');
+      assert.equal(current.presentationVersion, 'readable-v11');
       assert.equal(current.price, 0);
       assert.equal(p.payload.price, 200);
       // The free v6 keeps the exact paid-section bytes of v5; only free wording and the paywall change.
-      if (version === 'readable-v5') assert.equal(require('./note-plain-presentation.cjs').toModelText(current.paidText), p.payload.paidText);
+      if (version === 'readable-v5') {
+        const v6 = publicationPayload(f.sourcePath, f.rootDir, f.identity.sourceTime, {presentationVersion:'readable-v6'});
+        assert.equal(v6.paidText, p.payload.paidText);
+      }
       // Only the free part gains the notice; the paid body and proof stay the v4 bytes.
       if (version === 'readable-v4' || version === 'readable-v5') assert.equal(p.payload.freeText.endsWith(require('./note-readable-article').FREE_NOTICE), version === 'readable-v5');
     }
@@ -967,8 +971,9 @@ test('free v6 claims recover with frozen v6 code while new publication uses v7',
     const v6 = require('./note-recovery-readable-v6.cjs').readableArticle(f.bundle.article, f.bundle);
     assert.equal(p.payload.freeText, v6.freeText, 'recovered v6 body is the frozen v6 body');
     const current = publicationPayload(f.sourcePath, f.rootDir, f.identity.sourceTime);
-    assert.equal(current.presentationVersion, 'readable-v10');
-    assert.equal(current.paidText, require('./note-plain-presentation.cjs').fromModelText(p.payload.paidText), 'v7/v8 keep the v6 tickets; only the end heading and notice change');
+    assert.equal(current.presentationVersion, 'readable-v11');
+    const v7 = publicationPayload(f.sourcePath, f.rootDir, f.identity.sourceTime, {presentationVersion:'readable-v7'});
+    assert.equal(v7.paidText, require('./note-plain-presentation.cjs').fromModelText(p.payload.paidText), 'v7 keeps the v6 tickets');
     assert.notEqual(current.freeText, p.payload.freeText);
   } finally { f.cleanup(); }
 });
@@ -986,13 +991,13 @@ test('v7 claims recover with frozen v7 code while new publication uses v8', asyn
       assert.equal(v7.presentationVersion, 'readable-v7');
       if (!normal) assert.equal(p.payload.freeText, v7.freeText.trim(), 'recovered v7 body is the frozen v7 body');
       const current = publicationPayload(f.sourcePath, f.rootDir, f.identity.sourceTime);
-      assert.equal(current.presentationVersion, 'readable-v10');
+      assert.equal(current.presentationVersion, 'readable-v11');
       const legacy = publicationPayload(f.sourcePath, f.rootDir, f.identity.sourceTime, {presentationVersion:'readable-v9'});
       for (const field of ['title', 'freeText', 'paidText', 'body', 'price']) assert.equal(legacy[field], p.payload[field], `frozen v9 keeps the v7 ${field}`);
       // A v7 payload is no longer the current publication, and a current claim is not recovered as v7.
       assert.throws(() => requirePublicationGate(p.payload, f.rootDir, f.identity.sourceTime), /handoff_mismatch/);
-      const now = await pinned(f, 'current-v10-code');
-      assert.equal(now.recoveryEvidence.presentationVersion, 'readable-v10');
+      const now = await pinned(f, 'current-v11-code');
+      assert.equal(now.recoveryEvidence.presentationVersion, 'readable-v11');
     } finally { f.cleanup(); }
   }
 });
@@ -1008,7 +1013,7 @@ test('v8 claims recover with frozen v8 code while new publication uses v9', asyn
       assert.deepEqual(requireRecoveryPublicationGate(p.payload, p.recoveryEvidence, f.rootDir), p.payload);
       assert.equal(require('./note-recovery-readable-v8.cjs').readableArticle(f.bundle.article, f.bundle).presentationVersion, 'readable-v8');
       const current = publicationPayload(f.sourcePath, f.rootDir, f.identity.sourceTime);
-      assert.equal(current.presentationVersion, 'readable-v10');
+      assert.equal(current.presentationVersion, 'readable-v11');
       const legacy = publicationPayload(f.sourcePath, f.rootDir, f.identity.sourceTime, {presentationVersion:'readable-v9'});
       for (const field of ['title', 'freeText', 'paidText', 'body', 'price']) assert.equal(legacy[field], p.payload[field], `frozen v9 keeps the v8 ${field}`);
       assert.throws(() => requirePublicationGate(p.payload, f.rootDir, f.identity.sourceTime), /handoff_mismatch/);
@@ -1016,24 +1021,24 @@ test('v8 claims recover with frozen v8 code while new publication uses v9', asyn
   }
 });
 
-test('frozen v9 claims recover while current v10 pins its shared app and article dependencies', async()=>{
+test('frozen v9 claims recover while current v11 pins its shared app and article dependencies', async()=>{
  for(const normal of [false,true]){
   const f=original(normal);
   try{
-   const old=await pinned(f,'readable-v9'),compatible=await pinned(f,'compatible-v9-code'),current=await pinned(f,'current-v10-code');
+   const old=await pinned(f,'readable-v9'),compatible=await pinned(f,'compatible-v9-code'),current=await pinned(f,'current-v11-code');
    assert.equal(compatible.recoveryEvidence.presentationVersion,'readable-v9');
    for(const field of ['title','freeText','paidText','body','price','publishedDisplayProofJson'])assert.equal(compatible.payload[field],old.payload[field]);
    assert.deepEqual(requireRecoveryPublicationGate(compatible.payload,compatible.recoveryEvidence,f.rootDir),compatible.payload);
    assert.equal(old.recoveryEvidence.presentationVersion,'readable-v9');
-   assert.equal(current.recoveryEvidence.presentationVersion,'readable-v10');
+   assert.equal(current.recoveryEvidence.presentationVersion,'readable-v11');
    const frozen=publicationPayload(f.sourcePath,f.rootDir,f.identity.sourceTime,{presentationVersion:'readable-v9'});
    for(const field of ['title','freeText','paidText','body','price','publishedDisplayProofJson'])
     assert.equal(frozen[field],old.payload[field]);
    assert.deepEqual(requireRecoveryPublicationGate(old.payload,old.recoveryEvidence,f.rootDir),old.payload);
    assert.deepEqual(requireRecoveryPublicationGate(current.payload,current.recoveryEvidence,f.rootDir),current.payload);
-   assert.equal(publicationPayload(f.sourcePath,f.rootDir,f.identity.sourceTime).presentationVersion,'readable-v10');
-   assert.equal(require('./note-recovery-presentation.cjs').CURRENT_VERSION,'readable-v10');
-   for(const file of ['scripts/note-reader-presentation.cjs','js/forecast-reader-contract.js','scripts/note-recovery-readable-v9.cjs','js/practical-selection.js'])
+   assert.equal(publicationPayload(f.sourcePath,f.rootDir,f.identity.sourceTime).presentationVersion,'readable-v11');
+   assert.equal(require('./note-recovery-presentation.cjs').CURRENT_VERSION,'readable-v11');
+   for(const file of ['scripts/note-compact-presentation.cjs','scripts/note-reader-presentation.cjs','js/forecast-reader-contract.js','scripts/note-recovery-readable-v9.cjs','js/practical-selection.js'])
     assert.ok(current.calls.some(url=>url.includes('/contents/'+file+'?')));
    assert.equal(hash(fs.readFileSync(path.join(__dirname,'note-recovery-readable-v9.cjs'))),
      require('./note-recovery-presentation.cjs').HISTORICAL['readable-v9'].rendererSha256);
@@ -1043,15 +1048,47 @@ test('frozen v9 claims recover while current v10 pins its shared app and article
     assert.equal(before.publishedTicketsSha256,after.publishedTicketsSha256);
     assert.equal(after.modelSubset.includedInPublishedResult,true);
     assert.notEqual(current.payload.paidText,old.payload.paidText);
-   }else for(const field of ['title','freeText','paidText','body','price'])assert.equal(current.payload[field],old.payload[field]);
+   }else for(const field of ['title','paidText','price'])assert.equal(current.payload[field],old.payload[field]);
   }finally{f.cleanup();}
  }
 });
-test('a changed v10 common display dependency fails recovery without executing downloaded code',async()=>{
+
+const V10_COMMIT = '50e42ad0e02022729894caf07c46506a2f091580';
+const hasV10Commit = spawnSync('git', ['cat-file', '-e', V10_COMMIT + '^{commit}']).status === 0;
+test('v10 claims reconstruct the original public body and display proof in both series',
+  {skip: process.env.NOTE_TEST_REQUIRE_V10_COMMIT !== 'true' && !hasV10Commit}, async () => {
+    const { PATHS, HISTORICAL } = require('./note-recovery-presentation.cjs');
+    const oldFiles = new Map(Object.entries(HISTORICAL['readable-v10']).map(([key, expected]) => {
+      const file = PATHS[key], bytes = execFileSync('git', ['show', V10_COMMIT + ':' + file]);
+      assert.equal(hash(bytes), expected);
+      return [file, bytes];
+    }));
+    // These hashes were produced by the unmodified v10 publisher at V10_COMMIT.
+    const cases = [
+      [false, 'deac73bcd060b891ece0e53c325386f8700cac965f306c3be9d4edff9142eb00', '5af83e3bd9f4ec7f75c78bc3a8e4d9df23e6944a19be2ebabe701c3e4b6cecc4'],
+      [true, '0a622022c10c99207eadf55697a74159d4bb22c5a743e872a966819b191514ce', '7086d2cd26238be62bb52236001f3392f5ece7f6fa2c282f982f235b622db80c']
+    ];
+    for (const [normal, bodyHash, proofHash] of cases) {
+      const f = original(normal);
+      try {
+        const recovered = await pinned(f, 'readable-v10', { mutate: async (url, result) => {
+          const bytes = oldFiles.get(new URL(url).pathname.split('/contents/')[1]);
+          return bytes ? response({ ...await result.json(), sha: blobSha(bytes),
+            content: bytes.toString('base64') }) : result;
+        }});
+        assert.equal(recovered.recoveryEvidence.presentationVersion, 'readable-v10');
+        assert.deepEqual(requireRecoveryPublicationGate(recovered.payload, recovered.recoveryEvidence, f.rootDir), recovered.payload);
+        assert.equal(hash(articleBody(recovered.payload)), bodyHash);
+        assert.equal(hash(recovered.payload.publishedDisplayProofJson), proofHash);
+      } finally { f.cleanup(); }
+    }
+  });
+
+test('a changed v11 common display dependency fails recovery without executing downloaded code',async()=>{
  const f=original(true);
  try{
-  for(const file of ['scripts/note-reader-presentation.cjs','js/forecast-reader-contract.js','scripts/note-recovery-readable-v9.cjs','js/practical-selection.js']){
-   const mock=requestFixture(f.identity,{version:'current-v10-code',rootDir:f.rootDir,mutate:async(url,result)=>{
+  for(const file of ['scripts/note-compact-presentation.cjs','scripts/note-reader-presentation.cjs','js/forecast-reader-contract.js','scripts/note-recovery-readable-v9.cjs','js/practical-selection.js']){
+   const mock=requestFixture(f.identity,{version:'current-v11-code',rootDir:f.rootDir,mutate:async(url,result)=>{
     if(!url.includes('/contents/'+file+'?'))return result;
     const old=await result.json(),bytes=Buffer.from('throw Error("must-never-execute");');
     return response({...old,sha:blobSha(bytes),content:bytes.toString('base64')});

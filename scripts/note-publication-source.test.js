@@ -46,7 +46,7 @@ async function main() {
   Date.now = () => clock;
   const freePayload = publicationPayload(sourcePath, root, clock);
   assert.equal(freePayload.canPublish, true);
-  assert.equal(freePayload.presentationVersion, 'readable-v10');
+  assert.equal(freePayload.presentationVersion, 'readable-v11');
   const reader = require('../js/forecast-reader-contract');
   const currentProof = parsePublishedDisplayProof(freePayload);
   assert.deepEqual(currentProof.sections.map(section => [section.label, section.ticketCount]), [
@@ -59,7 +59,7 @@ async function main() {
     includedInPublishedResult: true });
   const currentShown = require('./note-readable-article').ticketsIn(freePayload.paidText);
   assert.equal(currentShown.length, 5);
-  assert.equal(new Set(currentShown).size, 5, 'v10 displays every public ticket once');
+  assert.equal(new Set(currentShown).size, 5, 'v11 displays every public ticket once');
   assert.doesNotMatch(freePayload.paidText, /⭐ 中心の買い目|🛡️ 押さえ|🌊 流し/);
   assert.equal(fs.readFileSync(path.join(root, sourcePath), 'utf8'), bytes, 'rendering keeps the immutable original');
   assert.throws(() => parsePublishedDisplayProof({ ...freePayload, publishedDisplayProofJson: JSON.stringify({
@@ -78,7 +78,7 @@ async function main() {
   assert.equal(require('./note-plain-presentation.cjs').fromModelText(publicationPayload(sourcePath, root, clock, { presentationVersion: 'readable-v6' }).paidText), v7Payload.paidText, 'v7 keeps the v6 tickets; only the end heading and notice change');
   assert.equal(freePayload.price, 0);
   assert.doesNotMatch(freePayload.freeText, /有料/);
-  assert.ok(freePayload.freeText.includes(require('./note-readable-article').FREE_NOTICE));
+  assert.ok(freePayload.closingText.includes(require('./note-readable-article').FREE_NOTICE));
   // The paid publication flow below stays covered with the claimed v5 era.
   const payload = publicationPayload(sourcePath, root, clock, { presentationVersion: 'readable-v5' });
   assert.equal(payload.paidText, require('./note-plain-presentation.cjs').toModelText(v7Payload.paidText), 'free v7 keeps the v5 tickets; only the end heading and notice change');
@@ -173,14 +173,14 @@ async function main() {
     for (const field of ['freeText', 'paidText', 'body']) assert.equal(historicalV8[field], widePayload[field]);
     assert.deepEqual({ ...wideProof, presentationVersion: 'readable-v8' }, parsePublishedDisplayProof(historicalV8));
     const currentWide = publicationPayload(wide.file, root, clock);
-    assert.equal(currentWide.presentationVersion, 'readable-v10');
+    assert.equal(currentWide.presentationVersion, 'readable-v11');
     assert.deepEqual(requirePublicationGate(currentWide, root, clock), currentWide);
     const currentWideProof = parsePublishedDisplayProof(currentWide);
     assert.equal(currentWideProof.sections[0].label, reader.MAIN);
     assert.equal(currentWideProof.sections[0].ticketCount, count);
     assert.equal(currentWideProof.modelSubset.ticketCount, count);
     assert.equal(currentWideProof.modelSubset.includedInPublishedResult, true);
-    assert.deepEqual([...require('./note-reader-presentation.cjs').parsePaidText(currentWide.paidText).modelTickets].sort(), [...wide.tickets].sort());
+    assert.deepEqual([...require('./note-compact-presentation.cjs').parsePaidText(currentWide.paidText).modelTickets].sort(), [...wide.tickets].sort());
     // The frozen v7 code never widens: an 8-10 ticket original cannot become a v7 article.
     assert.throws(() => publicationPayload(wide.file, root, clock, { presentationVersion: 'readable-v7' }), /korogashi_model_ticket_count_invalid/);
     // After the deadline the published row verifies from the immutable original and its receipt proof.
@@ -234,17 +234,17 @@ async function main() {
     assert.equal(proof9.publishedTicketCount, 8);
     assert.equal(proof9.modelSubset.ticketCount, 5);
     assert.equal(JSON.stringify(proof9).includes('5-1-3'), false);
-    // The same independent-scenario original now enters v10 main once.
-    const p10 = publicationPayload(both.file, root, clock);
-    assert.equal(p10.presentationVersion, 'readable-v10');
-    assert.deepEqual(requirePublicationGate(p10, root, clock), p10);
-    const proof10 = parsePublishedDisplayProof(p10);
-    assert.equal(proof10.sections[0].label, reader.MAIN);
-    assert.equal(proof10.sections[0].ticketCount, both.count);
-    assert.equal(proof10.modelSubset.includedInPublishedResult, true);
-    assert.equal(proof10.publishedTicketCount, proof9.publishedTicketCount);
-    assert.doesNotMatch(p10.paidText, /⭐ 中心の買い目|🌀 波乱のシナリオ|😼 チャッピーの「もしかして」/);
-    const allShown = require('./note-readable-article').ticketsIn(p10.paidText);
+    // The same independent-scenario original now enters v11 main once.
+    const p11 = publicationPayload(both.file, root, clock);
+    assert.equal(p11.presentationVersion, 'readable-v11');
+    assert.deepEqual(requirePublicationGate(p11, root, clock), p11);
+    const proof11 = parsePublishedDisplayProof(p11);
+    assert.equal(proof11.sections[0].label, reader.MAIN);
+    assert.equal(proof11.sections[0].ticketCount, both.count);
+    assert.equal(proof11.modelSubset.includedInPublishedResult, true);
+    assert.equal(proof11.publishedTicketCount, proof9.publishedTicketCount);
+    assert.doesNotMatch(p11.paidText, /⭐ 中心の買い目|🌀 波乱のシナリオ|😼 チャッピーの「もしかして」/);
+    const allShown = require('./note-readable-article').ticketsIn(p11.paidText);
     assert.equal(allShown.length, new Set(allShown).size);
     // The frozen v8 and v7 code still refuse the same original.
     for (const presentationVersion of ['readable-v8', 'readable-v7']) {
@@ -327,7 +327,7 @@ async function main() {
   const { loadCoverTemplate } = require('./note-cover');
   assert.ok(loadCoverTemplate(freePayload, root, clock).html.includes('ChappyRound'));
   assert.throws(() => loadCoverTemplate({ ...freePayload, paidText: '別原稿' }, root, clock), /mismatch/);
-  for (const field of ['paidText', 'freeText', 'title', 'body', 'sourceSha256', 'price', 'deadlineAt', 'practicalTicketCount', 'articleSeries', 'publicationKey', 'presentationVersion', 'publishedDisplayProofJson']) {
+  for (const field of ['paidText', 'freeText', 'closingText', 'title', 'body', 'sourceSha256', 'price', 'deadlineAt', 'practicalTicketCount', 'articleSeries', 'publicationKey', 'presentationVersion', 'publishedDisplayProofJson']) {
     assert.throws(() => verifyPublicationSource({ ...freePayload, [field]: 'tampered' }, root, clock), /mismatch/);
   }
   assert.throws(() => requirePublicationGate(freePayload, root, Date.parse(bundle.record.deadlineAt) - 60000), /audit_blocked/);
@@ -461,7 +461,7 @@ async function main() {
   {
     let freeClicks = 0, freeClosed = 0;
     const freeUrl = 'https://note.com/test/n/n456def';
-    let freeBody = `${freePayload.freeText}\n\n${freePayload.paidText}`, paywallCount = 0, priceCount = 0;
+    let freeBody = [freePayload.freeText, freePayload.paidText, freePayload.closingText].join('\n\n'), paywallCount = 0, priceCount = 0;
     const freePublic = { goto: async () => ({ ok: () => true }), url: () => freeUrl,
       getByRole: (role, options) => ({ waitFor: async () => {},
         count: async () => role === 'heading' && options.name === 'ここから先は' ? paywallCount : role === 'button' ? priceCount : 1 }),

@@ -301,7 +301,8 @@ function readableArticleV10(article, bundle) {
     legacyReader: require('./note-recovery-readable-v9.cjs').readableArticle
   });
 }
-function readableArticle(article, bundle, { presentationVersion = 'readable-v10' } = {}) {
+function readableArticle(article, bundle, { presentationVersion = 'readable-v11' } = {}) {
+  if (presentationVersion === 'readable-v11') return require('./note-compact-presentation.cjs').article(article, bundle, { legacyReader: readableArticleV10 });
   if (presentationVersion === 'readable-v10') return readableArticleV10(article, bundle);
   if (presentationVersion === 'readable-v9') return require('./note-recovery-readable-v9.cjs').readableArticle(article, bundle);
   if (presentationVersion === 'readable-v4') return readableArticleV4(article, bundle);
