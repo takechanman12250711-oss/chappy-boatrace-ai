@@ -1730,6 +1730,93 @@ withPreservationFixture([preservationBefore], rootDirectory => {
 });
 console.log("prediction baseline CLI fixtures: passed (" + baselineCliCases + " real subprocess cases)");
 
+// Archive writes need only the root timestamp, while public reads still return
+// the full parsed source. Legacy roots and timestamp coercion keep their prior
+// behavior for both new archives and byte-preserving reuse.
+const metadataRoot = fs.mkdtempSync(path.join(os.tmpdir(), "prediction-metadata-"));
+try {
+  const date = "20310203";
+  const generatedAt = "2031-02-04T00:00:00.000Z";
+  const sourcePath = archiveApi.sourcePathFor(metadataRoot, date);
+  const archivePath = archiveApi.archivePathFor(metadataRoot, date);
+  const metadataPath = archiveApi.metadataPathFor(metadataRoot, date);
+  fs.mkdirSync(path.dirname(sourcePath), { recursive: true });
+  const payloads = [
+    { updatedAt: "2031-02-03T00:00:00.000Z", predictions: [{ evidence: { detail: [1, 2, 3] } }] },
+    ...[false, 0, null, "", [1, 2], { nested: true }].map(updatedAt => ({ updatedAt, predictions: [] })),
+    { predictions: [{ legacy: true }] }, [], [1, { legacy: true }], "legacy", 42, null
+  ];
+  for (const payload of payloads) {
+    fs.rmSync(path.dirname(archivePath), { recursive: true, force: true });
+    const raw = Buffer.from(JSON.stringify(payload) + "\n");
+    fs.writeFileSync(sourcePath, raw);
+    assert.deepEqual(archiveApi.parsePredictionJson(raw, sourcePath), payload,
+      "public parser keeps the complete source, including legacy roots");
+    const created = archiveApi.archivePredictionSource({
+      rootDirectory: metadataRoot, date, rawSaveLimitBytes: 1, generatedAt
+    });
+    const archive = fs.readFileSync(archivePath);
+    const metadata = fs.readFileSync(metadataPath);
+    assert.equal(created.reused, false);
+    assert.deepEqual(created.metadata, archiveApi.metadataFor({
+      date, raw, archive, parsed: payload, generatedAt
+    }), "archive metadata matches the public full-source metadata contract");
+    const read = archiveApi.readPredictionSourceArchive({ rootDirectory: metadataRoot, date });
+    assert.deepEqual(read.raw, raw);
+    assert.deepEqual(read.parsed, payload, "archive readers retain all source fields");
+    const reused = archiveApi.archivePredictionSource({
+      rootDirectory: metadataRoot, date, rawSaveLimitBytes: 1,
+      generatedAt: "2099-01-01T00:00:00.000Z"
+    });
+    assert.equal(reused.reused, true);
+    assert.deepEqual(reused.metadata, created.metadata);
+    assert.deepEqual(fs.readFileSync(archivePath), archive);
+    assert.deepEqual(fs.readFileSync(metadataPath), metadata);
+    assert.deepEqual(fs.readFileSync(sourcePath), raw);
+  }
+
+  // An unusual JSON timestamp can fail coercion only on a new write. A valid
+  // matching archive is still reusable without coercing its source timestamp.
+  fs.rmSync(path.dirname(archivePath), { recursive: true, force: true });
+  const coercionRaw = Buffer.from('{"updatedAt":{"toString":4},"predictions":[]}\n');
+  fs.writeFileSync(sourcePath, coercionRaw);
+  assert.throws(() => archiveApi.archivePredictionSource({
+    rootDirectory: metadataRoot, date, rawSaveLimitBytes: 1, generatedAt
+  }), TypeError);
+  assert.equal(fs.existsSync(archivePath), false);
+  assert.equal(fs.existsSync(metadataPath), false);
+  assert.deepEqual(fs.readFileSync(sourcePath), coercionRaw);
+  const coercionArchive = zlib.gzipSync(coercionRaw);
+  const coercionMetadata = archiveApi.metadataFor({
+    date, raw: coercionRaw, archive: coercionArchive, parsed: {}, generatedAt
+  });
+  fs.mkdirSync(path.dirname(archivePath), { recursive: true });
+  fs.writeFileSync(archivePath, coercionArchive);
+  fs.writeFileSync(metadataPath, JSON.stringify(coercionMetadata) + "\n");
+  assert.equal(archiveApi.archivePredictionSource({
+    rootDirectory: metadataRoot, date, rawSaveLimitBytes: 1, generatedAt
+  }).reused, true);
+
+  // Matching fingerprints do not allow malformed JSON through the reuse path.
+  const invalidRaw = Buffer.from('{"updatedAt":"matching-hashes","predictions":]\n');
+  const invalidArchive = zlib.gzipSync(invalidRaw);
+  const invalidMetadata = Buffer.from(JSON.stringify(archiveApi.metadataFor({
+    date, raw: invalidRaw, archive: invalidArchive, parsed: {}, generatedAt
+  })) + "\n");
+  fs.writeFileSync(sourcePath, invalidRaw);
+  fs.writeFileSync(archivePath, invalidArchive);
+  fs.writeFileSync(metadataPath, invalidMetadata);
+  assert.throws(() => archiveApi.archivePredictionSource({
+    rootDirectory: metadataRoot, date, rawSaveLimitBytes: 1, generatedAt
+  }), /日次予想原本JSONが不正/);
+  assert.deepEqual(fs.readFileSync(sourcePath), invalidRaw);
+  assert.deepEqual(fs.readFileSync(archivePath), invalidArchive);
+  assert.deepEqual(fs.readFileSync(metadataPath), invalidMetadata);
+} finally {
+  fs.rmSync(metadataRoot, { recursive: true, force: true });
+}
+console.log("prediction archive metadata preservation fixtures: passed");
+
 console.log(
   "日次予想原本archive・Git保存テスト: 合格"
 );

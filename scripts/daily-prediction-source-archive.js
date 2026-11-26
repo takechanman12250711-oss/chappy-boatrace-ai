@@ -164,6 +164,21 @@ function parsePredictionJson(
   return parsed;
 }
 
+function parsePredictionMetadata(raw, filePath) {
+  const parsed = parsePredictionJson(raw, filePath);
+  // Archive metadata needs only an own root timestamp. Keep full JSON
+  // validation, and leave timestamp coercion at the existing metadata write.
+  if (
+    parsed !== null &&
+    typeof parsed === "object" &&
+    !Array.isArray(parsed) &&
+    Object.hasOwn(parsed, "updatedAt")
+  ) {
+    return { updatedAt: parsed.updatedAt };
+  }
+  return parsed;
+}
+
 function metadataFor({
   date,
   raw,
@@ -254,7 +269,7 @@ function archivePredictionSource({
   }
 
   const raw = fs.readFileSync(sourcePath);
-  const parsed = parsePredictionJson(
+  const parsed = parsePredictionMetadata(
     raw,
     sourcePath
   );
