@@ -435,6 +435,10 @@ jobs:
         with:
           ref: main
           fetch-depth: 1
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/data/note-drafts/
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
