@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "reportId": "escape-partner-structured-forward-v1",
-  "generatedAt": "2026-11-24T03:01:52.510Z",
-  "sourceCommit": "b3910797ee7b83257b18352bb763b3908ef7fb4e",
+  "generatedAt": "2026-11-26T22:44:38.258Z",
+  "sourceCommit": "273f36feaa083dba1a16a46756793e9eb51910c4",
   "productionChanged": false,
   "automaticApplication": false,
   "usableForPrediction": false,
@@ -25,8 +25,8 @@
   "integrity": {
     "configSha256": "5651e35144a33327d7341445bf13c5e1b2f4e80f34b57d1ce1625a9cc64c51ab",
     "scriptSha256": "ddfc18ad176aad1948a6d925f7f5188fe44aa9989e46d46d23853e1a912bcd3f",
-    "inputFileCount": 78,
-    "inputSha256": "9593a40cd23addf2993970596c38c68a6d38bf63db16216a6551c7a59928efc4"
+    "inputFileCount": 84,
+    "inputSha256": "e7bafcfdcee2f7196506c12fe1ce93e3157dd79002be6c5171bc4b9f0c192a48"
   },
   "groups": {
     "discovery": {
@@ -136,42 +136,44 @@
     },
     "forward": {
       "total": {
-        "records": 1867,
-        "settled": 1840,
-        "pending": 27,
-        "changed": 150,
+        "records": 2021,
+        "settled": 1993,
+        "pending": 28,
+        "changed": 164,
         "reasons": {
-          "EVIDENCE_NOT_CAPTURED": 671,
-          "NO_STRICTLY_BETTER_DIVERSIFIER": 526,
-          "MAIN_HEAD_NOT_ELIGIBLE": 520,
-          "REPLACE_DUPLICATE_SECOND": 150
+          "EVIDENCE_NOT_CAPTURED": 718,
+          "NO_STRICTLY_BETTER_DIVERSIFIER": 572,
+          "MAIN_HEAD_NOT_ELIGIBLE": 567,
+          "REPLACE_DUPLICATE_SECOND": 164
         },
         "baseline": {
-          "races": 1840,
-          "hits": 482,
-          "hitRate": 26.2,
-          "stakeYen": 1614700,
-          "returnYen": 1204290,
-          "recoveryRate": 74.58
+          "races": 1993,
+          "hits": 520,
+          "hitRate": 26.09,
+          "stakeYen": 1747100,
+          "returnYen": 1396730,
+          "recoveryRate": 79.95
         },
         "candidate": {
-          "races": 1840,
-          "hits": 480,
+          "races": 1993,
+          "hits": 520,
           "hitRate": 26.09,
-          "stakeYen": 1614700,
-          "returnYen": 1208070,
-          "recoveryRate": 74.82
+          "stakeYen": 1747100,
+          "returnYen": 1405930,
+          "recoveryRate": 80.47
         },
-        "gainedHits": 6,
+        "gainedHits": 8,
         "lostHits": 8,
-        "netHitChange": -2,
+        "netHitChange": 0,
         "gainedRaceKeys": [
           "20261024-04-1",
           "20261028-10-8",
           "20261030-08-9",
           "20261108-21-6",
           "20261117-13-8",
-          "20261121-13-6"
+          "20261121-13-6",
+          "20261124-22-10",
+          "20261125-21-12"
         ],
         "lostRaceKeys": [
           "20261022-05-1",
@@ -185,78 +187,80 @@
         ]
       },
       "primary": {
-        "records": 141,
-        "settled": 141,
+        "records": 150,
+        "settled": 150,
         "pending": 0,
-        "changed": 9,
+        "changed": 12,
         "reasons": {
-          "EVIDENCE_NOT_CAPTURED": 42,
-          "NO_STRICTLY_BETTER_DIVERSIFIER": 36,
-          "MAIN_HEAD_NOT_ELIGIBLE": 54,
-          "REPLACE_DUPLICATE_SECOND": 9
+          "EVIDENCE_NOT_CAPTURED": 45,
+          "NO_STRICTLY_BETTER_DIVERSIFIER": 38,
+          "MAIN_HEAD_NOT_ELIGIBLE": 55,
+          "REPLACE_DUPLICATE_SECOND": 12
         },
         "baseline": {
-          "races": 141,
-          "hits": 45,
-          "hitRate": 31.91,
-          "stakeYen": 124800,
-          "returnYen": 99700,
-          "recoveryRate": 79.89
+          "races": 150,
+          "hits": 47,
+          "hitRate": 31.33,
+          "stakeYen": 133000,
+          "returnYen": 102130,
+          "recoveryRate": 76.79
         },
         "candidate": {
-          "races": 141,
-          "hits": 45,
-          "hitRate": 31.91,
-          "stakeYen": 124800,
-          "returnYen": 100930,
-          "recoveryRate": 80.87
+          "races": 150,
+          "hits": 48,
+          "hitRate": 32,
+          "stakeYen": 133000,
+          "returnYen": 105000,
+          "recoveryRate": 78.95
         },
-        "gainedHits": 1,
+        "gainedHits": 2,
         "lostHits": 1,
-        "netHitChange": 0,
+        "netHitChange": 1,
         "gainedRaceKeys": [
-          "20261028-10-8"
+          "20261028-10-8",
+          "20261125-21-12"
         ],
         "lostRaceKeys": [
           "20261026-01-5"
         ]
       },
       "verificationOnly": {
-        "records": 1726,
-        "settled": 1699,
-        "pending": 27,
-        "changed": 141,
+        "records": 1871,
+        "settled": 1843,
+        "pending": 28,
+        "changed": 152,
         "reasons": {
-          "EVIDENCE_NOT_CAPTURED": 629,
-          "NO_STRICTLY_BETTER_DIVERSIFIER": 490,
-          "MAIN_HEAD_NOT_ELIGIBLE": 466,
-          "REPLACE_DUPLICATE_SECOND": 141
+          "EVIDENCE_NOT_CAPTURED": 673,
+          "NO_STRICTLY_BETTER_DIVERSIFIER": 534,
+          "MAIN_HEAD_NOT_ELIGIBLE": 512,
+          "REPLACE_DUPLICATE_SECOND": 152
         },
         "baseline": {
-          "races": 1699,
-          "hits": 437,
-          "hitRate": 25.72,
-          "stakeYen": 1489900,
-          "returnYen": 1104590,
-          "recoveryRate": 74.14
+          "races": 1843,
+          "hits": 473,
+          "hitRate": 25.66,
+          "stakeYen": 1614100,
+          "returnYen": 1294600,
+          "recoveryRate": 80.21
         },
         "candidate": {
-          "races": 1699,
-          "hits": 435,
-          "hitRate": 25.6,
-          "stakeYen": 1489900,
-          "returnYen": 1107140,
-          "recoveryRate": 74.31
+          "races": 1843,
+          "hits": 472,
+          "hitRate": 25.61,
+          "stakeYen": 1614100,
+          "returnYen": 1300930,
+          "recoveryRate": 80.6
         },
-        "gainedHits": 5,
+        "gainedHits": 6,
         "lostHits": 7,
-        "netHitChange": -2,
+        "netHitChange": -1,
         "gainedRaceKeys": [
           "20261024-04-1",
           "20261030-08-9",
           "20261108-21-6",
           "20261117-13-8",
-          "20261121-13-6"
+          "20261121-13-6",
+          "20261124-22-10"
         ],
         "lostRaceKeys": [
           "20261022-05-1",
@@ -96207,7 +96211,166 @@
           "4-1-2"
         ]
       },
-      "outcome": null
+      "outcome": {
+        "ticket": "1-2-4",
+        "payout": 7100,
+        "source": "boatrace-official"
+      }
+    },
+    {
+      "raceKey": "20261124-02-10",
+      "date": "20261124",
+      "period": "forward",
+      "source": "predictions",
+      "selectedAt": "2026-11-24T05:48:53.521Z",
+      "deadlineAt": "2026-11-24T14:54:00+09:00",
+      "baselineTickets": [
+        "2-1-3",
+        "2-4-3",
+        "2-3-4",
+        "1-2-3",
+        "1-2-4",
+        "2-1-4",
+        "2-1-6",
+        "3-1-4",
+        "3-1-5",
+        "3-1-6"
+      ],
+      "candidateTickets": [
+        "2-1-3",
+        "2-4-3",
+        "2-3-4",
+        "1-2-3",
+        "1-4-3",
+        "2-1-4",
+        "2-1-6",
+        "3-1-4",
+        "3-1-5",
+        "3-1-6"
+      ],
+      "selection": {
+        "changed": true,
+        "reason": "REPLACE_DUPLICATE_SECOND",
+        "tickets": [
+          "2-1-3",
+          "2-4-3",
+          "2-3-4",
+          "1-2-3",
+          "1-4-3",
+          "2-1-4",
+          "2-1-6",
+          "3-1-4",
+          "3-1-5",
+          "3-1-6"
+        ],
+        "added": "1-4-3",
+        "removed": "1-2-4",
+        "candidatePriority": 97,
+        "donorPriority": 88,
+        "scenarioId": "canonical:2"
+      },
+      "outcome": {
+        "ticket": "2-1-5",
+        "payout": 4050,
+        "source": "boatrace-official"
+      }
+    },
+    {
+      "raceKey": "20261124-02-11",
+      "date": "20261124",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-24T06:23:24.812Z",
+      "deadlineAt": "2026-11-24T15:24:00+09:00",
+      "baselineTickets": [
+        "3-1-6",
+        "3-2-6",
+        "3-1-5",
+        "1-2-3",
+        "1-2-4",
+        "3-2-1",
+        "3-2-5",
+        "1-3-4"
+      ],
+      "candidateTickets": [
+        "3-1-6",
+        "3-2-6",
+        "3-1-5",
+        "1-2-3",
+        "1-2-4",
+        "3-2-1",
+        "3-2-5",
+        "1-3-4"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "EVIDENCE_NOT_CAPTURED",
+        "tickets": [
+          "3-1-6",
+          "3-2-6",
+          "3-1-5",
+          "1-2-3",
+          "1-2-4",
+          "3-2-1",
+          "3-2-5",
+          "1-3-4"
+        ]
+      },
+      "outcome": {
+        "ticket": "2-1-3",
+        "payout": 2590,
+        "source": "boatrace-official"
+      }
+    },
+    {
+      "raceKey": "20261124-02-9",
+      "date": "20261124",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-24T05:19:45.729Z",
+      "deadlineAt": "2026-11-24T14:25:00+09:00",
+      "baselineTickets": [
+        "4-1-5",
+        "4-5-6",
+        "4-3-5",
+        "1-2-3",
+        "1-2-4",
+        "4-1-6",
+        "4-1-2",
+        "4-2-1",
+        "4-2-3"
+      ],
+      "candidateTickets": [
+        "4-1-5",
+        "4-5-6",
+        "4-3-5",
+        "1-2-3",
+        "1-2-4",
+        "4-1-6",
+        "4-1-2",
+        "4-2-1",
+        "4-2-3"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "NO_STRICTLY_BETTER_DIVERSIFIER",
+        "tickets": [
+          "4-1-5",
+          "4-5-6",
+          "4-3-5",
+          "1-2-3",
+          "1-2-4",
+          "4-1-6",
+          "4-1-2",
+          "4-2-1",
+          "4-2-3"
+        ]
+      },
+      "outcome": {
+        "ticket": "1-4-6",
+        "payout": 2590,
+        "source": "boatrace-official"
+      }
     },
     {
       "raceKey": "20261124-05-1",
@@ -96250,14 +96413,156 @@
           "1-3-4"
         ]
       },
-      "outcome": null
+      "outcome": {
+        "ticket": "3-5-2",
+        "payout": 1760,
+        "source": "boatrace-official"
+      }
+    },
+    {
+      "raceKey": "20261124-05-10",
+      "date": "20261124",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-24T05:19:45.515Z",
+      "deadlineAt": "2026-11-24T14:46:00+09:00",
+      "baselineTickets": [
+        "1-2-3",
+        "1-4-3",
+        "1-3-4",
+        "2-1-3",
+        "1-2-4",
+        "1-2-5",
+        "1-3-2"
+      ],
+      "candidateTickets": [
+        "1-2-3",
+        "1-4-3",
+        "1-3-4",
+        "2-1-3",
+        "1-2-4",
+        "1-2-5",
+        "1-3-2"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "MAIN_HEAD_NOT_ELIGIBLE",
+        "tickets": [
+          "1-2-3",
+          "1-4-3",
+          "1-3-4",
+          "2-1-3",
+          "1-2-4",
+          "1-2-5",
+          "1-3-2"
+        ]
+      },
+      "outcome": {
+        "ticket": "3-6-1",
+        "payout": 25880,
+        "source": "boatrace-official"
+      }
+    },
+    {
+      "raceKey": "20261124-05-11",
+      "date": "20261124",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-24T05:48:53.316Z",
+      "deadlineAt": "2026-11-24T15:15:00+09:00",
+      "baselineTickets": [
+        "1-2-3",
+        "1-4-3",
+        "1-3-4",
+        "2-1-3",
+        "1-2-4",
+        "1-2-5",
+        "1-3-2"
+      ],
+      "candidateTickets": [
+        "1-2-3",
+        "1-4-3",
+        "1-3-4",
+        "2-1-3",
+        "1-2-4",
+        "1-2-5",
+        "1-3-2"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "MAIN_HEAD_NOT_ELIGIBLE",
+        "tickets": [
+          "1-2-3",
+          "1-4-3",
+          "1-3-4",
+          "2-1-3",
+          "1-2-4",
+          "1-2-5",
+          "1-3-2"
+        ]
+      },
+      "outcome": {
+        "ticket": "1-3-5",
+        "payout": 960,
+        "source": "boatrace-official"
+      }
+    },
+    {
+      "raceKey": "20261124-05-12",
+      "date": "20261124",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-24T06:23:24.685Z",
+      "deadlineAt": "2026-11-24T15:47:00+09:00",
+      "baselineTickets": [
+        "2-1-3",
+        "2-4-3",
+        "2-3-4",
+        "1-2-3",
+        "1-2-4",
+        "2-1-4",
+        "2-1-5",
+        "3-1-4",
+        "1-4-3"
+      ],
+      "candidateTickets": [
+        "2-1-3",
+        "2-4-3",
+        "2-3-4",
+        "1-2-3",
+        "1-2-4",
+        "2-1-4",
+        "2-1-5",
+        "3-1-4",
+        "1-4-3"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "NO_STRICTLY_BETTER_DIVERSIFIER",
+        "tickets": [
+          "2-1-3",
+          "2-4-3",
+          "2-3-4",
+          "1-2-3",
+          "1-2-4",
+          "2-1-4",
+          "2-1-5",
+          "3-1-4",
+          "1-4-3"
+        ]
+      },
+      "outcome": {
+        "ticket": "3-1-2",
+        "payout": 2620,
+        "source": "boatrace-official"
+      }
     },
     {
       "raceKey": "20261124-07-1",
       "date": "20261124",
       "period": "forward",
       "source": "verificationPredictions",
-      "selectedAt": "2026-11-23T23:13:58.964Z",
+      "selectedAt": "2026-11-24T05:48:53.298Z",
       "deadlineAt": "2026-11-24T15:19:00+09:00",
       "baselineTickets": [
         "2-1-3",
@@ -96293,7 +96598,160 @@
           "1-4-3"
         ]
       },
-      "outcome": null
+      "outcome": {
+        "ticket": "6-4-3",
+        "payout": 40360,
+        "source": "boatrace-official"
+      }
+    },
+    {
+      "raceKey": "20261124-07-2",
+      "date": "20261124",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-24T06:23:24.636Z",
+      "deadlineAt": "2026-11-24T15:43:00+09:00",
+      "baselineTickets": [
+        "2-1-3",
+        "2-4-3",
+        "2-3-4",
+        "1-2-3",
+        "1-4-3",
+        "2-1-4",
+        "2-1-5"
+      ],
+      "candidateTickets": [
+        "2-1-3",
+        "2-4-3",
+        "2-3-4",
+        "1-2-3",
+        "1-4-3",
+        "2-1-4",
+        "2-1-5"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "NO_STRICTLY_BETTER_DIVERSIFIER",
+        "tickets": [
+          "2-1-3",
+          "2-4-3",
+          "2-3-4",
+          "1-2-3",
+          "1-4-3",
+          "2-1-4",
+          "2-1-5"
+        ]
+      },
+      "outcome": {
+        "ticket": "1-3-2",
+        "payout": 4690,
+        "source": "boatrace-official"
+      }
+    },
+    {
+      "raceKey": "20261124-07-4",
+      "date": "20261124",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-24T07:32:56.892Z",
+      "deadlineAt": "2026-11-24T16:35:00+09:00",
+      "baselineTickets": [
+        "3-1-5",
+        "3-2-5",
+        "3-1-6",
+        "1-2-3",
+        "1-2-4",
+        "3-2-1",
+        "3-2-6",
+        "4-1-2",
+        "1-3-4"
+      ],
+      "candidateTickets": [
+        "3-1-5",
+        "3-2-5",
+        "3-1-6",
+        "1-2-3",
+        "1-2-4",
+        "3-2-1",
+        "3-2-6",
+        "4-1-2",
+        "1-3-4"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "EVIDENCE_NOT_CAPTURED",
+        "tickets": [
+          "3-1-5",
+          "3-2-5",
+          "3-1-6",
+          "1-2-3",
+          "1-2-4",
+          "3-2-1",
+          "3-2-6",
+          "4-1-2",
+          "1-3-4"
+        ]
+      },
+      "outcome": {
+        "ticket": "1-2-3",
+        "payout": 3900,
+        "source": "boatrace-official"
+      }
+    },
+    {
+      "raceKey": "20261124-07-6",
+      "date": "20261124",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-24T08:19:30.499Z",
+      "deadlineAt": "2026-11-24T17:27:00+09:00",
+      "baselineTickets": [
+        "4-1-5",
+        "4-5-6",
+        "4-3-5",
+        "1-2-3",
+        "1-2-4",
+        "4-1-6",
+        "4-1-2",
+        "2-1-3",
+        "4-1-3"
+      ],
+      "candidateTickets": [
+        "4-1-5",
+        "4-5-6",
+        "4-3-5",
+        "1-3-4",
+        "1-2-4",
+        "4-1-6",
+        "4-1-2",
+        "2-1-3",
+        "4-1-3"
+      ],
+      "selection": {
+        "changed": true,
+        "reason": "REPLACE_DUPLICATE_SECOND",
+        "tickets": [
+          "4-1-5",
+          "4-5-6",
+          "4-3-5",
+          "1-3-4",
+          "1-2-4",
+          "4-1-6",
+          "4-1-2",
+          "2-1-3",
+          "4-1-3"
+        ],
+        "added": "1-3-4",
+        "removed": "1-2-3",
+        "candidatePriority": 81,
+        "donorPriority": 79,
+        "scenarioId": "canonical:4"
+      },
+      "outcome": {
+        "ticket": "4-2-6",
+        "payout": 2700,
+        "source": "boatrace-official"
+      }
     },
     {
       "raceKey": "20261124-08-1",
@@ -96339,7 +96797,102 @@
           "1-4-5"
         ]
       },
-      "outcome": null
+      "outcome": {
+        "ticket": "2-5-1",
+        "payout": 3960,
+        "source": "boatrace-official"
+      }
+    },
+    {
+      "raceKey": "20261124-08-10",
+      "date": "20261124",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-24T05:48:54.397Z",
+      "deadlineAt": "2026-11-24T14:55:00+09:00",
+      "baselineTickets": [
+        "1-2-3",
+        "1-4-3",
+        "1-3-4",
+        "1-2-4",
+        "1-2-5",
+        "1-3-5"
+      ],
+      "candidateTickets": [
+        "1-2-3",
+        "1-4-3",
+        "1-3-4",
+        "1-2-4",
+        "1-2-5",
+        "1-3-5"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "MAIN_HEAD_NOT_ELIGIBLE",
+        "tickets": [
+          "1-2-3",
+          "1-4-3",
+          "1-3-4",
+          "1-2-4",
+          "1-2-5",
+          "1-3-5"
+        ]
+      },
+      "outcome": {
+        "ticket": "1-3-4",
+        "payout": 700,
+        "source": "boatrace-official"
+      }
+    },
+    {
+      "raceKey": "20261124-08-11",
+      "date": "20261124",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-24T06:23:25.607Z",
+      "deadlineAt": "2026-11-24T15:32:00+09:00",
+      "baselineTickets": [
+        "2-1-3",
+        "2-4-3",
+        "2-3-4",
+        "1-2-3",
+        "1-2-4",
+        "2-1-4",
+        "2-1-5",
+        "1-4-3",
+        "1-4-5"
+      ],
+      "candidateTickets": [
+        "2-1-3",
+        "2-4-3",
+        "2-3-4",
+        "1-2-3",
+        "1-2-4",
+        "2-1-4",
+        "2-1-5",
+        "1-4-3",
+        "1-4-5"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "NO_STRICTLY_BETTER_DIVERSIFIER",
+        "tickets": [
+          "2-1-3",
+          "2-4-3",
+          "2-3-4",
+          "1-2-3",
+          "1-2-4",
+          "2-1-4",
+          "2-1-5",
+          "1-4-3",
+          "1-4-5"
+        ]
+      },
+      "outcome": {
+        "ticket": "1-2-3",
+        "payout": 870,
+        "source": "boatrace-official"
+      }
     },
     {
       "raceKey": "20261124-09-1",
@@ -96379,7 +96932,164 @@
           "2-1-5"
         ]
       },
-      "outcome": null
+      "outcome": {
+        "ticket": "3-1-5",
+        "payout": 4670,
+        "source": "boatrace-official"
+      }
+    },
+    {
+      "raceKey": "20261124-09-10",
+      "date": "20261124",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-24T05:48:54.344Z",
+      "deadlineAt": "2026-11-24T15:04:00+09:00",
+      "baselineTickets": [
+        "1-3-2",
+        "1-4-2",
+        "1-2-4",
+        "3-1-5",
+        "3-1-6",
+        "1-3-4",
+        "1-3-5",
+        "1-3-6"
+      ],
+      "candidateTickets": [
+        "1-3-2",
+        "1-4-2",
+        "1-2-4",
+        "3-1-5",
+        "3-1-6",
+        "1-3-4",
+        "1-3-5",
+        "1-3-6"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "MAIN_HEAD_NOT_ELIGIBLE",
+        "tickets": [
+          "1-3-2",
+          "1-4-2",
+          "1-2-4",
+          "3-1-5",
+          "3-1-6",
+          "1-3-4",
+          "1-3-5",
+          "1-3-6"
+        ]
+      },
+      "outcome": {
+        "ticket": "1-4-3",
+        "payout": 1530,
+        "source": "boatrace-official"
+      }
+    },
+    {
+      "raceKey": "20261124-09-11",
+      "date": "20261124",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-24T06:23:25.497Z",
+      "deadlineAt": "2026-11-24T15:36:00+09:00",
+      "baselineTickets": [
+        "4-3-5",
+        "4-1-5",
+        "4-5-6",
+        "3-1-5",
+        "3-1-6",
+        "4-3-1",
+        "4-3-6",
+        "6-1-2",
+        "4-1-3",
+        "1-2-4"
+      ],
+      "candidateTickets": [
+        "4-3-5",
+        "4-1-5",
+        "4-5-6",
+        "3-1-5",
+        "3-1-6",
+        "4-3-1",
+        "4-3-6",
+        "6-1-2",
+        "4-1-3",
+        "1-2-4"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "EVIDENCE_NOT_CAPTURED",
+        "tickets": [
+          "4-3-5",
+          "4-1-5",
+          "4-5-6",
+          "3-1-5",
+          "3-1-6",
+          "4-3-1",
+          "4-3-6",
+          "6-1-2",
+          "4-1-3",
+          "1-2-4"
+        ]
+      },
+      "outcome": {
+        "ticket": "1-2-3",
+        "payout": 590,
+        "source": "boatrace-official"
+      }
+    },
+    {
+      "raceKey": "20261124-09-9",
+      "date": "20261124",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-24T05:19:46.288Z",
+      "deadlineAt": "2026-11-24T14:31:00+09:00",
+      "baselineTickets": [
+        "4-1-5",
+        "4-5-6",
+        "4-3-5",
+        "1-2-3",
+        "1-2-4",
+        "4-1-6",
+        "4-1-2",
+        "4-2-1",
+        "4-2-3",
+        "4-2-5"
+      ],
+      "candidateTickets": [
+        "4-1-5",
+        "4-5-6",
+        "4-3-5",
+        "1-2-3",
+        "1-2-4",
+        "4-1-6",
+        "4-1-2",
+        "4-2-1",
+        "4-2-3",
+        "4-2-5"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "NO_STRICTLY_BETTER_DIVERSIFIER",
+        "tickets": [
+          "4-1-5",
+          "4-5-6",
+          "4-3-5",
+          "1-2-3",
+          "1-2-4",
+          "4-1-6",
+          "4-1-2",
+          "4-2-1",
+          "4-2-3",
+          "4-2-5"
+        ]
+      },
+      "outcome": {
+        "ticket": "1-2-5",
+        "payout": 730,
+        "source": "boatrace-official"
+      }
     },
     {
       "raceKey": "20261124-10-1",
@@ -96419,7 +97129,52 @@
           "1-2-4"
         ]
       },
-      "outcome": null
+      "outcome": {
+        "ticket": "1-4-5",
+        "payout": 950,
+        "source": "boatrace-official"
+      }
+    },
+    {
+      "raceKey": "20261124-10-12",
+      "date": "20261124",
+      "period": "forward",
+      "source": "predictions",
+      "selectedAt": "2026-11-24T05:19:46.641Z",
+      "deadlineAt": "2026-11-24T14:28:00+09:00",
+      "baselineTickets": [
+        "1-2-3",
+        "1-4-3",
+        "1-3-4",
+        "1-2-4",
+        "1-2-6",
+        "1-3-6"
+      ],
+      "candidateTickets": [
+        "1-2-3",
+        "1-4-3",
+        "1-3-4",
+        "1-2-4",
+        "1-2-6",
+        "1-3-6"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "MAIN_HEAD_NOT_ELIGIBLE",
+        "tickets": [
+          "1-2-3",
+          "1-4-3",
+          "1-3-4",
+          "1-2-4",
+          "1-2-6",
+          "1-3-6"
+        ]
+      },
+      "outcome": {
+        "ticket": "1-4-2",
+        "payout": 930,
+        "source": "boatrace-official"
+      }
     },
     {
       "raceKey": "20261124-11-1",
@@ -96462,53 +97217,313 @@
           "1-2-6"
         ]
       },
-      "outcome": null
+      "outcome": {
+        "ticket": "5-1-2",
+        "payout": 3230,
+        "source": "boatrace-official"
+      }
+    },
+    {
+      "raceKey": "20261124-11-10",
+      "date": "20261124",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-24T05:19:46.653Z",
+      "deadlineAt": "2026-11-24T14:38:00+09:00",
+      "baselineTickets": [
+        "4-3-5",
+        "4-1-5",
+        "4-5-6",
+        "3-1-5",
+        "3-1-6",
+        "4-3-1",
+        "4-3-6",
+        "4-1-3",
+        "4-3-2",
+        "1-2-4"
+      ],
+      "candidateTickets": [
+        "4-3-5",
+        "4-1-5",
+        "4-5-6",
+        "3-1-5",
+        "3-1-6",
+        "4-3-1",
+        "4-3-6",
+        "4-1-3",
+        "4-3-2",
+        "1-2-4"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "EVIDENCE_NOT_CAPTURED",
+        "tickets": [
+          "4-3-5",
+          "4-1-5",
+          "4-5-6",
+          "3-1-5",
+          "3-1-6",
+          "4-3-1",
+          "4-3-6",
+          "4-1-3",
+          "4-3-2",
+          "1-2-4"
+        ]
+      },
+      "outcome": {
+        "ticket": "3-1-4",
+        "payout": 830,
+        "source": "boatrace-official"
+      }
+    },
+    {
+      "raceKey": "20261124-11-11",
+      "date": "20261124",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-24T05:48:54.036Z",
+      "deadlineAt": "2026-11-24T15:11:00+09:00",
+      "baselineTickets": [
+        "4-1-5",
+        "4-5-6",
+        "4-3-5",
+        "1-2-3",
+        "1-2-4",
+        "4-1-6",
+        "4-1-3",
+        "4-1-2",
+        "4-2-1",
+        "4-2-3"
+      ],
+      "candidateTickets": [
+        "4-1-5",
+        "4-5-6",
+        "4-3-5",
+        "1-2-3",
+        "1-2-4",
+        "4-1-6",
+        "4-1-3",
+        "4-1-2",
+        "4-2-1",
+        "4-2-3"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "NO_STRICTLY_BETTER_DIVERSIFIER",
+        "tickets": [
+          "4-1-5",
+          "4-5-6",
+          "4-3-5",
+          "1-2-3",
+          "1-2-4",
+          "4-1-6",
+          "4-1-3",
+          "4-1-2",
+          "4-2-1",
+          "4-2-3"
+        ]
+      },
+      "outcome": {
+        "ticket": "4-6-5",
+        "payout": 6260,
+        "source": "boatrace-official"
+      }
+    },
+    {
+      "raceKey": "20261124-11-12",
+      "date": "20261124",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-24T06:23:25.466Z",
+      "deadlineAt": "2026-11-24T15:53:00+09:00",
+      "baselineTickets": [
+        "1-2-3",
+        "1-4-3",
+        "1-3-4",
+        "2-1-3",
+        "2-1-4",
+        "1-2-4",
+        "1-2-6",
+        "1-2-5"
+      ],
+      "candidateTickets": [
+        "1-2-3",
+        "1-4-3",
+        "1-3-4",
+        "2-1-3",
+        "2-1-4",
+        "1-2-4",
+        "1-2-6",
+        "1-2-5"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "MAIN_HEAD_NOT_ELIGIBLE",
+        "tickets": [
+          "1-2-3",
+          "1-4-3",
+          "1-3-4",
+          "2-1-3",
+          "2-1-4",
+          "1-2-4",
+          "1-2-6",
+          "1-2-5"
+        ]
+      },
+      "outcome": {
+        "ticket": "1-3-4",
+        "payout": 1220,
+        "source": "boatrace-official"
+      }
     },
     {
       "raceKey": "20261124-12-1",
       "date": "20261124",
       "period": "forward",
       "source": "verificationPredictions",
-      "selectedAt": "2026-11-23T23:13:59.916Z",
+      "selectedAt": "2026-11-24T06:23:26.199Z",
       "deadlineAt": "2026-11-24T15:25:00+09:00",
       "baselineTickets": [
-        "3-1-5",
-        "3-2-5",
-        "3-1-6",
         "1-2-3",
+        "1-4-3",
+        "1-3-4",
+        "2-1-3",
         "1-2-4",
-        "3-2-1",
-        "3-2-6",
-        "3-1-2",
-        "1-3-4"
+        "1-2-5",
+        "1-3-5"
       ],
       "candidateTickets": [
-        "3-1-5",
-        "3-2-5",
-        "3-1-6",
         "1-2-3",
+        "1-4-3",
+        "1-3-4",
+        "2-1-3",
         "1-2-4",
-        "3-2-1",
-        "3-2-6",
-        "3-1-2",
-        "1-3-4"
+        "1-2-5",
+        "1-3-5"
       ],
       "selection": {
         "changed": false,
-        "reason": "EVIDENCE_NOT_CAPTURED",
+        "reason": "MAIN_HEAD_NOT_ELIGIBLE",
         "tickets": [
-          "3-1-5",
-          "3-2-5",
-          "3-1-6",
           "1-2-3",
+          "1-4-3",
+          "1-3-4",
+          "2-1-3",
           "1-2-4",
-          "3-2-1",
-          "3-2-6",
-          "3-1-2",
-          "1-3-4"
+          "1-2-5",
+          "1-3-5"
         ]
       },
-      "outcome": null
+      "outcome": {
+        "ticket": "1-3-4",
+        "payout": 1460,
+        "source": "boatrace-official"
+      }
+    },
+    {
+      "raceKey": "20261124-12-4",
+      "date": "20261124",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-24T07:32:57.014Z",
+      "deadlineAt": "2026-11-24T16:45:00+09:00",
+      "baselineTickets": [
+        "4-1-5",
+        "4-5-6",
+        "4-3-5",
+        "1-2-3",
+        "1-2-4",
+        "4-1-6",
+        "4-1-2",
+        "2-1-3",
+        "1-2-5"
+      ],
+      "candidateTickets": [
+        "4-1-5",
+        "4-5-6",
+        "4-3-5",
+        "1-2-3",
+        "1-2-4",
+        "4-1-6",
+        "4-1-2",
+        "2-1-3",
+        "1-2-5"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "NO_STRICTLY_BETTER_DIVERSIFIER",
+        "tickets": [
+          "4-1-5",
+          "4-5-6",
+          "4-3-5",
+          "1-2-3",
+          "1-2-4",
+          "4-1-6",
+          "4-1-2",
+          "2-1-3",
+          "1-2-5"
+        ]
+      },
+      "outcome": {
+        "ticket": "2-3-6",
+        "payout": 16610,
+        "source": "boatrace-official"
+      }
+    },
+    {
+      "raceKey": "20261124-12-6",
+      "date": "20261124",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-24T08:19:30.244Z",
+      "deadlineAt": "2026-11-24T17:37:00+09:00",
+      "baselineTickets": [
+        "4-1-5",
+        "4-5-6",
+        "4-3-5",
+        "1-2-3",
+        "1-2-4",
+        "4-1-6",
+        "4-1-3",
+        "2-1-3",
+        "4-1-2"
+      ],
+      "candidateTickets": [
+        "4-1-5",
+        "4-5-6",
+        "4-3-5",
+        "1-2-3",
+        "1-3-4",
+        "4-1-6",
+        "4-1-3",
+        "2-1-3",
+        "4-1-2"
+      ],
+      "selection": {
+        "changed": true,
+        "reason": "REPLACE_DUPLICATE_SECOND",
+        "tickets": [
+          "4-1-5",
+          "4-5-6",
+          "4-3-5",
+          "1-2-3",
+          "1-3-4",
+          "4-1-6",
+          "4-1-3",
+          "2-1-3",
+          "4-1-2"
+        ],
+        "added": "1-3-4",
+        "removed": "1-2-4",
+        "candidatePriority": 85,
+        "donorPriority": 78,
+        "scenarioId": "canonical:4"
+      },
+      "outcome": {
+        "ticket": "1-4-2",
+        "payout": 1190,
+        "source": "boatrace-official"
+      }
     },
     {
       "raceKey": "20261124-13-1",
@@ -96548,15 +97563,312 @@
           "1-3-4"
         ]
       },
-      "outcome": null
+      "outcome": {
+        "ticket": "1-2-4",
+        "payout": 1900,
+        "source": "boatrace-official"
+      }
+    },
+    {
+      "raceKey": "20261124-13-10",
+      "date": "20261124",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-24T05:48:54.866Z",
+      "deadlineAt": "2026-11-24T15:13:00+09:00",
+      "baselineTickets": [
+        "1-2-3",
+        "1-4-3",
+        "1-3-4",
+        "2-1-3",
+        "2-1-4",
+        "1-2-4",
+        "1-2-5",
+        "1-2-6",
+        "3-2-4",
+        "3-2-5"
+      ],
+      "candidateTickets": [
+        "1-2-3",
+        "1-4-3",
+        "1-3-4",
+        "2-1-3",
+        "2-1-4",
+        "1-2-4",
+        "1-2-5",
+        "1-2-6",
+        "3-2-4",
+        "3-2-5"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "MAIN_HEAD_NOT_ELIGIBLE",
+        "tickets": [
+          "1-2-3",
+          "1-4-3",
+          "1-3-4",
+          "2-1-3",
+          "2-1-4",
+          "1-2-4",
+          "1-2-5",
+          "1-2-6",
+          "3-2-4",
+          "3-2-5"
+        ]
+      },
+      "outcome": {
+        "ticket": "5-4-1",
+        "payout": 66750,
+        "source": "boatrace-official"
+      }
+    },
+    {
+      "raceKey": "20261124-13-11",
+      "date": "20261124",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-24T06:23:26.215Z",
+      "deadlineAt": "2026-11-24T15:42:00+09:00",
+      "baselineTickets": [
+        "3-1-5",
+        "3-2-5",
+        "3-1-6",
+        "1-2-3",
+        "1-2-4",
+        "3-2-1",
+        "3-2-6",
+        "1-3-4"
+      ],
+      "candidateTickets": [
+        "3-1-5",
+        "3-2-5",
+        "3-1-6",
+        "1-2-3",
+        "1-2-4",
+        "3-2-1",
+        "3-2-6",
+        "1-3-4"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "EVIDENCE_NOT_CAPTURED",
+        "tickets": [
+          "3-1-5",
+          "3-2-5",
+          "3-1-6",
+          "1-2-3",
+          "1-2-4",
+          "3-2-1",
+          "3-2-6",
+          "1-3-4"
+        ]
+      },
+      "outcome": {
+        "ticket": "3-1-4",
+        "payout": 2650,
+        "source": "boatrace-official"
+      }
+    },
+    {
+      "raceKey": "20261124-13-9",
+      "date": "20261124",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-24T05:19:47.469Z",
+      "deadlineAt": "2026-11-24T14:43:00+09:00",
+      "baselineTickets": [
+        "1-2-3",
+        "1-4-3",
+        "1-3-4",
+        "2-1-3",
+        "2-1-4",
+        "1-2-4",
+        "1-2-6",
+        "1-2-5"
+      ],
+      "candidateTickets": [
+        "1-2-3",
+        "1-4-3",
+        "1-3-4",
+        "2-1-3",
+        "2-1-4",
+        "1-2-4",
+        "1-2-6",
+        "1-2-5"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "MAIN_HEAD_NOT_ELIGIBLE",
+        "tickets": [
+          "1-2-3",
+          "1-4-3",
+          "1-3-4",
+          "2-1-3",
+          "2-1-4",
+          "1-2-4",
+          "1-2-6",
+          "1-2-5"
+        ]
+      },
+      "outcome": {
+        "ticket": "4-1-2",
+        "payout": 15450,
+        "source": "boatrace-official"
+      }
     },
     {
       "raceKey": "20261124-15-1",
       "date": "20261124",
       "period": "forward",
       "source": "verificationPredictions",
-      "selectedAt": "2026-11-23T23:14:00.460Z",
+      "selectedAt": "2026-11-24T05:48:54.879Z",
       "deadlineAt": "2026-11-24T15:23:00+09:00",
+      "baselineTickets": [
+        "2-1-3",
+        "2-4-3",
+        "2-3-4",
+        "1-2-3",
+        "1-2-6",
+        "2-1-4",
+        "2-1-6"
+      ],
+      "candidateTickets": [
+        "2-1-3",
+        "2-4-3",
+        "2-3-4",
+        "1-2-3",
+        "1-2-6",
+        "2-1-4",
+        "2-1-6"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "NO_STRICTLY_BETTER_DIVERSIFIER",
+        "tickets": [
+          "2-1-3",
+          "2-4-3",
+          "2-3-4",
+          "1-2-3",
+          "1-2-6",
+          "2-1-4",
+          "2-1-6"
+        ]
+      },
+      "outcome": {
+        "ticket": "2-5-6",
+        "payout": 8190,
+        "source": "boatrace-official"
+      }
+    },
+    {
+      "raceKey": "20261124-15-2",
+      "date": "20261124",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-24T06:23:26.131Z",
+      "deadlineAt": "2026-11-24T15:55:00+09:00",
+      "baselineTickets": [
+        "3-1-5",
+        "3-2-5",
+        "3-1-6",
+        "1-2-3",
+        "1-2-4",
+        "3-2-1",
+        "3-2-6",
+        "4-1-2",
+        "3-1-4",
+        "1-3-4"
+      ],
+      "candidateTickets": [
+        "3-1-5",
+        "3-2-5",
+        "3-1-6",
+        "1-2-3",
+        "1-2-4",
+        "3-2-1",
+        "3-2-6",
+        "4-1-2",
+        "3-1-4",
+        "1-3-4"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "EVIDENCE_NOT_CAPTURED",
+        "tickets": [
+          "3-1-5",
+          "3-2-5",
+          "3-1-6",
+          "1-2-3",
+          "1-2-4",
+          "3-2-1",
+          "3-2-6",
+          "4-1-2",
+          "3-1-4",
+          "1-3-4"
+        ]
+      },
+      "outcome": {
+        "ticket": "4-5-6",
+        "payout": 2000,
+        "source": "boatrace-official"
+      }
+    },
+    {
+      "raceKey": "20261124-15-4",
+      "date": "20261124",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-24T07:32:56.718Z",
+      "deadlineAt": "2026-11-24T16:50:00+09:00",
+      "baselineTickets": [
+        "2-1-3",
+        "2-4-3",
+        "2-3-4",
+        "1-2-5",
+        "1-2-3",
+        "2-1-4",
+        "2-1-5",
+        "1-4-5",
+        "3-1-5",
+        "3-4-5"
+      ],
+      "candidateTickets": [
+        "2-1-3",
+        "2-4-3",
+        "2-3-4",
+        "1-2-5",
+        "1-2-3",
+        "2-1-4",
+        "2-1-5",
+        "1-4-5",
+        "3-1-5",
+        "3-4-5"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "NO_STRICTLY_BETTER_DIVERSIFIER",
+        "tickets": [
+          "2-1-3",
+          "2-4-3",
+          "2-3-4",
+          "1-2-5",
+          "1-2-3",
+          "2-1-4",
+          "2-1-5",
+          "1-4-5",
+          "3-1-5",
+          "3-4-5"
+        ]
+      },
+      "outcome": null
+    },
+    {
+      "raceKey": "20261124-15-5",
+      "date": "20261124",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-24T08:19:30.278Z",
+      "deadlineAt": "2026-11-24T17:22:00+09:00",
       "baselineTickets": [
         "2-1-3",
         "2-4-3",
@@ -96625,14 +97937,18 @@
           "1-3-2"
         ]
       },
-      "outcome": null
+      "outcome": {
+        "ticket": "2-1-5",
+        "payout": 9740,
+        "source": "boatrace-official"
+      }
     },
     {
       "raceKey": "20261124-19-1",
       "date": "20261124",
       "period": "forward",
       "source": "verificationPredictions",
-      "selectedAt": "2026-11-23T23:14:00.700Z",
+      "selectedAt": "2026-11-24T05:48:55.022Z",
       "deadlineAt": "2026-11-24T15:21:00+09:00",
       "baselineTickets": [
         "4-1-5",
@@ -96643,7 +97959,7 @@
         "4-1-6",
         "4-1-3",
         "4-1-2",
-        "1-2-3",
+        "4-2-1",
         "1-2-4"
       ],
       "candidateTickets": [
@@ -96655,7 +97971,7 @@
         "4-1-6",
         "4-1-3",
         "4-1-2",
-        "1-2-3",
+        "4-2-1",
         "1-2-4"
       ],
       "selection": {
@@ -96670,11 +97986,174 @@
           "4-1-6",
           "4-1-3",
           "4-1-2",
-          "1-2-3",
+          "4-2-1",
           "1-2-4"
         ]
       },
-      "outcome": null
+      "outcome": {
+        "ticket": "1-2-6",
+        "payout": 670,
+        "source": "boatrace-official"
+      }
+    },
+    {
+      "raceKey": "20261124-19-2",
+      "date": "20261124",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-24T06:23:26.700Z",
+      "deadlineAt": "2026-11-24T15:46:00+09:00",
+      "baselineTickets": [
+        "4-1-5",
+        "4-5-6",
+        "4-3-5",
+        "1-2-3",
+        "1-2-4",
+        "4-1-6",
+        "4-1-2",
+        "6-1-2",
+        "4-6-1",
+        "4-6-2"
+      ],
+      "candidateTickets": [
+        "4-1-5",
+        "4-5-6",
+        "4-3-5",
+        "1-2-3",
+        "1-2-4",
+        "4-1-6",
+        "4-1-2",
+        "6-1-2",
+        "4-6-1",
+        "4-6-2"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "NO_STRICTLY_BETTER_DIVERSIFIER",
+        "tickets": [
+          "4-1-5",
+          "4-5-6",
+          "4-3-5",
+          "1-2-3",
+          "1-2-4",
+          "4-1-6",
+          "4-1-2",
+          "6-1-2",
+          "4-6-1",
+          "4-6-2"
+        ]
+      },
+      "outcome": {
+        "ticket": "1-3-6",
+        "payout": 3880,
+        "source": "boatrace-official"
+      }
+    },
+    {
+      "raceKey": "20261124-19-4",
+      "date": "20261124",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-24T07:32:57.456Z",
+      "deadlineAt": "2026-11-24T16:40:00+09:00",
+      "baselineTickets": [
+        "4-2-5",
+        "4-3-5",
+        "4-2-1",
+        "2-3-4",
+        "2-3-6",
+        "4-3-2",
+        "4-3-1",
+        "4-2-6",
+        "4-6-1",
+        "1-3-4"
+      ],
+      "candidateTickets": [
+        "4-2-5",
+        "4-3-5",
+        "4-2-1",
+        "2-3-4",
+        "2-3-6",
+        "4-3-2",
+        "4-3-1",
+        "4-2-6",
+        "4-6-1",
+        "1-3-4"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "EVIDENCE_NOT_CAPTURED",
+        "tickets": [
+          "4-2-5",
+          "4-3-5",
+          "4-2-1",
+          "2-3-4",
+          "2-3-6",
+          "4-3-2",
+          "4-3-1",
+          "4-2-6",
+          "4-6-1",
+          "1-3-4"
+        ]
+      },
+      "outcome": {
+        "ticket": "3-2-6",
+        "payout": 1440,
+        "source": "boatrace-official"
+      }
+    },
+    {
+      "raceKey": "20261124-19-6",
+      "date": "20261124",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-24T08:19:30.924Z",
+      "deadlineAt": "2026-11-24T17:32:00+09:00",
+      "baselineTickets": [
+        "3-1-5",
+        "3-2-5",
+        "3-1-6",
+        "1-2-3",
+        "1-2-4",
+        "3-2-1",
+        "3-2-6",
+        "3-1-2",
+        "1-2-5",
+        "1-3-4"
+      ],
+      "candidateTickets": [
+        "3-1-5",
+        "3-2-5",
+        "3-1-6",
+        "1-2-3",
+        "1-2-4",
+        "3-2-1",
+        "3-2-6",
+        "3-1-2",
+        "1-2-5",
+        "1-3-4"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "EVIDENCE_NOT_CAPTURED",
+        "tickets": [
+          "3-1-5",
+          "3-2-5",
+          "3-1-6",
+          "1-2-3",
+          "1-2-4",
+          "3-2-1",
+          "3-2-6",
+          "3-1-2",
+          "1-2-5",
+          "1-3-4"
+        ]
+      },
+      "outcome": {
+        "ticket": "1-4-5",
+        "payout": 1410,
+        "source": "boatrace-official"
+      }
     },
     {
       "raceKey": "20261124-21-1",
@@ -96723,7 +98202,64 @@
           "1-3-6"
         ]
       },
-      "outcome": null
+      "outcome": {
+        "ticket": "1-2-3",
+        "payout": 1580,
+        "source": "boatrace-official"
+      }
+    },
+    {
+      "raceKey": "20261124-21-12",
+      "date": "20261124",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-24T05:19:48.058Z",
+      "deadlineAt": "2026-11-24T14:23:00+09:00",
+      "baselineTickets": [
+        "3-1-5",
+        "3-2-5",
+        "3-1-6",
+        "1-2-5",
+        "1-2-6",
+        "3-2-1",
+        "3-2-6",
+        "3-1-2",
+        "1-2-3",
+        "1-3-4"
+      ],
+      "candidateTickets": [
+        "3-1-5",
+        "3-2-5",
+        "3-1-6",
+        "1-2-5",
+        "1-2-6",
+        "3-2-1",
+        "3-2-6",
+        "3-1-2",
+        "1-2-3",
+        "1-3-4"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "EVIDENCE_NOT_CAPTURED",
+        "tickets": [
+          "3-1-5",
+          "3-2-5",
+          "3-1-6",
+          "1-2-5",
+          "1-2-6",
+          "3-2-1",
+          "3-2-6",
+          "3-1-2",
+          "1-2-3",
+          "1-3-4"
+        ]
+      },
+      "outcome": {
+        "ticket": "3-2-6",
+        "payout": 129590,
+        "source": "boatrace-official"
+      }
     },
     {
       "raceKey": "20261124-22-1",
@@ -96766,14 +98302,129 @@
           "1-4-5"
         ]
       },
-      "outcome": null
+      "outcome": {
+        "ticket": "1-4-6",
+        "payout": 2610,
+        "source": "boatrace-official"
+      }
+    },
+    {
+      "raceKey": "20261124-22-10",
+      "date": "20261124",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-24T06:23:27.127Z",
+      "deadlineAt": "2026-11-24T15:29:00+09:00",
+      "baselineTickets": [
+        "2-1-3",
+        "2-4-3",
+        "2-3-4",
+        "1-2-3",
+        "1-2-4",
+        "2-1-4",
+        "2-1-5",
+        "2-5-1",
+        "2-5-3",
+        "2-5-4"
+      ],
+      "candidateTickets": [
+        "2-1-3",
+        "2-4-3",
+        "2-3-4",
+        "1-2-3",
+        "1-4-5",
+        "2-1-4",
+        "2-1-5",
+        "2-5-1",
+        "2-5-3",
+        "2-5-4"
+      ],
+      "selection": {
+        "changed": true,
+        "reason": "REPLACE_DUPLICATE_SECOND",
+        "tickets": [
+          "2-1-3",
+          "2-4-3",
+          "2-3-4",
+          "1-2-3",
+          "1-4-5",
+          "2-1-4",
+          "2-1-5",
+          "2-5-1",
+          "2-5-3",
+          "2-5-4"
+        ],
+        "added": "1-4-5",
+        "removed": "1-2-4",
+        "candidatePriority": 100,
+        "donorPriority": 88,
+        "scenarioId": "canonical:2"
+      },
+      "outcome": {
+        "ticket": "1-4-5",
+        "payout": 3780,
+        "source": "boatrace-official"
+      }
+    },
+    {
+      "raceKey": "20261124-22-9",
+      "date": "20261124",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-24T05:48:55.527Z",
+      "deadlineAt": "2026-11-24T14:51:00+09:00",
+      "baselineTickets": [
+        "3-1-5",
+        "3-2-5",
+        "3-1-6",
+        "1-2-3",
+        "1-2-4",
+        "3-2-1",
+        "3-2-6",
+        "4-1-2",
+        "3-1-4",
+        "1-3-4"
+      ],
+      "candidateTickets": [
+        "3-1-5",
+        "3-2-5",
+        "3-1-6",
+        "1-2-3",
+        "1-2-4",
+        "3-2-1",
+        "3-2-6",
+        "4-1-2",
+        "3-1-4",
+        "1-3-4"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "EVIDENCE_NOT_CAPTURED",
+        "tickets": [
+          "3-1-5",
+          "3-2-5",
+          "3-1-6",
+          "1-2-3",
+          "1-2-4",
+          "3-2-1",
+          "3-2-6",
+          "4-1-2",
+          "3-1-4",
+          "1-3-4"
+        ]
+      },
+      "outcome": {
+        "ticket": "2-1-3",
+        "payout": 3930,
+        "source": "boatrace-official"
+      }
     },
     {
       "raceKey": "20261124-24-1",
       "date": "20261124",
       "period": "forward",
       "source": "verificationPredictions",
-      "selectedAt": "2026-11-23T23:14:01.231Z",
+      "selectedAt": "2026-11-24T05:48:55.393Z",
       "deadlineAt": "2026-11-24T15:16:00+09:00",
       "baselineTickets": [
         "2-1-3",
@@ -96813,6 +98464,5969 @@
         "candidatePriority": 83,
         "donorPriority": 81,
         "scenarioId": "canonical:2"
+      },
+      "outcome": {
+        "ticket": "1-2-3",
+        "payout": 680,
+        "source": "boatrace-official"
+      }
+    },
+    {
+      "raceKey": "20261124-24-2",
+      "date": "20261124",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-24T06:23:26.657Z",
+      "deadlineAt": "2026-11-24T15:40:00+09:00",
+      "baselineTickets": [
+        "2-1-3",
+        "2-4-3",
+        "2-3-4",
+        "1-2-5",
+        "1-2-6",
+        "2-1-4",
+        "2-1-5",
+        "1-4-3"
+      ],
+      "candidateTickets": [
+        "2-1-3",
+        "2-4-3",
+        "2-3-4",
+        "1-2-5",
+        "1-2-6",
+        "2-1-4",
+        "2-1-5",
+        "1-4-3"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "NO_STRICTLY_BETTER_DIVERSIFIER",
+        "tickets": [
+          "2-1-3",
+          "2-4-3",
+          "2-3-4",
+          "1-2-5",
+          "1-2-6",
+          "2-1-4",
+          "2-1-5",
+          "1-4-3"
+        ]
+      },
+      "outcome": {
+        "ticket": "1-4-2",
+        "payout": 860,
+        "source": "boatrace-official"
+      }
+    },
+    {
+      "raceKey": "20261124-24-4",
+      "date": "20261124",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-24T07:32:57.631Z",
+      "deadlineAt": "2026-11-24T16:56:00+09:00",
+      "baselineTickets": [
+        "1-2-3",
+        "1-4-3",
+        "1-3-4",
+        "1-2-4",
+        "1-2-5",
+        "1-3-5"
+      ],
+      "candidateTickets": [
+        "1-2-3",
+        "1-4-3",
+        "1-3-4",
+        "1-2-4",
+        "1-2-5",
+        "1-3-5"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "MAIN_HEAD_NOT_ELIGIBLE",
+        "tickets": [
+          "1-2-3",
+          "1-4-3",
+          "1-3-4",
+          "1-2-4",
+          "1-2-5",
+          "1-3-5"
+        ]
+      },
+      "outcome": {
+        "ticket": "1-5-3",
+        "payout": 740,
+        "source": "boatrace-official"
+      }
+    },
+    {
+      "raceKey": "20261124-24-5",
+      "date": "20261124",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-24T08:19:31.269Z",
+      "deadlineAt": "2026-11-24T17:22:00+09:00",
+      "baselineTickets": [
+        "1-2-3",
+        "1-4-3",
+        "1-3-4",
+        "1-2-4",
+        "1-2-6",
+        "1-4-6",
+        "1-3-6"
+      ],
+      "candidateTickets": [
+        "1-2-3",
+        "1-4-3",
+        "1-3-4",
+        "1-2-4",
+        "1-2-6",
+        "1-4-6",
+        "1-3-6"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "MAIN_HEAD_NOT_ELIGIBLE",
+        "tickets": [
+          "1-2-3",
+          "1-4-3",
+          "1-3-4",
+          "1-2-4",
+          "1-2-6",
+          "1-4-6",
+          "1-3-6"
+        ]
+      },
+      "outcome": {
+        "ticket": "1-2-3",
+        "payout": 1200,
+        "source": "boatrace-official"
+      }
+    },
+    {
+      "raceKey": "20261125-05-1",
+      "date": "20261125",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-25T00:40:06.504Z",
+      "deadlineAt": "2026-11-25T10:33:00+09:00",
+      "baselineTickets": [
+        "3-1-5",
+        "3-2-5",
+        "3-1-6",
+        "1-2-3",
+        "1-2-4",
+        "3-2-1",
+        "3-2-6",
+        "1-2-5",
+        "1-2-6",
+        "1-3-4"
+      ],
+      "candidateTickets": [
+        "3-1-5",
+        "3-2-5",
+        "3-1-6",
+        "1-2-3",
+        "1-2-4",
+        "3-2-1",
+        "3-2-6",
+        "1-2-5",
+        "1-2-6",
+        "1-3-4"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "EVIDENCE_NOT_CAPTURED",
+        "tickets": [
+          "3-1-5",
+          "3-2-5",
+          "3-1-6",
+          "1-2-3",
+          "1-2-4",
+          "3-2-1",
+          "3-2-6",
+          "1-2-5",
+          "1-2-6",
+          "1-3-4"
+        ]
+      },
+      "outcome": {
+        "ticket": "3-4-1",
+        "payout": 2450,
+        "source": "boatrace-official"
+      }
+    },
+    {
+      "raceKey": "20261125-05-10",
+      "date": "20261125",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-25T05:27:16.342Z",
+      "deadlineAt": "2026-11-25T14:46:00+09:00",
+      "baselineTickets": [
+        "4-3-5",
+        "4-1-5",
+        "4-5-6",
+        "3-1-5",
+        "3-1-6",
+        "4-3-1",
+        "4-3-6",
+        "4-1-3",
+        "1-2-4"
+      ],
+      "candidateTickets": [
+        "4-3-5",
+        "4-1-5",
+        "4-5-6",
+        "3-1-5",
+        "3-1-6",
+        "4-3-1",
+        "4-3-6",
+        "4-1-3",
+        "1-2-4"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "EVIDENCE_NOT_CAPTURED",
+        "tickets": [
+          "4-3-5",
+          "4-1-5",
+          "4-5-6",
+          "3-1-5",
+          "3-1-6",
+          "4-3-1",
+          "4-3-6",
+          "4-1-3",
+          "1-2-4"
+        ]
+      },
+      "outcome": {
+        "ticket": "1-4-2",
+        "payout": 1010,
+        "source": "boatrace-official"
+      }
+    },
+    {
+      "raceKey": "20261125-05-12",
+      "date": "20261125",
+      "period": "forward",
+      "source": "predictions",
+      "selectedAt": "2026-11-25T06:38:35.919Z",
+      "deadlineAt": "2026-11-25T15:47:00+09:00",
+      "baselineTickets": [
+        "4-1-5",
+        "4-5-6",
+        "4-3-5",
+        "1-2-3",
+        "1-2-4",
+        "4-1-6",
+        "4-1-2",
+        "4-2-1",
+        "4-2-3",
+        "4-2-5"
+      ],
+      "candidateTickets": [
+        "4-1-5",
+        "4-5-6",
+        "4-3-5",
+        "1-2-3",
+        "1-2-4",
+        "4-1-6",
+        "4-1-2",
+        "4-2-1",
+        "4-2-3",
+        "4-2-5"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "NO_STRICTLY_BETTER_DIVERSIFIER",
+        "tickets": [
+          "4-1-5",
+          "4-5-6",
+          "4-3-5",
+          "1-2-3",
+          "1-2-4",
+          "4-1-6",
+          "4-1-2",
+          "4-2-1",
+          "4-2-3",
+          "4-2-5"
+        ]
+      },
+      "outcome": {
+        "ticket": "4-2-5",
+        "payout": 1710,
+        "source": "boatrace-official"
+      }
+    },
+    {
+      "raceKey": "20261125-05-3",
+      "date": "20261125",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-25T02:12:58.979Z",
+      "deadlineAt": "2026-11-25T11:29:00+09:00",
+      "baselineTickets": [
+        "2-1-3",
+        "2-4-3",
+        "2-3-4",
+        "1-2-3",
+        "1-2-4",
+        "2-1-4",
+        "2-1-5",
+        "5-1-3",
+        "1-4-3"
+      ],
+      "candidateTickets": [
+        "2-1-3",
+        "2-4-3",
+        "2-3-4",
+        "1-2-3",
+        "1-2-4",
+        "2-1-4",
+        "2-1-5",
+        "5-1-3",
+        "1-4-3"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "NO_STRICTLY_BETTER_DIVERSIFIER",
+        "tickets": [
+          "2-1-3",
+          "2-4-3",
+          "2-3-4",
+          "1-2-3",
+          "1-2-4",
+          "2-1-4",
+          "2-1-5",
+          "5-1-3",
+          "1-4-3"
+        ]
+      },
+      "outcome": {
+        "ticket": "1-5-6",
+        "payout": 3480,
+        "source": "boatrace-official"
+      }
+    },
+    {
+      "raceKey": "20261125-05-9",
+      "date": "20261125",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-25T04:54:48.560Z",
+      "deadlineAt": "2026-11-25T14:16:00+09:00",
+      "baselineTickets": [
+        "3-1-5",
+        "3-2-5",
+        "3-1-6",
+        "1-2-5",
+        "1-2-6",
+        "3-2-1",
+        "1-3-4"
+      ],
+      "candidateTickets": [
+        "3-1-5",
+        "3-2-5",
+        "3-1-6",
+        "1-2-5",
+        "1-2-6",
+        "3-2-1",
+        "1-3-4"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "EVIDENCE_NOT_CAPTURED",
+        "tickets": [
+          "3-1-5",
+          "3-2-5",
+          "3-1-6",
+          "1-2-5",
+          "1-2-6",
+          "3-2-1",
+          "1-3-4"
+        ]
+      },
+      "outcome": {
+        "ticket": "1-2-3",
+        "payout": 900,
+        "source": "boatrace-official"
+      }
+    },
+    {
+      "raceKey": "20261125-08-1",
+      "date": "20261125",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-25T00:40:06.630Z",
+      "deadlineAt": "2026-11-25T10:27:00+09:00",
+      "baselineTickets": [
+        "1-2-3",
+        "1-4-3",
+        "1-3-4",
+        "1-2-4",
+        "1-2-5",
+        "1-3-5"
+      ],
+      "candidateTickets": [
+        "1-2-3",
+        "1-4-3",
+        "1-3-4",
+        "1-2-4",
+        "1-2-5",
+        "1-3-5"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "MAIN_HEAD_NOT_ELIGIBLE",
+        "tickets": [
+          "1-2-3",
+          "1-4-3",
+          "1-3-4",
+          "1-2-4",
+          "1-2-5",
+          "1-3-5"
+        ]
+      },
+      "outcome": {
+        "ticket": "1-2-5",
+        "payout": 2800,
+        "source": "boatrace-official"
+      }
+    },
+    {
+      "raceKey": "20261125-08-10",
+      "date": "20261125",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-25T05:27:16.430Z",
+      "deadlineAt": "2026-11-25T14:55:00+09:00",
+      "baselineTickets": [
+        "1-2-3",
+        "1-4-3",
+        "1-3-4",
+        "1-2-4",
+        "1-2-6",
+        "1-3-2",
+        "1-3-6",
+        "1-4-6"
+      ],
+      "candidateTickets": [
+        "1-2-3",
+        "1-4-3",
+        "1-3-4",
+        "1-2-4",
+        "1-2-6",
+        "1-3-2",
+        "1-3-6",
+        "1-4-6"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "MAIN_HEAD_NOT_ELIGIBLE",
+        "tickets": [
+          "1-2-3",
+          "1-4-3",
+          "1-3-4",
+          "1-2-4",
+          "1-2-6",
+          "1-3-2",
+          "1-3-6",
+          "1-4-6"
+        ]
+      },
+      "outcome": {
+        "ticket": "1-3-6",
+        "payout": 2560,
+        "source": "boatrace-official"
+      }
+    },
+    {
+      "raceKey": "20261125-08-12",
+      "date": "20261125",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-25T06:38:35.724Z",
+      "deadlineAt": "2026-11-25T16:10:00+09:00",
+      "baselineTickets": [
+        "4-3-5",
+        "4-1-5",
+        "4-5-6",
+        "3-1-5",
+        "3-1-6",
+        "4-3-6",
+        "4-3-1",
+        "1-5-2",
+        "4-3-2",
+        "1-2-4"
+      ],
+      "candidateTickets": [
+        "4-3-5",
+        "4-1-5",
+        "4-5-6",
+        "3-1-5",
+        "3-1-6",
+        "4-3-6",
+        "4-3-1",
+        "1-5-2",
+        "4-3-2",
+        "1-2-4"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "EVIDENCE_NOT_CAPTURED",
+        "tickets": [
+          "4-3-5",
+          "4-1-5",
+          "4-5-6",
+          "3-1-5",
+          "3-1-6",
+          "4-3-6",
+          "4-3-1",
+          "1-5-2",
+          "4-3-2",
+          "1-2-4"
+        ]
+      },
+      "outcome": {
+        "ticket": "1-6-3",
+        "payout": 5600,
+        "source": "boatrace-official"
+      }
+    },
+    {
+      "raceKey": "20261125-08-3",
+      "date": "20261125",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-25T02:12:59.208Z",
+      "deadlineAt": "2026-11-25T11:21:00+09:00",
+      "baselineTickets": [
+        "4-1-6",
+        "4-2-6",
+        "4-1-3",
+        "1-2-4",
+        "1-2-5",
+        "4-2-1",
+        "4-2-3",
+        "4-1-5",
+        "4-5-1",
+        "1-3-4"
+      ],
+      "candidateTickets": [
+        "4-1-6",
+        "4-2-6",
+        "4-1-3",
+        "1-2-4",
+        "1-2-5",
+        "4-2-1",
+        "4-2-3",
+        "4-1-5",
+        "4-5-1",
+        "1-3-4"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "EVIDENCE_NOT_CAPTURED",
+        "tickets": [
+          "4-1-6",
+          "4-2-6",
+          "4-1-3",
+          "1-2-4",
+          "1-2-5",
+          "4-2-1",
+          "4-2-3",
+          "4-1-5",
+          "4-5-1",
+          "1-3-4"
+        ]
+      },
+      "outcome": {
+        "ticket": "1-5-2",
+        "payout": 2880,
+        "source": "boatrace-official"
+      }
+    },
+    {
+      "raceKey": "20261125-08-9",
+      "date": "20261125",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-25T04:54:48.588Z",
+      "deadlineAt": "2026-11-25T14:19:00+09:00",
+      "baselineTickets": [
+        "2-1-3",
+        "2-4-3",
+        "2-3-4",
+        "1-2-3",
+        "1-2-4",
+        "2-1-4",
+        "2-1-5",
+        "1-4-5",
+        "3-1-5"
+      ],
+      "candidateTickets": [
+        "2-1-3",
+        "2-4-3",
+        "2-3-4",
+        "1-2-3",
+        "1-2-4",
+        "2-1-4",
+        "2-1-5",
+        "1-4-5",
+        "3-1-5"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "NO_STRICTLY_BETTER_DIVERSIFIER",
+        "tickets": [
+          "2-1-3",
+          "2-4-3",
+          "2-3-4",
+          "1-2-3",
+          "1-2-4",
+          "2-1-4",
+          "2-1-5",
+          "1-4-5",
+          "3-1-5"
+        ]
+      },
+      "outcome": {
+        "ticket": "4-1-3",
+        "payout": 3900,
+        "source": "boatrace-official"
+      }
+    },
+    {
+      "raceKey": "20261125-10-1",
+      "date": "20261125",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-24T22:28:48.186Z",
+      "deadlineAt": "2026-11-25T08:51:00+09:00",
+      "baselineTickets": [
+        "3-1-5",
+        "3-2-5",
+        "3-1-6",
+        "1-2-5",
+        "1-2-6",
+        "3-2-1",
+        "3-2-6",
+        "1-3-4"
+      ],
+      "candidateTickets": [
+        "3-1-5",
+        "3-2-5",
+        "3-1-6",
+        "1-2-5",
+        "1-2-6",
+        "3-2-1",
+        "3-2-6",
+        "1-3-4"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "EVIDENCE_NOT_CAPTURED",
+        "tickets": [
+          "3-1-5",
+          "3-2-5",
+          "3-1-6",
+          "1-2-5",
+          "1-2-6",
+          "3-2-1",
+          "3-2-6",
+          "1-3-4"
+        ]
+      },
+      "outcome": {
+        "ticket": "1-6-3",
+        "payout": 1390,
+        "source": "boatrace-official"
+      }
+    },
+    {
+      "raceKey": "20261125-10-12",
+      "date": "20261125",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-25T05:27:16.658Z",
+      "deadlineAt": "2026-11-25T14:28:00+09:00",
+      "baselineTickets": [
+        "1-2-3",
+        "1-4-3",
+        "1-3-4",
+        "1-2-4",
+        "1-2-5",
+        "1-3-2"
+      ],
+      "candidateTickets": [
+        "1-2-3",
+        "1-4-3",
+        "1-3-4",
+        "1-2-4",
+        "1-2-5",
+        "1-3-2"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "MAIN_HEAD_NOT_ELIGIBLE",
+        "tickets": [
+          "1-2-3",
+          "1-4-3",
+          "1-3-4",
+          "1-2-4",
+          "1-2-5",
+          "1-3-2"
+        ]
+      },
+      "outcome": {
+        "ticket": "4-2-5",
+        "payout": 24950,
+        "source": "boatrace-official"
+      }
+    },
+    {
+      "raceKey": "20261125-10-3",
+      "date": "20261125",
+      "period": "forward",
+      "source": "predictions",
+      "selectedAt": "2026-11-25T00:40:07.287Z",
+      "deadlineAt": "2026-11-25T09:43:00+09:00",
+      "baselineTickets": [
+        "2-1-3",
+        "2-4-3",
+        "2-3-4",
+        "1-2-3",
+        "1-2-4",
+        "2-1-4",
+        "2-1-5",
+        "5-1-3",
+        "1-4-3"
+      ],
+      "candidateTickets": [
+        "2-1-3",
+        "2-4-3",
+        "2-3-4",
+        "1-2-3",
+        "1-2-4",
+        "2-1-4",
+        "2-1-5",
+        "5-1-3",
+        "1-4-3"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "NO_STRICTLY_BETTER_DIVERSIFIER",
+        "tickets": [
+          "2-1-3",
+          "2-4-3",
+          "2-3-4",
+          "1-2-3",
+          "1-2-4",
+          "2-1-4",
+          "2-1-5",
+          "5-1-3",
+          "1-4-3"
+        ]
+      },
+      "outcome": {
+        "ticket": "4-5-2",
+        "payout": 16950,
+        "source": "boatrace-official"
+      }
+    },
+    {
+      "raceKey": "20261125-10-7",
+      "date": "20261125",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-25T02:12:58.856Z",
+      "deadlineAt": "2026-11-25T11:40:00+09:00",
+      "baselineTickets": [
+        "3-1-5",
+        "3-2-5",
+        "3-1-6",
+        "1-2-3",
+        "1-2-4",
+        "3-2-1",
+        "3-2-6",
+        "3-6-1",
+        "3-6-2",
+        "1-3-4"
+      ],
+      "candidateTickets": [
+        "3-1-5",
+        "3-2-5",
+        "3-1-6",
+        "1-2-3",
+        "1-2-4",
+        "3-2-1",
+        "3-2-6",
+        "3-6-1",
+        "3-6-2",
+        "1-3-4"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "EVIDENCE_NOT_CAPTURED",
+        "tickets": [
+          "3-1-5",
+          "3-2-5",
+          "3-1-6",
+          "1-2-3",
+          "1-2-4",
+          "3-2-1",
+          "3-2-6",
+          "3-6-1",
+          "3-6-2",
+          "1-3-4"
+        ]
+      },
+      "outcome": {
+        "ticket": "4-1-6",
+        "payout": 4320,
+        "source": "boatrace-official"
+      }
+    },
+    {
+      "raceKey": "20261125-11-1",
+      "date": "20261125",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-25T00:40:07.208Z",
+      "deadlineAt": "2026-11-25T10:23:00+09:00",
+      "baselineTickets": [
+        "2-1-3",
+        "2-4-3",
+        "2-3-4",
+        "1-2-3",
+        "1-2-4",
+        "2-1-4",
+        "2-1-5",
+        "1-4-3"
+      ],
+      "candidateTickets": [
+        "2-1-3",
+        "2-4-3",
+        "2-3-4",
+        "1-2-3",
+        "1-2-4",
+        "2-1-4",
+        "2-1-5",
+        "1-4-3"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "NO_STRICTLY_BETTER_DIVERSIFIER",
+        "tickets": [
+          "2-1-3",
+          "2-4-3",
+          "2-3-4",
+          "1-2-3",
+          "1-2-4",
+          "2-1-4",
+          "2-1-5",
+          "1-4-3"
+        ]
+      },
+      "outcome": {
+        "ticket": "2-4-1",
+        "payout": 12150,
+        "source": "boatrace-official"
+      }
+    },
+    {
+      "raceKey": "20261125-11-12",
+      "date": "20261125",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-25T06:38:35.691Z",
+      "deadlineAt": "2026-11-25T15:59:00+09:00",
+      "baselineTickets": [
+        "2-1-3",
+        "2-4-3",
+        "2-3-4",
+        "1-2-3",
+        "1-2-4",
+        "2-1-4",
+        "2-1-5",
+        "6-1-3",
+        "1-4-5",
+        "3-1-5"
+      ],
+      "candidateTickets": [
+        "2-1-3",
+        "2-4-3",
+        "2-3-4",
+        "1-2-3",
+        "1-2-4",
+        "2-1-4",
+        "2-1-5",
+        "6-1-3",
+        "1-4-5",
+        "3-1-5"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "NO_STRICTLY_BETTER_DIVERSIFIER",
+        "tickets": [
+          "2-1-3",
+          "2-4-3",
+          "2-3-4",
+          "1-2-3",
+          "1-2-4",
+          "2-1-4",
+          "2-1-5",
+          "6-1-3",
+          "1-4-5",
+          "3-1-5"
+        ]
+      },
+      "outcome": {
+        "ticket": "3-2-4",
+        "payout": 42330,
+        "source": "boatrace-official"
+      }
+    },
+    {
+      "raceKey": "20261125-11-3",
+      "date": "20261125",
+      "period": "forward",
+      "source": "predictions",
+      "selectedAt": "2026-11-25T02:12:59.996Z",
+      "deadlineAt": "2026-11-25T11:28:00+09:00",
+      "baselineTickets": [
+        "4-1-5",
+        "4-5-6",
+        "4-3-5",
+        "1-2-5",
+        "1-2-6",
+        "4-1-6",
+        "1-2-4"
+      ],
+      "candidateTickets": [
+        "4-1-5",
+        "4-5-6",
+        "4-3-5",
+        "1-2-5",
+        "1-2-6",
+        "4-1-6",
+        "1-2-4"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "EVIDENCE_NOT_CAPTURED",
+        "tickets": [
+          "4-1-5",
+          "4-5-6",
+          "4-3-5",
+          "1-2-5",
+          "1-2-6",
+          "4-1-6",
+          "1-2-4"
+        ]
+      },
+      "outcome": {
+        "ticket": "4-5-1",
+        "payout": 1570,
+        "source": "boatrace-official"
+      }
+    },
+    {
+      "raceKey": "20261125-11-8",
+      "date": "20261125",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-25T04:54:49.468Z",
+      "deadlineAt": "2026-11-25T13:56:00+09:00",
+      "baselineTickets": [
+        "2-1-3",
+        "2-4-3",
+        "2-3-4",
+        "1-2-3",
+        "1-2-4",
+        "2-1-4",
+        "2-1-5",
+        "1-4-3",
+        "3-1-4",
+        "3-1-5"
+      ],
+      "candidateTickets": [
+        "2-1-3",
+        "2-4-3",
+        "2-3-4",
+        "1-2-3",
+        "1-2-4",
+        "2-1-4",
+        "2-1-5",
+        "1-4-3",
+        "3-1-4",
+        "3-1-5"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "NO_STRICTLY_BETTER_DIVERSIFIER",
+        "tickets": [
+          "2-1-3",
+          "2-4-3",
+          "2-3-4",
+          "1-2-3",
+          "1-2-4",
+          "2-1-4",
+          "2-1-5",
+          "1-4-3",
+          "3-1-4",
+          "3-1-5"
+        ]
+      },
+      "outcome": {
+        "ticket": "3-1-4",
+        "payout": 4070,
+        "source": "boatrace-official"
+      }
+    },
+    {
+      "raceKey": "20261125-11-9",
+      "date": "20261125",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-25T05:27:17.122Z",
+      "deadlineAt": "2026-11-25T14:32:00+09:00",
+      "baselineTickets": [
+        "2-1-3",
+        "2-4-3",
+        "2-3-4",
+        "1-2-3",
+        "1-2-4",
+        "2-1-4",
+        "2-1-5",
+        "2-5-1",
+        "2-5-3",
+        "2-5-4"
+      ],
+      "candidateTickets": [
+        "2-1-3",
+        "2-4-3",
+        "2-3-4",
+        "1-2-3",
+        "1-2-4",
+        "2-1-4",
+        "2-1-5",
+        "2-5-1",
+        "2-5-3",
+        "2-5-4"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "NO_STRICTLY_BETTER_DIVERSIFIER",
+        "tickets": [
+          "2-1-3",
+          "2-4-3",
+          "2-3-4",
+          "1-2-3",
+          "1-2-4",
+          "2-1-4",
+          "2-1-5",
+          "2-5-1",
+          "2-5-3",
+          "2-5-4"
+        ]
+      },
+      "outcome": {
+        "ticket": "6-5-4",
+        "payout": 84020,
+        "source": "boatrace-official"
+      }
+    },
+    {
+      "raceKey": "20261125-12-1",
+      "date": "20261125",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-25T05:27:16.900Z",
+      "deadlineAt": "2026-11-25T15:17:00+09:00",
+      "baselineTickets": [
+        "1-2-3",
+        "1-4-3",
+        "1-3-4",
+        "1-2-4",
+        "1-2-5",
+        "1-3-2"
+      ],
+      "candidateTickets": [
+        "1-2-3",
+        "1-4-3",
+        "1-3-4",
+        "1-2-4",
+        "1-2-5",
+        "1-3-2"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "MAIN_HEAD_NOT_ELIGIBLE",
+        "tickets": [
+          "1-2-3",
+          "1-4-3",
+          "1-3-4",
+          "1-2-4",
+          "1-2-5",
+          "1-3-2"
+        ]
+      },
+      "outcome": {
+        "ticket": "2-4-5",
+        "payout": 12450,
+        "source": "boatrace-official"
+      }
+    },
+    {
+      "raceKey": "20261125-12-2",
+      "date": "20261125",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-25T06:38:36.472Z",
+      "deadlineAt": "2026-11-25T15:42:00+09:00",
+      "baselineTickets": [
+        "4-1-2",
+        "4-3-2",
+        "4-2-3",
+        "1-4-5",
+        "1-4-2",
+        "4-1-3",
+        "4-1-5",
+        "1-3-2"
+      ],
+      "candidateTickets": [
+        "4-1-2",
+        "4-3-2",
+        "4-2-3",
+        "1-2-3",
+        "1-4-2",
+        "4-1-3",
+        "4-1-5",
+        "1-3-2"
+      ],
+      "selection": {
+        "changed": true,
+        "reason": "REPLACE_DUPLICATE_SECOND",
+        "tickets": [
+          "4-1-2",
+          "4-3-2",
+          "4-2-3",
+          "1-2-3",
+          "1-4-2",
+          "4-1-3",
+          "4-1-5",
+          "1-3-2"
+        ],
+        "added": "1-2-3",
+        "removed": "1-4-5",
+        "candidatePriority": 88,
+        "donorPriority": 79,
+        "scenarioId": "canonical:4"
+      },
+      "outcome": {
+        "ticket": "1-3-5",
+        "payout": 6370,
+        "source": "boatrace-official"
+      }
+    },
+    {
+      "raceKey": "20261125-12-4",
+      "date": "20261125",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-25T07:31:48.731Z",
+      "deadlineAt": "2026-11-25T16:45:00+09:00",
+      "baselineTickets": [
+        "1-2-3",
+        "1-4-3",
+        "1-3-4",
+        "1-2-4",
+        "1-2-5",
+        "1-4-2",
+        "1-3-2",
+        "1-3-6"
+      ],
+      "candidateTickets": [
+        "1-2-3",
+        "1-4-3",
+        "1-3-4",
+        "1-2-4",
+        "1-2-5",
+        "1-4-2",
+        "1-3-2",
+        "1-3-6"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "MAIN_HEAD_NOT_ELIGIBLE",
+        "tickets": [
+          "1-2-3",
+          "1-4-3",
+          "1-3-4",
+          "1-2-4",
+          "1-2-5",
+          "1-4-2",
+          "1-3-2",
+          "1-3-6"
+        ]
+      },
+      "outcome": {
+        "ticket": "1-6-2",
+        "payout": 1440,
+        "source": "boatrace-official"
+      }
+    },
+    {
+      "raceKey": "20261125-13-1",
+      "date": "20261125",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-25T00:40:07.811Z",
+      "deadlineAt": "2026-11-25T10:36:00+09:00",
+      "baselineTickets": [
+        "3-1-5",
+        "3-2-5",
+        "3-1-6",
+        "1-2-5",
+        "1-2-6",
+        "3-2-1",
+        "3-2-6",
+        "1-3-4"
+      ],
+      "candidateTickets": [
+        "3-1-5",
+        "3-2-5",
+        "3-1-6",
+        "1-2-5",
+        "1-2-6",
+        "3-2-1",
+        "3-2-6",
+        "1-3-4"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "EVIDENCE_NOT_CAPTURED",
+        "tickets": [
+          "3-1-5",
+          "3-2-5",
+          "3-1-6",
+          "1-2-5",
+          "1-2-6",
+          "3-2-1",
+          "3-2-6",
+          "1-3-4"
+        ]
+      },
+      "outcome": {
+        "ticket": "1-5-3",
+        "payout": 4440,
+        "source": "boatrace-official"
+      }
+    },
+    {
+      "raceKey": "20261125-13-11",
+      "date": "20261125",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-25T06:38:36.458Z",
+      "deadlineAt": "2026-11-25T15:39:00+09:00",
+      "baselineTickets": [
+        "1-2-3",
+        "1-4-3",
+        "1-3-4",
+        "1-2-4",
+        "1-2-6",
+        "1-3-2",
+        "1-3-6",
+        "1-4-6"
+      ],
+      "candidateTickets": [
+        "1-2-3",
+        "1-4-3",
+        "1-3-4",
+        "1-2-4",
+        "1-2-6",
+        "1-3-2",
+        "1-3-6",
+        "1-4-6"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "MAIN_HEAD_NOT_ELIGIBLE",
+        "tickets": [
+          "1-2-3",
+          "1-4-3",
+          "1-3-4",
+          "1-2-4",
+          "1-2-6",
+          "1-3-2",
+          "1-3-6",
+          "1-4-6"
+        ]
+      },
+      "outcome": {
+        "ticket": "1-2-3",
+        "payout": 450,
+        "source": "boatrace-official"
+      }
+    },
+    {
+      "raceKey": "20261125-13-3",
+      "date": "20261125",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-25T02:13:00.107Z",
+      "deadlineAt": "2026-11-25T11:26:00+09:00",
+      "baselineTickets": [
+        "2-1-3",
+        "2-4-3",
+        "2-3-4",
+        "1-2-3",
+        "1-4-3",
+        "2-1-4",
+        "2-1-6"
+      ],
+      "candidateTickets": [
+        "2-1-3",
+        "2-4-3",
+        "2-3-4",
+        "1-2-3",
+        "1-4-3",
+        "2-1-4",
+        "2-1-6"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "NO_STRICTLY_BETTER_DIVERSIFIER",
+        "tickets": [
+          "2-1-3",
+          "2-4-3",
+          "2-3-4",
+          "1-2-3",
+          "1-4-3",
+          "2-1-4",
+          "2-1-6"
+        ]
+      },
+      "outcome": {
+        "ticket": "1-3-6",
+        "payout": 1320,
+        "source": "boatrace-official"
+      }
+    },
+    {
+      "raceKey": "20261125-13-8",
+      "date": "20261125",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-25T04:54:49.416Z",
+      "deadlineAt": "2026-11-25T14:10:00+09:00",
+      "baselineTickets": [
+        "1-2-3",
+        "1-4-3",
+        "1-3-4",
+        "1-2-4",
+        "1-2-5",
+        "1-2-6"
+      ],
+      "candidateTickets": [
+        "1-2-3",
+        "1-4-3",
+        "1-3-4",
+        "1-2-4",
+        "1-2-5",
+        "1-2-6"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "MAIN_HEAD_NOT_ELIGIBLE",
+        "tickets": [
+          "1-2-3",
+          "1-4-3",
+          "1-3-4",
+          "1-2-4",
+          "1-2-5",
+          "1-2-6"
+        ]
+      },
+      "outcome": {
+        "ticket": "5-4-1",
+        "payout": 13940,
+        "source": "boatrace-official"
+      }
+    },
+    {
+      "raceKey": "20261125-13-9",
+      "date": "20261125",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-25T05:27:17.395Z",
+      "deadlineAt": "2026-11-25T14:43:00+09:00",
+      "baselineTickets": [
+        "2-1-3",
+        "2-4-3",
+        "2-3-4",
+        "1-2-3",
+        "1-2-6",
+        "2-1-4",
+        "2-1-5",
+        "1-4-3"
+      ],
+      "candidateTickets": [
+        "2-1-3",
+        "2-4-3",
+        "2-3-4",
+        "1-2-3",
+        "1-3-4",
+        "2-1-4",
+        "2-1-5",
+        "1-4-3"
+      ],
+      "selection": {
+        "changed": true,
+        "reason": "REPLACE_DUPLICATE_SECOND",
+        "tickets": [
+          "2-1-3",
+          "2-4-3",
+          "2-3-4",
+          "1-2-3",
+          "1-3-4",
+          "2-1-4",
+          "2-1-5",
+          "1-4-3"
+        ],
+        "added": "1-3-4",
+        "removed": "1-2-6",
+        "candidatePriority": 88,
+        "donorPriority": 80,
+        "scenarioId": "canonical:2"
+      },
+      "outcome": {
+        "ticket": "1-2-4",
+        "payout": 1200,
+        "source": "boatrace-official"
+      }
+    },
+    {
+      "raceKey": "20261125-15-1",
+      "date": "20261125",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-25T05:27:17.419Z",
+      "deadlineAt": "2026-11-25T15:23:00+09:00",
+      "baselineTickets": [
+        "4-1-5",
+        "4-5-6",
+        "4-3-5",
+        "1-2-5",
+        "1-2-6",
+        "4-1-6",
+        "1-2-4"
+      ],
+      "candidateTickets": [
+        "4-1-5",
+        "4-5-6",
+        "4-3-5",
+        "1-2-5",
+        "1-2-6",
+        "4-1-6",
+        "1-2-4"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "EVIDENCE_NOT_CAPTURED",
+        "tickets": [
+          "4-1-5",
+          "4-5-6",
+          "4-3-5",
+          "1-2-5",
+          "1-2-6",
+          "4-1-6",
+          "1-2-4"
+        ]
+      },
+      "outcome": {
+        "ticket": "1-5-2",
+        "payout": 1780,
+        "source": "boatrace-official"
+      }
+    },
+    {
+      "raceKey": "20261125-15-2",
+      "date": "20261125",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-25T06:38:36.691Z",
+      "deadlineAt": "2026-11-25T15:54:00+09:00",
+      "baselineTickets": [
+        "1-2-3",
+        "1-4-3",
+        "1-3-4",
+        "2-1-3",
+        "2-1-4",
+        "1-2-4",
+        "1-2-5",
+        "5-2-3",
+        "1-2-6"
+      ],
+      "candidateTickets": [
+        "1-2-3",
+        "1-4-3",
+        "1-3-4",
+        "2-1-3",
+        "2-1-4",
+        "1-2-4",
+        "1-2-5",
+        "5-2-3",
+        "1-2-6"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "MAIN_HEAD_NOT_ELIGIBLE",
+        "tickets": [
+          "1-2-3",
+          "1-4-3",
+          "1-3-4",
+          "2-1-3",
+          "2-1-4",
+          "1-2-4",
+          "1-2-5",
+          "5-2-3",
+          "1-2-6"
+        ]
+      },
+      "outcome": {
+        "ticket": "1-5-3",
+        "payout": 4630,
+        "source": "boatrace-official"
+      }
+    },
+    {
+      "raceKey": "20261125-15-4",
+      "date": "20261125",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-25T07:31:48.459Z",
+      "deadlineAt": "2026-11-25T16:50:00+09:00",
+      "baselineTickets": [
+        "2-1-3",
+        "2-4-3",
+        "2-3-4",
+        "1-2-5",
+        "1-2-3",
+        "2-1-4",
+        "2-1-5",
+        "1-4-5",
+        "3-1-5",
+        "3-4-5"
+      ],
+      "candidateTickets": [
+        "2-1-3",
+        "2-4-3",
+        "2-3-4",
+        "1-2-5",
+        "1-2-3",
+        "2-1-4",
+        "2-1-5",
+        "1-4-5",
+        "3-1-5",
+        "3-4-5"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "NO_STRICTLY_BETTER_DIVERSIFIER",
+        "tickets": [
+          "2-1-3",
+          "2-4-3",
+          "2-3-4",
+          "1-2-5",
+          "1-2-3",
+          "2-1-4",
+          "2-1-5",
+          "1-4-5",
+          "3-1-5",
+          "3-4-5"
+        ]
+      },
+      "outcome": {
+        "ticket": "2-1-6",
+        "payout": 5270,
+        "source": "boatrace-official"
+      }
+    },
+    {
+      "raceKey": "20261125-17-1",
+      "date": "20261125",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-25T00:40:08.181Z",
+      "deadlineAt": "2026-11-25T10:19:00+09:00",
+      "baselineTickets": [
+        "1-2-3",
+        "1-4-3",
+        "1-3-4",
+        "2-1-3",
+        "1-2-4",
+        "1-2-6",
+        "1-3-6"
+      ],
+      "candidateTickets": [
+        "1-2-3",
+        "1-4-3",
+        "1-3-4",
+        "2-1-3",
+        "1-2-4",
+        "1-2-6",
+        "1-3-6"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "MAIN_HEAD_NOT_ELIGIBLE",
+        "tickets": [
+          "1-2-3",
+          "1-4-3",
+          "1-3-4",
+          "2-1-3",
+          "1-2-4",
+          "1-2-6",
+          "1-3-6"
+        ]
+      },
+      "outcome": {
+        "ticket": "1-3-4",
+        "payout": 840,
+        "source": "boatrace-official"
+      }
+    },
+    {
+      "raceKey": "20261125-17-11",
+      "date": "20261125",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-25T05:27:17.612Z",
+      "deadlineAt": "2026-11-25T14:53:00+09:00",
+      "baselineTickets": [
+        "1-2-3",
+        "1-4-3",
+        "1-3-4",
+        "2-1-3",
+        "1-2-4",
+        "1-2-6",
+        "1-3-6",
+        "1-6-3",
+        "1-6-4"
+      ],
+      "candidateTickets": [
+        "1-2-3",
+        "1-4-3",
+        "1-3-4",
+        "2-1-3",
+        "1-2-4",
+        "1-2-6",
+        "1-3-6",
+        "1-6-3",
+        "1-6-4"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "MAIN_HEAD_NOT_ELIGIBLE",
+        "tickets": [
+          "1-2-3",
+          "1-4-3",
+          "1-3-4",
+          "2-1-3",
+          "1-2-4",
+          "1-2-6",
+          "1-3-6",
+          "1-6-3",
+          "1-6-4"
+        ]
+      },
+      "outcome": {
+        "ticket": "1-3-6",
+        "payout": 1840,
+        "source": "boatrace-official"
+      }
+    },
+    {
+      "raceKey": "20261125-17-3",
+      "date": "20261125",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-25T02:13:01.089Z",
+      "deadlineAt": "2026-11-25T11:15:00+09:00",
+      "baselineTickets": [
+        "2-1-3",
+        "2-4-3",
+        "2-3-4",
+        "1-2-3",
+        "1-2-4",
+        "2-1-4",
+        "2-1-5"
+      ],
+      "candidateTickets": [
+        "2-1-3",
+        "2-4-3",
+        "2-3-4",
+        "1-2-3",
+        "1-2-4",
+        "2-1-4",
+        "2-1-5"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "NO_STRICTLY_BETTER_DIVERSIFIER",
+        "tickets": [
+          "2-1-3",
+          "2-4-3",
+          "2-3-4",
+          "1-2-3",
+          "1-2-4",
+          "2-1-4",
+          "2-1-5"
+        ]
+      },
+      "outcome": {
+        "ticket": "1-3-2",
+        "payout": 1450,
+        "source": "boatrace-official"
+      }
+    },
+    {
+      "raceKey": "20261125-17-9",
+      "date": "20261125",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-25T04:54:50.143Z",
+      "deadlineAt": "2026-11-25T14:02:00+09:00",
+      "baselineTickets": [
+        "2-1-3",
+        "2-4-3",
+        "2-3-4",
+        "1-2-3",
+        "1-2-4",
+        "2-1-4",
+        "2-1-5",
+        "1-4-3",
+        "1-4-5",
+        "3-1-5"
+      ],
+      "candidateTickets": [
+        "2-1-3",
+        "2-4-3",
+        "2-3-4",
+        "1-2-3",
+        "1-2-4",
+        "2-1-4",
+        "2-1-5",
+        "1-4-3",
+        "1-4-5",
+        "3-1-5"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "NO_STRICTLY_BETTER_DIVERSIFIER",
+        "tickets": [
+          "2-1-3",
+          "2-4-3",
+          "2-3-4",
+          "1-2-3",
+          "1-2-4",
+          "2-1-4",
+          "2-1-5",
+          "1-4-3",
+          "1-4-5",
+          "3-1-5"
+        ]
+      },
+      "outcome": {
+        "ticket": "4-5-6",
+        "payout": 1520,
+        "source": "boatrace-official"
+      }
+    },
+    {
+      "raceKey": "20261125-18-1",
+      "date": "20261125",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-24T22:28:49.295Z",
+      "deadlineAt": "2026-11-25T08:35:00+09:00",
+      "baselineTickets": [
+        "1-2-3",
+        "1-4-3",
+        "1-3-4",
+        "1-2-4",
+        "1-2-5",
+        "1-4-2",
+        "1-3-2",
+        "1-3-6"
+      ],
+      "candidateTickets": [
+        "1-2-3",
+        "1-4-3",
+        "1-3-4",
+        "1-2-4",
+        "1-2-5",
+        "1-4-2",
+        "1-3-2",
+        "1-3-6"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "MAIN_HEAD_NOT_ELIGIBLE",
+        "tickets": [
+          "1-2-3",
+          "1-4-3",
+          "1-3-4",
+          "1-2-4",
+          "1-2-5",
+          "1-4-2",
+          "1-3-2",
+          "1-3-6"
+        ]
+      },
+      "outcome": {
+        "ticket": "3-4-1",
+        "payout": 6510,
+        "source": "boatrace-official"
+      }
+    },
+    {
+      "raceKey": "20261125-18-12",
+      "date": "20261125",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-25T04:54:50.381Z",
+      "deadlineAt": "2026-11-25T14:13:00+09:00",
+      "baselineTickets": [
+        "1-2-3",
+        "1-4-3",
+        "1-3-4",
+        "1-2-4",
+        "1-2-5",
+        "1-4-2",
+        "1-3-2",
+        "1-3-6"
+      ],
+      "candidateTickets": [
+        "1-2-3",
+        "1-4-3",
+        "1-3-4",
+        "1-2-4",
+        "1-2-5",
+        "1-4-2",
+        "1-3-2",
+        "1-3-6"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "MAIN_HEAD_NOT_ELIGIBLE",
+        "tickets": [
+          "1-2-3",
+          "1-4-3",
+          "1-3-4",
+          "1-2-4",
+          "1-2-5",
+          "1-4-2",
+          "1-3-2",
+          "1-3-6"
+        ]
+      },
+      "outcome": {
+        "ticket": "1-6-3",
+        "payout": 6330,
+        "source": "boatrace-official"
+      }
+    },
+    {
+      "raceKey": "20261125-18-4",
+      "date": "20261125",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-25T00:40:08.449Z",
+      "deadlineAt": "2026-11-25T09:53:00+09:00",
+      "baselineTickets": [
+        "1-2-3",
+        "1-4-3",
+        "1-3-4",
+        "1-2-4",
+        "1-2-5",
+        "1-4-2",
+        "1-3-2",
+        "1-3-5"
+      ],
+      "candidateTickets": [
+        "1-2-3",
+        "1-4-3",
+        "1-3-4",
+        "1-2-4",
+        "1-2-5",
+        "1-4-2",
+        "1-3-2",
+        "1-3-5"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "MAIN_HEAD_NOT_ELIGIBLE",
+        "tickets": [
+          "1-2-3",
+          "1-4-3",
+          "1-3-4",
+          "1-2-4",
+          "1-2-5",
+          "1-4-2",
+          "1-3-2",
+          "1-3-5"
+        ]
+      },
+      "outcome": {
+        "ticket": "1-2-4",
+        "payout": 1600,
+        "source": "boatrace-official"
+      }
+    },
+    {
+      "raceKey": "20261125-18-7",
+      "date": "20261125",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-25T02:13:00.795Z",
+      "deadlineAt": "2026-11-25T11:23:00+09:00",
+      "baselineTickets": [
+        "3-1-5",
+        "3-2-5",
+        "3-1-6",
+        "1-2-5",
+        "1-2-6",
+        "3-2-1",
+        "3-2-6",
+        "4-1-2",
+        "1-2-3",
+        "1-3-4"
+      ],
+      "candidateTickets": [
+        "3-1-5",
+        "3-2-5",
+        "3-1-6",
+        "1-2-5",
+        "1-2-6",
+        "3-2-1",
+        "3-2-6",
+        "4-1-2",
+        "1-2-3",
+        "1-3-4"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "EVIDENCE_NOT_CAPTURED",
+        "tickets": [
+          "3-1-5",
+          "3-2-5",
+          "3-1-6",
+          "1-2-5",
+          "1-2-6",
+          "3-2-1",
+          "3-2-6",
+          "4-1-2",
+          "1-2-3",
+          "1-3-4"
+        ]
+      },
+      "outcome": {
+        "ticket": "4-1-2",
+        "payout": 2010,
+        "source": "boatrace-official"
+      }
+    },
+    {
+      "raceKey": "20261125-19-1",
+      "date": "20261125",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-25T05:27:17.902Z",
+      "deadlineAt": "2026-11-25T15:21:00+09:00",
+      "baselineTickets": [
+        "3-1-5",
+        "3-2-5",
+        "3-1-6",
+        "1-2-3",
+        "1-2-4",
+        "3-2-1",
+        "3-2-6",
+        "4-1-2",
+        "3-1-2",
+        "1-3-4"
+      ],
+      "candidateTickets": [
+        "3-1-5",
+        "3-2-5",
+        "3-1-6",
+        "1-2-3",
+        "1-2-4",
+        "3-2-1",
+        "3-2-6",
+        "4-1-2",
+        "3-1-2",
+        "1-3-4"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "EVIDENCE_NOT_CAPTURED",
+        "tickets": [
+          "3-1-5",
+          "3-2-5",
+          "3-1-6",
+          "1-2-3",
+          "1-2-4",
+          "3-2-1",
+          "3-2-6",
+          "4-1-2",
+          "3-1-2",
+          "1-3-4"
+        ]
+      },
+      "outcome": {
+        "ticket": "4-5-2",
+        "payout": 4490,
+        "source": "boatrace-official"
+      }
+    },
+    {
+      "raceKey": "20261125-19-2",
+      "date": "20261125",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-25T06:38:37.178Z",
+      "deadlineAt": "2026-11-25T15:46:00+09:00",
+      "baselineTickets": [
+        "2-1-3",
+        "2-4-3",
+        "2-3-4",
+        "1-2-5",
+        "1-2-6",
+        "2-1-4",
+        "2-1-5",
+        "1-2-3",
+        "1-4-3"
+      ],
+      "candidateTickets": [
+        "2-1-3",
+        "2-4-3",
+        "2-3-4",
+        "1-2-5",
+        "1-3-4",
+        "2-1-4",
+        "2-1-5",
+        "1-2-3",
+        "1-4-3"
+      ],
+      "selection": {
+        "changed": true,
+        "reason": "REPLACE_DUPLICATE_SECOND",
+        "tickets": [
+          "2-1-3",
+          "2-4-3",
+          "2-3-4",
+          "1-2-5",
+          "1-3-4",
+          "2-1-4",
+          "2-1-5",
+          "1-2-3",
+          "1-4-3"
+        ],
+        "added": "1-3-4",
+        "removed": "1-2-6",
+        "candidatePriority": 88,
+        "donorPriority": 81,
+        "scenarioId": "canonical:2"
+      },
+      "outcome": {
+        "ticket": "1-2-5",
+        "payout": 810,
+        "source": "boatrace-official"
+      }
+    },
+    {
+      "raceKey": "20261125-19-4",
+      "date": "20261125",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-25T07:31:48.682Z",
+      "deadlineAt": "2026-11-25T16:40:00+09:00",
+      "baselineTickets": [
+        "2-1-3",
+        "2-4-3",
+        "2-3-4",
+        "1-2-5",
+        "1-2-6",
+        "2-1-4",
+        "2-1-5",
+        "6-1-3",
+        "1-4-3",
+        "1-4-6"
+      ],
+      "candidateTickets": [
+        "2-1-3",
+        "2-4-3",
+        "2-3-4",
+        "1-2-5",
+        "1-2-6",
+        "2-1-4",
+        "2-1-5",
+        "6-1-3",
+        "1-4-3",
+        "1-4-6"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "NO_STRICTLY_BETTER_DIVERSIFIER",
+        "tickets": [
+          "2-1-3",
+          "2-4-3",
+          "2-3-4",
+          "1-2-5",
+          "1-2-6",
+          "2-1-4",
+          "2-1-5",
+          "6-1-3",
+          "1-4-3",
+          "1-4-6"
+        ]
+      },
+      "outcome": {
+        "ticket": "2-3-6",
+        "payout": 880,
+        "source": "boatrace-official"
+      }
+    },
+    {
+      "raceKey": "20261125-20-1",
+      "date": "20261125",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-25T05:27:17.911Z",
+      "deadlineAt": "2026-11-25T15:19:00+09:00",
+      "baselineTickets": [
+        "4-1-5",
+        "4-5-6",
+        "4-3-5",
+        "1-2-3",
+        "1-2-4",
+        "4-1-6",
+        "4-1-3",
+        "1-2-5"
+      ],
+      "candidateTickets": [
+        "4-1-5",
+        "4-5-6",
+        "4-3-5",
+        "1-3-4",
+        "1-2-4",
+        "4-1-6",
+        "4-1-3",
+        "1-2-5"
+      ],
+      "selection": {
+        "changed": true,
+        "reason": "REPLACE_DUPLICATE_SECOND",
+        "tickets": [
+          "4-1-5",
+          "4-5-6",
+          "4-3-5",
+          "1-3-4",
+          "1-2-4",
+          "4-1-6",
+          "4-1-3",
+          "1-2-5"
+        ],
+        "added": "1-3-4",
+        "removed": "1-2-3",
+        "candidatePriority": 86,
+        "donorPriority": 71,
+        "scenarioId": "canonical:4"
+      },
+      "outcome": {
+        "ticket": "1-2-5",
+        "payout": 1050,
+        "source": "boatrace-official"
+      }
+    },
+    {
+      "raceKey": "20261125-20-2",
+      "date": "20261125",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-25T06:38:37.209Z",
+      "deadlineAt": "2026-11-25T15:44:00+09:00",
+      "baselineTickets": [
+        "1-2-3",
+        "1-4-3",
+        "1-3-4",
+        "2-1-3",
+        "2-1-4",
+        "1-2-4",
+        "1-2-6",
+        "5-2-1",
+        "1-2-5",
+        "1-3-6"
+      ],
+      "candidateTickets": [
+        "1-2-3",
+        "1-4-3",
+        "1-3-4",
+        "2-1-3",
+        "2-1-4",
+        "1-2-4",
+        "1-2-6",
+        "5-2-1",
+        "1-2-5",
+        "1-3-6"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "MAIN_HEAD_NOT_ELIGIBLE",
+        "tickets": [
+          "1-2-3",
+          "1-4-3",
+          "1-3-4",
+          "2-1-3",
+          "2-1-4",
+          "1-2-4",
+          "1-2-6",
+          "5-2-1",
+          "1-2-5",
+          "1-3-6"
+        ]
+      },
+      "outcome": {
+        "ticket": "5-1-4",
+        "payout": 6710,
+        "source": "boatrace-official"
+      }
+    },
+    {
+      "raceKey": "20261125-20-4",
+      "date": "20261125",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-25T07:31:49.157Z",
+      "deadlineAt": "2026-11-25T16:35:00+09:00",
+      "baselineTickets": [
+        "1-3-2",
+        "1-4-2",
+        "1-2-4",
+        "3-1-2",
+        "1-3-4",
+        "1-3-6",
+        "1-2-6",
+        "1-6-3",
+        "1-6-4"
+      ],
+      "candidateTickets": [
+        "1-3-2",
+        "1-4-2",
+        "1-2-4",
+        "3-1-2",
+        "1-3-4",
+        "1-3-6",
+        "1-2-6",
+        "1-6-3",
+        "1-6-4"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "MAIN_HEAD_NOT_ELIGIBLE",
+        "tickets": [
+          "1-3-2",
+          "1-4-2",
+          "1-2-4",
+          "3-1-2",
+          "1-3-4",
+          "1-3-6",
+          "1-2-6",
+          "1-6-3",
+          "1-6-4"
+        ]
+      },
+      "outcome": {
+        "ticket": "6-1-5",
+        "payout": 4320,
+        "source": "boatrace-official"
+      }
+    },
+    {
+      "raceKey": "20261125-21-1",
+      "date": "20261125",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-24T22:28:49.938Z",
+      "deadlineAt": "2026-11-25T08:43:00+09:00",
+      "baselineTickets": [
+        "1-2-3",
+        "1-4-3",
+        "1-3-4",
+        "1-2-4",
+        "1-2-5",
+        "1-3-2"
+      ],
+      "candidateTickets": [
+        "1-2-3",
+        "1-4-3",
+        "1-3-4",
+        "1-2-4",
+        "1-2-5",
+        "1-3-2"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "MAIN_HEAD_NOT_ELIGIBLE",
+        "tickets": [
+          "1-2-3",
+          "1-4-3",
+          "1-3-4",
+          "1-2-4",
+          "1-2-5",
+          "1-3-2"
+        ]
+      },
+      "outcome": {
+        "ticket": "4-3-6",
+        "payout": 75920,
+        "source": "boatrace-official"
+      }
+    },
+    {
+      "raceKey": "20261125-21-12",
+      "date": "20261125",
+      "period": "forward",
+      "source": "predictions",
+      "selectedAt": "2026-11-25T04:54:50.769Z",
+      "deadlineAt": "2026-11-25T14:23:00+09:00",
+      "baselineTickets": [
+        "2-1-3",
+        "2-4-3",
+        "2-3-4",
+        "1-2-5",
+        "1-2-6",
+        "2-1-4",
+        "2-1-5",
+        "2-1-6",
+        "1-4-3",
+        "3-1-4"
+      ],
+      "candidateTickets": [
+        "2-1-3",
+        "2-4-3",
+        "2-3-4",
+        "1-3-4",
+        "1-2-6",
+        "2-1-4",
+        "2-1-5",
+        "2-1-6",
+        "1-4-3",
+        "3-1-4"
+      ],
+      "selection": {
+        "changed": true,
+        "reason": "REPLACE_DUPLICATE_SECOND",
+        "tickets": [
+          "2-1-3",
+          "2-4-3",
+          "2-3-4",
+          "1-3-4",
+          "1-2-6",
+          "2-1-4",
+          "2-1-5",
+          "2-1-6",
+          "1-4-3",
+          "3-1-4"
+        ],
+        "added": "1-3-4",
+        "removed": "1-2-5",
+        "candidatePriority": 88,
+        "donorPriority": 85,
+        "scenarioId": "canonical:2"
+      },
+      "outcome": {
+        "ticket": "1-3-4",
+        "payout": 1640,
+        "source": "boatrace-official"
+      }
+    },
+    {
+      "raceKey": "20261125-21-4",
+      "date": "20261125",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-25T00:40:08.975Z",
+      "deadlineAt": "2026-11-25T10:01:00+09:00",
+      "baselineTickets": [
+        "1-2-3",
+        "1-4-3",
+        "1-3-4",
+        "1-2-4",
+        "1-2-5",
+        "1-4-2",
+        "1-3-2",
+        "1-3-6"
+      ],
+      "candidateTickets": [
+        "1-2-3",
+        "1-4-3",
+        "1-3-4",
+        "1-2-4",
+        "1-2-5",
+        "1-4-2",
+        "1-3-2",
+        "1-3-6"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "MAIN_HEAD_NOT_ELIGIBLE",
+        "tickets": [
+          "1-2-3",
+          "1-4-3",
+          "1-3-4",
+          "1-2-4",
+          "1-2-5",
+          "1-4-2",
+          "1-3-2",
+          "1-3-6"
+        ]
+      },
+      "outcome": {
+        "ticket": "1-3-6",
+        "payout": 1590,
+        "source": "boatrace-official"
+      }
+    },
+    {
+      "raceKey": "20261125-21-7",
+      "date": "20261125",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-25T02:13:01.309Z",
+      "deadlineAt": "2026-11-25T11:34:00+09:00",
+      "baselineTickets": [
+        "4-1-5",
+        "4-5-6",
+        "4-3-5",
+        "1-2-3",
+        "1-2-4",
+        "4-1-6",
+        "4-1-2",
+        "4-2-1",
+        "4-2-3",
+        "4-2-5"
+      ],
+      "candidateTickets": [
+        "4-1-5",
+        "4-5-6",
+        "4-3-5",
+        "1-2-3",
+        "1-2-4",
+        "4-1-6",
+        "4-1-2",
+        "4-2-1",
+        "4-2-3",
+        "4-2-5"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "NO_STRICTLY_BETTER_DIVERSIFIER",
+        "tickets": [
+          "4-1-5",
+          "4-5-6",
+          "4-3-5",
+          "1-2-3",
+          "1-2-4",
+          "4-1-6",
+          "4-1-2",
+          "4-2-1",
+          "4-2-3",
+          "4-2-5"
+        ]
+      },
+      "outcome": {
+        "ticket": "1-4-6",
+        "payout": 7910,
+        "source": "boatrace-official"
+      }
+    },
+    {
+      "raceKey": "20261125-24-1",
+      "date": "20261125",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-25T05:27:18.092Z",
+      "deadlineAt": "2026-11-25T15:16:00+09:00",
+      "baselineTickets": [
+        "4-1-5",
+        "4-5-6",
+        "4-3-5",
+        "1-2-5",
+        "1-2-6",
+        "4-1-6",
+        "4-1-2",
+        "4-1-3",
+        "2-1-3",
+        "1-2-4"
+      ],
+      "candidateTickets": [
+        "4-1-5",
+        "4-5-6",
+        "4-3-5",
+        "1-2-5",
+        "1-2-6",
+        "4-1-6",
+        "4-1-2",
+        "4-1-3",
+        "2-1-3",
+        "1-2-4"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "EVIDENCE_NOT_CAPTURED",
+        "tickets": [
+          "4-1-5",
+          "4-5-6",
+          "4-3-5",
+          "1-2-5",
+          "1-2-6",
+          "4-1-6",
+          "4-1-2",
+          "4-1-3",
+          "2-1-3",
+          "1-2-4"
+        ]
+      },
+      "outcome": {
+        "ticket": "1-2-3",
+        "payout": 810,
+        "source": "boatrace-official"
+      }
+    },
+    {
+      "raceKey": "20261125-24-2",
+      "date": "20261125",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-25T06:38:37.450Z",
+      "deadlineAt": "2026-11-25T15:50:00+09:00",
+      "baselineTickets": [
+        "1-2-3",
+        "1-4-3",
+        "1-3-4",
+        "1-2-4",
+        "1-2-5",
+        "1-3-5"
+      ],
+      "candidateTickets": [
+        "1-2-3",
+        "1-4-3",
+        "1-3-4",
+        "1-2-4",
+        "1-2-5",
+        "1-3-5"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "MAIN_HEAD_NOT_ELIGIBLE",
+        "tickets": [
+          "1-2-3",
+          "1-4-3",
+          "1-3-4",
+          "1-2-4",
+          "1-2-5",
+          "1-3-5"
+        ]
+      },
+      "outcome": {
+        "ticket": "6-2-1",
+        "payout": 219690,
+        "source": "boatrace-official"
+      }
+    },
+    {
+      "raceKey": "20261125-24-4",
+      "date": "20261125",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-25T07:31:49.149Z",
+      "deadlineAt": "2026-11-25T16:56:00+09:00",
+      "baselineTickets": [
+        "1-2-3",
+        "1-4-3",
+        "1-3-4",
+        "1-2-4",
+        "1-2-5",
+        "1-3-2"
+      ],
+      "candidateTickets": [
+        "1-2-3",
+        "1-4-3",
+        "1-3-4",
+        "1-2-4",
+        "1-2-5",
+        "1-3-2"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "MAIN_HEAD_NOT_ELIGIBLE",
+        "tickets": [
+          "1-2-3",
+          "1-4-3",
+          "1-3-4",
+          "1-2-4",
+          "1-2-5",
+          "1-3-2"
+        ]
+      },
+      "outcome": {
+        "ticket": "1-3-4",
+        "payout": 600,
+        "source": "boatrace-official"
+      }
+    },
+    {
+      "raceKey": "20261126-03-1",
+      "date": "20261126",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-25T20:20:51.610Z",
+      "deadlineAt": "2026-11-26T10:59:00+09:00",
+      "baselineTickets": [
+        "4-1-5",
+        "4-5-6",
+        "4-3-5",
+        "1-2-3",
+        "1-2-4",
+        "4-1-6",
+        "4-1-2",
+        "4-2-1",
+        "4-2-3",
+        "4-2-5"
+      ],
+      "candidateTickets": [
+        "4-1-5",
+        "4-5-6",
+        "4-3-5",
+        "1-2-3",
+        "1-2-4",
+        "4-1-6",
+        "4-1-2",
+        "4-2-1",
+        "4-2-3",
+        "4-2-5"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "NO_STRICTLY_BETTER_DIVERSIFIER",
+        "tickets": [
+          "4-1-5",
+          "4-5-6",
+          "4-3-5",
+          "1-2-3",
+          "1-2-4",
+          "4-1-6",
+          "4-1-2",
+          "4-2-1",
+          "4-2-3",
+          "4-2-5"
+        ]
+      },
+      "outcome": {
+        "ticket": "2-1-4",
+        "payout": 3350,
+        "source": "boatrace-official"
+      }
+    },
+    {
+      "raceKey": "20261126-03-12",
+      "date": "20261126",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-26T06:59:58.703Z",
+      "deadlineAt": "2026-11-26T16:00:00+09:00",
+      "baselineTickets": [
+        "1-2-3",
+        "1-4-3",
+        "1-3-4",
+        "2-1-3",
+        "2-1-4",
+        "1-2-4",
+        "1-2-5",
+        "6-2-3",
+        "1-2-6",
+        "1-3-5"
+      ],
+      "candidateTickets": [
+        "1-2-3",
+        "1-4-3",
+        "1-3-4",
+        "2-1-3",
+        "2-1-4",
+        "1-2-4",
+        "1-2-5",
+        "6-2-3",
+        "1-2-6",
+        "1-3-5"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "MAIN_HEAD_NOT_ELIGIBLE",
+        "tickets": [
+          "1-2-3",
+          "1-4-3",
+          "1-3-4",
+          "2-1-3",
+          "2-1-4",
+          "1-2-4",
+          "1-2-5",
+          "6-2-3",
+          "1-2-6",
+          "1-3-5"
+        ]
+      },
+      "outcome": {
+        "ticket": "1-5-4",
+        "payout": 5650,
+        "source": "boatrace-official"
+      }
+    },
+    {
+      "raceKey": "20261126-03-3",
+      "date": "20261126",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-26T02:27:35.847Z",
+      "deadlineAt": "2026-11-26T11:53:00+09:00",
+      "baselineTickets": [
+        "4-1-5",
+        "4-5-6",
+        "4-3-5",
+        "1-2-3",
+        "1-2-4",
+        "4-1-6",
+        "4-1-2",
+        "4-2-1",
+        "4-2-3",
+        "4-2-5"
+      ],
+      "candidateTickets": [
+        "4-1-5",
+        "4-5-6",
+        "4-3-5",
+        "1-2-3",
+        "1-2-4",
+        "4-1-6",
+        "4-1-2",
+        "4-2-1",
+        "4-2-3",
+        "4-2-5"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "NO_STRICTLY_BETTER_DIVERSIFIER",
+        "tickets": [
+          "4-1-5",
+          "4-5-6",
+          "4-3-5",
+          "1-2-3",
+          "1-2-4",
+          "4-1-6",
+          "4-1-2",
+          "4-2-1",
+          "4-2-3",
+          "4-2-5"
+        ]
+      },
+      "outcome": {
+        "ticket": "4-5-2",
+        "payout": 5080,
+        "source": "boatrace-official"
+      }
+    },
+    {
+      "raceKey": "20261126-03-4",
+      "date": "20261126",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-26T03:16:24.579Z",
+      "deadlineAt": "2026-11-26T12:17:00+09:00",
+      "baselineTickets": [
+        "2-1-3",
+        "2-4-3",
+        "2-3-4",
+        "1-2-3",
+        "1-2-4",
+        "2-1-4",
+        "2-1-5",
+        "5-1-3"
+      ],
+      "candidateTickets": [
+        "2-1-3",
+        "2-4-3",
+        "2-3-4",
+        "1-2-3",
+        "1-2-4",
+        "2-1-4",
+        "2-1-5",
+        "5-1-3"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "NO_STRICTLY_BETTER_DIVERSIFIER",
+        "tickets": [
+          "2-1-3",
+          "2-4-3",
+          "2-3-4",
+          "1-2-3",
+          "1-2-4",
+          "2-1-4",
+          "2-1-5",
+          "5-1-3"
+        ]
+      },
+      "outcome": {
+        "ticket": "2-1-3",
+        "payout": 1920,
+        "source": "boatrace-official"
+      }
+    },
+    {
+      "raceKey": "20261126-03-7",
+      "date": "20261126",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-26T04:24:31.702Z",
+      "deadlineAt": "2026-11-26T13:36:00+09:00",
+      "baselineTickets": [
+        "2-1-3",
+        "2-4-3",
+        "2-3-4",
+        "1-2-3",
+        "1-2-4",
+        "2-1-4",
+        "2-1-5",
+        "1-4-3",
+        "3-1-4"
+      ],
+      "candidateTickets": [
+        "2-1-3",
+        "2-4-3",
+        "2-3-4",
+        "1-2-3",
+        "1-2-4",
+        "2-1-4",
+        "2-1-5",
+        "1-4-3",
+        "3-1-4"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "NO_STRICTLY_BETTER_DIVERSIFIER",
+        "tickets": [
+          "2-1-3",
+          "2-4-3",
+          "2-3-4",
+          "1-2-3",
+          "1-2-4",
+          "2-1-4",
+          "2-1-5",
+          "1-4-3",
+          "3-1-4"
+        ]
+      },
+      "outcome": {
+        "ticket": "1-3-4",
+        "payout": 1230,
+        "source": "boatrace-official"
+      }
+    },
+    {
+      "raceKey": "20261126-03-9",
+      "date": "20261126",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-26T05:13:13.754Z",
+      "deadlineAt": "2026-11-26T14:30:00+09:00",
+      "baselineTickets": [
+        "3-1-5",
+        "3-2-5",
+        "3-1-6",
+        "1-2-3",
+        "1-2-4",
+        "3-2-1",
+        "3-2-6",
+        "3-1-4",
+        "3-4-1",
+        "1-3-4"
+      ],
+      "candidateTickets": [
+        "3-1-5",
+        "3-2-5",
+        "3-1-6",
+        "1-2-3",
+        "1-2-4",
+        "3-2-1",
+        "3-2-6",
+        "3-1-4",
+        "3-4-1",
+        "1-3-4"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "EVIDENCE_NOT_CAPTURED",
+        "tickets": [
+          "3-1-5",
+          "3-2-5",
+          "3-1-6",
+          "1-2-3",
+          "1-2-4",
+          "3-2-1",
+          "3-2-6",
+          "3-1-4",
+          "3-4-1",
+          "1-3-4"
+        ]
+      },
+      "outcome": {
+        "ticket": "4-1-5",
+        "payout": 5560,
+        "source": "boatrace-official"
+      }
+    },
+    {
+      "raceKey": "20261126-05-1",
+      "date": "20261126",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-25T20:20:51.647Z",
+      "deadlineAt": "2026-11-26T10:33:00+09:00",
+      "baselineTickets": [
+        "1-2-3",
+        "1-4-3",
+        "1-3-4",
+        "2-1-3",
+        "2-1-4",
+        "1-2-4",
+        "1-2-5",
+        "1-2-6"
+      ],
+      "candidateTickets": [
+        "1-2-3",
+        "1-4-3",
+        "1-3-4",
+        "2-1-3",
+        "2-1-4",
+        "1-2-4",
+        "1-2-5",
+        "1-2-6"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "MAIN_HEAD_NOT_ELIGIBLE",
+        "tickets": [
+          "1-2-3",
+          "1-4-3",
+          "1-3-4",
+          "2-1-3",
+          "2-1-4",
+          "1-2-4",
+          "1-2-5",
+          "1-2-6"
+        ]
+      },
+      "outcome": {
+        "ticket": "4-3-6",
+        "payout": 77950,
+        "source": "boatrace-official"
+      }
+    },
+    {
+      "raceKey": "20261126-05-3",
+      "date": "20261126",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-26T02:27:36.281Z",
+      "deadlineAt": "2026-11-26T11:29:00+09:00",
+      "baselineTickets": [
+        "3-1-5",
+        "3-2-5",
+        "3-1-6",
+        "1-2-3",
+        "1-2-4",
+        "3-2-1",
+        "3-2-6",
+        "4-1-2",
+        "1-2-5",
+        "1-3-4"
+      ],
+      "candidateTickets": [
+        "3-1-5",
+        "3-2-5",
+        "3-1-6",
+        "1-2-3",
+        "1-2-4",
+        "3-2-1",
+        "3-2-6",
+        "4-1-2",
+        "1-2-5",
+        "1-3-4"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "EVIDENCE_NOT_CAPTURED",
+        "tickets": [
+          "3-1-5",
+          "3-2-5",
+          "3-1-6",
+          "1-2-3",
+          "1-2-4",
+          "3-2-1",
+          "3-2-6",
+          "4-1-2",
+          "1-2-5",
+          "1-3-4"
+        ]
+      },
+      "outcome": {
+        "ticket": "1-3-4",
+        "payout": 940,
+        "source": "boatrace-official"
+      }
+    },
+    {
+      "raceKey": "20261126-05-5",
+      "date": "20261126",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-26T03:16:24.595Z",
+      "deadlineAt": "2026-11-26T12:26:00+09:00",
+      "baselineTickets": [
+        "2-1-3",
+        "2-5-3",
+        "2-3-5",
+        "1-2-3",
+        "1-5-3",
+        "2-1-5",
+        "2-1-4"
+      ],
+      "candidateTickets": [
+        "2-1-3",
+        "2-5-3",
+        "2-3-5",
+        "1-2-3",
+        "1-5-3",
+        "2-1-5",
+        "2-1-4"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "NO_STRICTLY_BETTER_DIVERSIFIER",
+        "tickets": [
+          "2-1-3",
+          "2-5-3",
+          "2-3-5",
+          "1-2-3",
+          "1-5-3",
+          "2-1-5",
+          "2-1-4"
+        ]
+      },
+      "outcome": {
+        "ticket": "1-3-6",
+        "payout": 4040,
+        "source": "boatrace-official"
+      }
+    },
+    {
+      "raceKey": "20261126-05-8",
+      "date": "20261126",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-26T04:24:31.183Z",
+      "deadlineAt": "2026-11-26T13:48:00+09:00",
+      "baselineTickets": [
+        "4-3-5",
+        "4-1-5",
+        "4-5-6",
+        "3-1-5",
+        "3-1-6",
+        "4-3-1",
+        "4-3-6",
+        "4-1-3",
+        "4-3-2",
+        "1-2-4"
+      ],
+      "candidateTickets": [
+        "4-3-5",
+        "4-1-5",
+        "4-5-6",
+        "3-1-5",
+        "3-1-6",
+        "4-3-1",
+        "4-3-6",
+        "4-1-3",
+        "4-3-2",
+        "1-2-4"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "EVIDENCE_NOT_CAPTURED",
+        "tickets": [
+          "4-3-5",
+          "4-1-5",
+          "4-5-6",
+          "3-1-5",
+          "3-1-6",
+          "4-3-1",
+          "4-3-6",
+          "4-1-3",
+          "4-3-2",
+          "1-2-4"
+        ]
+      },
+      "outcome": {
+        "ticket": "6-1-3",
+        "payout": 2600,
+        "source": "boatrace-official"
+      }
+    },
+    {
+      "raceKey": "20261126-05-9",
+      "date": "20261126",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-26T05:13:14.092Z",
+      "deadlineAt": "2026-11-26T14:16:00+09:00",
+      "baselineTickets": [
+        "2-1-3",
+        "2-4-3",
+        "2-3-4",
+        "1-2-3",
+        "1-2-4",
+        "2-1-4",
+        "2-1-5",
+        "1-4-3",
+        "3-1-4",
+        "3-1-5"
+      ],
+      "candidateTickets": [
+        "2-1-3",
+        "2-4-3",
+        "2-3-4",
+        "1-2-3",
+        "1-2-4",
+        "2-1-4",
+        "2-1-5",
+        "1-4-3",
+        "3-1-4",
+        "3-1-5"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "NO_STRICTLY_BETTER_DIVERSIFIER",
+        "tickets": [
+          "2-1-3",
+          "2-4-3",
+          "2-3-4",
+          "1-2-3",
+          "1-2-4",
+          "2-1-4",
+          "2-1-5",
+          "1-4-3",
+          "3-1-4",
+          "3-1-5"
+        ]
+      },
+      "outcome": {
+        "ticket": "1-2-4",
+        "payout": 860,
+        "source": "boatrace-official"
+      }
+    },
+    {
+      "raceKey": "20261126-08-1",
+      "date": "20261126",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-25T20:20:51.634Z",
+      "deadlineAt": "2026-11-26T10:27:00+09:00",
+      "baselineTickets": [
+        "2-1-3",
+        "2-4-3",
+        "2-3-4",
+        "1-2-3",
+        "1-2-4",
+        "2-1-4",
+        "2-1-6",
+        "3-1-4",
+        "3-1-5",
+        "3-1-6"
+      ],
+      "candidateTickets": [
+        "2-1-3",
+        "2-4-3",
+        "2-3-4",
+        "1-2-3",
+        "1-2-4",
+        "2-1-4",
+        "2-1-6",
+        "3-1-4",
+        "3-1-5",
+        "3-1-6"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "NO_STRICTLY_BETTER_DIVERSIFIER",
+        "tickets": [
+          "2-1-3",
+          "2-4-3",
+          "2-3-4",
+          "1-2-3",
+          "1-2-4",
+          "2-1-4",
+          "2-1-6",
+          "3-1-4",
+          "3-1-5",
+          "3-1-6"
+        ]
+      },
+      "outcome": {
+        "ticket": "1-4-2",
+        "payout": 9120,
+        "source": "boatrace-official"
+      }
+    },
+    {
+      "raceKey": "20261126-08-12",
+      "date": "20261126",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-26T06:59:58.672Z",
+      "deadlineAt": "2026-11-26T16:10:00+09:00",
+      "baselineTickets": [
+        "1-2-3",
+        "1-4-3",
+        "1-3-4",
+        "1-2-4",
+        "1-2-5",
+        "1-3-2"
+      ],
+      "candidateTickets": [
+        "1-2-3",
+        "1-4-3",
+        "1-3-4",
+        "1-2-4",
+        "1-2-5",
+        "1-3-2"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "MAIN_HEAD_NOT_ELIGIBLE",
+        "tickets": [
+          "1-2-3",
+          "1-4-3",
+          "1-3-4",
+          "1-2-4",
+          "1-2-5",
+          "1-3-2"
+        ]
+      },
+      "outcome": {
+        "ticket": "1-4-6",
+        "payout": 2890,
+        "source": "boatrace-official"
+      }
+    },
+    {
+      "raceKey": "20261126-08-4",
+      "date": "20261126",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-26T02:27:35.973Z",
+      "deadlineAt": "2026-11-26T11:48:00+09:00",
+      "baselineTickets": [
+        "3-1-5",
+        "3-2-5",
+        "3-1-6",
+        "1-2-3",
+        "1-2-4",
+        "3-2-1",
+        "3-2-6",
+        "4-1-2",
+        "6-1-2",
+        "1-3-4"
+      ],
+      "candidateTickets": [
+        "3-1-5",
+        "3-2-5",
+        "3-1-6",
+        "1-2-3",
+        "1-2-4",
+        "3-2-1",
+        "3-2-6",
+        "4-1-2",
+        "6-1-2",
+        "1-3-4"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "EVIDENCE_NOT_CAPTURED",
+        "tickets": [
+          "3-1-5",
+          "3-2-5",
+          "3-1-6",
+          "1-2-3",
+          "1-2-4",
+          "3-2-1",
+          "3-2-6",
+          "4-1-2",
+          "6-1-2",
+          "1-3-4"
+        ]
+      },
+      "outcome": {
+        "ticket": "3-1-6",
+        "payout": 4360,
+        "source": "boatrace-official"
+      }
+    },
+    {
+      "raceKey": "20261126-08-6",
+      "date": "20261126",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-26T03:16:24.289Z",
+      "deadlineAt": "2026-11-26T12:43:00+09:00",
+      "baselineTickets": [
+        "2-1-3",
+        "2-4-3",
+        "2-3-4",
+        "1-2-5",
+        "1-2-6",
+        "2-1-4",
+        "2-1-6",
+        "5-1-3",
+        "1-2-3",
+        "1-3-4"
+      ],
+      "candidateTickets": [
+        "2-1-3",
+        "2-4-3",
+        "2-3-4",
+        "1-2-5",
+        "1-2-6",
+        "2-1-4",
+        "2-1-6",
+        "5-1-3",
+        "1-2-3",
+        "1-3-4"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "NO_STRICTLY_BETTER_DIVERSIFIER",
+        "tickets": [
+          "2-1-3",
+          "2-4-3",
+          "2-3-4",
+          "1-2-5",
+          "1-2-6",
+          "2-1-4",
+          "2-1-6",
+          "5-1-3",
+          "1-2-3",
+          "1-3-4"
+        ]
+      },
+      "outcome": {
+        "ticket": "2-5-3",
+        "payout": 9690,
+        "source": "boatrace-official"
+      }
+    },
+    {
+      "raceKey": "20261126-08-8",
+      "date": "20261126",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-26T04:24:31.780Z",
+      "deadlineAt": "2026-11-26T13:44:00+09:00",
+      "baselineTickets": [
+        "2-1-3",
+        "2-4-3",
+        "2-3-4",
+        "1-2-5",
+        "1-2-6",
+        "2-1-4",
+        "2-1-5",
+        "5-1-3",
+        "3-1-2"
+      ],
+      "candidateTickets": [
+        "2-1-3",
+        "2-4-3",
+        "2-3-4",
+        "1-2-5",
+        "1-4-5",
+        "2-1-4",
+        "2-1-5",
+        "5-1-3",
+        "3-1-2"
+      ],
+      "selection": {
+        "changed": true,
+        "reason": "REPLACE_DUPLICATE_SECOND",
+        "tickets": [
+          "2-1-3",
+          "2-4-3",
+          "2-3-4",
+          "1-2-5",
+          "1-4-5",
+          "2-1-4",
+          "2-1-5",
+          "5-1-3",
+          "3-1-2"
+        ],
+        "added": "1-4-5",
+        "removed": "1-2-6",
+        "candidatePriority": 99,
+        "donorPriority": 95,
+        "scenarioId": "canonical:2"
+      },
+      "outcome": {
+        "ticket": "1-3-2",
+        "payout": 940,
+        "source": "boatrace-official"
+      }
+    },
+    {
+      "raceKey": "20261126-08-9",
+      "date": "20261126",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-26T05:13:14.116Z",
+      "deadlineAt": "2026-11-26T14:19:00+09:00",
+      "baselineTickets": [
+        "3-1-5",
+        "3-2-5",
+        "3-1-6",
+        "1-2-3",
+        "1-2-4",
+        "3-2-1",
+        "3-2-6",
+        "4-1-2",
+        "1-3-4"
+      ],
+      "candidateTickets": [
+        "3-1-5",
+        "3-2-5",
+        "3-1-6",
+        "1-2-3",
+        "1-2-4",
+        "3-2-1",
+        "3-2-6",
+        "4-1-2",
+        "1-3-4"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "EVIDENCE_NOT_CAPTURED",
+        "tickets": [
+          "3-1-5",
+          "3-2-5",
+          "3-1-6",
+          "1-2-3",
+          "1-2-4",
+          "3-2-1",
+          "3-2-6",
+          "4-1-2",
+          "1-3-4"
+        ]
+      },
+      "outcome": {
+        "ticket": "1-4-6",
+        "payout": 4120,
+        "source": "boatrace-official"
+      }
+    },
+    {
+      "raceKey": "20261126-10-1",
+      "date": "20261126",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-25T20:20:52.100Z",
+      "deadlineAt": "2026-11-26T08:51:00+09:00",
+      "baselineTickets": [
+        "4-1-5",
+        "4-5-6",
+        "4-3-5",
+        "1-2-5",
+        "1-2-6",
+        "4-1-6",
+        "4-1-3",
+        "4-1-2",
+        "4-2-1",
+        "1-2-4"
+      ],
+      "candidateTickets": [
+        "4-1-5",
+        "4-5-6",
+        "4-3-5",
+        "1-2-5",
+        "1-2-6",
+        "4-1-6",
+        "4-1-3",
+        "4-1-2",
+        "4-2-1",
+        "1-2-4"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "EVIDENCE_NOT_CAPTURED",
+        "tickets": [
+          "4-1-5",
+          "4-5-6",
+          "4-3-5",
+          "1-2-5",
+          "1-2-6",
+          "4-1-6",
+          "4-1-3",
+          "4-1-2",
+          "4-2-1",
+          "1-2-4"
+        ]
+      },
+      "outcome": {
+        "ticket": "1-4-6",
+        "payout": 1890,
+        "source": "boatrace-official"
+      }
+    },
+    {
+      "raceKey": "20261126-10-11",
+      "date": "20261126",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-26T04:24:31.829Z",
+      "deadlineAt": "2026-11-26T13:52:00+09:00",
+      "baselineTickets": [
+        "3-1-5",
+        "3-2-5",
+        "3-1-6",
+        "1-2-5",
+        "1-2-6",
+        "3-2-1",
+        "3-2-6",
+        "1-2-3",
+        "1-2-4",
+        "1-3-4"
+      ],
+      "candidateTickets": [
+        "3-1-5",
+        "3-2-5",
+        "3-1-6",
+        "1-2-5",
+        "1-2-6",
+        "3-2-1",
+        "3-2-6",
+        "1-2-3",
+        "1-2-4",
+        "1-3-4"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "EVIDENCE_NOT_CAPTURED",
+        "tickets": [
+          "3-1-5",
+          "3-2-5",
+          "3-1-6",
+          "1-2-5",
+          "1-2-6",
+          "3-2-1",
+          "3-2-6",
+          "1-2-3",
+          "1-2-4",
+          "1-3-4"
+        ]
+      },
+      "outcome": {
+        "ticket": "1-3-2",
+        "payout": 710,
+        "source": "boatrace-official"
+      }
+    },
+    {
+      "raceKey": "20261126-10-12",
+      "date": "20261126",
+      "period": "forward",
+      "source": "predictions",
+      "selectedAt": "2026-11-26T05:13:14.601Z",
+      "deadlineAt": "2026-11-26T14:28:00+09:00",
+      "baselineTickets": [
+        "4-3-5",
+        "4-1-5",
+        "4-5-6",
+        "3-1-5",
+        "3-1-6",
+        "4-3-1",
+        "4-3-6",
+        "4-1-3",
+        "4-3-2",
+        "1-2-4"
+      ],
+      "candidateTickets": [
+        "4-3-5",
+        "4-1-5",
+        "4-5-6",
+        "3-1-5",
+        "3-1-6",
+        "4-3-1",
+        "4-3-6",
+        "4-1-3",
+        "4-3-2",
+        "1-2-4"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "EVIDENCE_NOT_CAPTURED",
+        "tickets": [
+          "4-3-5",
+          "4-1-5",
+          "4-5-6",
+          "3-1-5",
+          "3-1-6",
+          "4-3-1",
+          "4-3-6",
+          "4-1-3",
+          "4-3-2",
+          "1-2-4"
+        ]
+      },
+      "outcome": {
+        "ticket": "1-2-3",
+        "payout": 1160,
+        "source": "boatrace-official"
+      }
+    },
+    {
+      "raceKey": "20261126-10-7",
+      "date": "20261126",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-26T02:27:36.660Z",
+      "deadlineAt": "2026-11-26T11:40:00+09:00",
+      "baselineTickets": [
+        "4-1-5",
+        "4-5-6",
+        "4-3-5",
+        "1-2-3",
+        "1-2-4",
+        "4-1-6",
+        "4-1-2",
+        "2-1-3",
+        "4-6-1",
+        "4-6-2"
+      ],
+      "candidateTickets": [
+        "4-1-5",
+        "4-5-6",
+        "4-3-5",
+        "1-2-3",
+        "1-2-4",
+        "4-1-6",
+        "4-1-2",
+        "2-1-3",
+        "4-6-1",
+        "4-6-2"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "NO_STRICTLY_BETTER_DIVERSIFIER",
+        "tickets": [
+          "4-1-5",
+          "4-5-6",
+          "4-3-5",
+          "1-2-3",
+          "1-2-4",
+          "4-1-6",
+          "4-1-2",
+          "2-1-3",
+          "4-6-1",
+          "4-6-2"
+        ]
+      },
+      "outcome": {
+        "ticket": "1-2-4",
+        "payout": 820,
+        "source": "boatrace-official"
+      }
+    },
+    {
+      "raceKey": "20261126-10-9",
+      "date": "20261126",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-26T03:16:24.788Z",
+      "deadlineAt": "2026-11-26T12:46:00+09:00",
+      "baselineTickets": [
+        "1-2-3",
+        "1-4-3",
+        "1-3-4",
+        "2-1-5",
+        "1-2-4",
+        "1-2-6",
+        "1-3-6"
+      ],
+      "candidateTickets": [
+        "1-2-3",
+        "1-4-3",
+        "1-3-4",
+        "2-1-5",
+        "1-2-4",
+        "1-2-6",
+        "1-3-6"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "MAIN_HEAD_NOT_ELIGIBLE",
+        "tickets": [
+          "1-2-3",
+          "1-4-3",
+          "1-3-4",
+          "2-1-5",
+          "1-2-4",
+          "1-2-6",
+          "1-3-6"
+        ]
+      },
+      "outcome": {
+        "ticket": "1-2-5",
+        "payout": 4050,
+        "source": "boatrace-official"
+      }
+    },
+    {
+      "raceKey": "20261126-11-1",
+      "date": "20261126",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-25T20:20:52.129Z",
+      "deadlineAt": "2026-11-26T10:24:00+09:00",
+      "baselineTickets": [
+        "2-1-3",
+        "2-4-3",
+        "2-3-4",
+        "1-2-5",
+        "1-2-3",
+        "2-1-4",
+        "2-1-5",
+        "1-4-3"
+      ],
+      "candidateTickets": [
+        "2-1-3",
+        "2-4-3",
+        "2-3-4",
+        "1-2-5",
+        "1-2-3",
+        "2-1-4",
+        "2-1-5",
+        "1-4-3"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "NO_STRICTLY_BETTER_DIVERSIFIER",
+        "tickets": [
+          "2-1-3",
+          "2-4-3",
+          "2-3-4",
+          "1-2-5",
+          "1-2-3",
+          "2-1-4",
+          "2-1-5",
+          "1-4-3"
+        ]
+      },
+      "outcome": {
+        "ticket": "2-5-1",
+        "payout": 5620,
+        "source": "boatrace-official"
+      }
+    },
+    {
+      "raceKey": "20261126-11-10",
+      "date": "20261126",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-26T05:13:14.654Z",
+      "deadlineAt": "2026-11-26T14:40:00+09:00",
+      "baselineTickets": [
+        "3-1-5",
+        "3-2-5",
+        "3-1-6",
+        "1-2-3",
+        "1-2-4",
+        "3-2-1",
+        "3-2-6",
+        "3-6-1",
+        "3-6-2",
+        "1-3-4"
+      ],
+      "candidateTickets": [
+        "3-1-5",
+        "3-2-5",
+        "3-1-6",
+        "1-2-3",
+        "1-2-4",
+        "3-2-1",
+        "3-2-6",
+        "3-6-1",
+        "3-6-2",
+        "1-3-4"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "EVIDENCE_NOT_CAPTURED",
+        "tickets": [
+          "3-1-5",
+          "3-2-5",
+          "3-1-6",
+          "1-2-3",
+          "1-2-4",
+          "3-2-1",
+          "3-2-6",
+          "3-6-1",
+          "3-6-2",
+          "1-3-4"
+        ]
+      },
+      "outcome": {
+        "ticket": "1-4-6",
+        "payout": 650,
+        "source": "boatrace-official"
+      }
+    },
+    {
+      "raceKey": "20261126-11-4",
+      "date": "20261126",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-26T02:27:36.913Z",
+      "deadlineAt": "2026-11-26T11:43:00+09:00",
+      "baselineTickets": [
+        "2-1-3",
+        "2-4-3",
+        "2-3-4",
+        "1-2-5",
+        "1-2-6",
+        "2-1-4",
+        "2-1-6",
+        "1-2-3",
+        "2-6-3",
+        "2-6-4"
+      ],
+      "candidateTickets": [
+        "2-1-3",
+        "2-4-3",
+        "2-3-4",
+        "1-2-5",
+        "1-2-6",
+        "2-1-4",
+        "2-1-6",
+        "1-2-3",
+        "2-6-3",
+        "2-6-4"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "NO_STRICTLY_BETTER_DIVERSIFIER",
+        "tickets": [
+          "2-1-3",
+          "2-4-3",
+          "2-3-4",
+          "1-2-5",
+          "1-2-6",
+          "2-1-4",
+          "2-1-6",
+          "1-2-3",
+          "2-6-3",
+          "2-6-4"
+        ]
+      },
+      "outcome": {
+        "ticket": "5-4-6",
+        "payout": 4260,
+        "source": "boatrace-official"
+      }
+    },
+    {
+      "raceKey": "20261126-11-5",
+      "date": "20261126",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-26T03:16:25.339Z",
+      "deadlineAt": "2026-11-26T12:24:00+09:00",
+      "baselineTickets": [
+        "2-1-3",
+        "2-4-3",
+        "2-3-4",
+        "1-2-3",
+        "1-2-6",
+        "2-1-4",
+        "2-1-6",
+        "1-4-3",
+        "1-4-6",
+        "3-1-6"
+      ],
+      "candidateTickets": [
+        "2-1-3",
+        "2-4-3",
+        "2-3-4",
+        "1-2-3",
+        "1-2-6",
+        "2-1-4",
+        "2-1-6",
+        "1-4-3",
+        "1-4-6",
+        "3-1-6"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "NO_STRICTLY_BETTER_DIVERSIFIER",
+        "tickets": [
+          "2-1-3",
+          "2-4-3",
+          "2-3-4",
+          "1-2-3",
+          "1-2-6",
+          "2-1-4",
+          "2-1-6",
+          "1-4-3",
+          "1-4-6",
+          "3-1-6"
+        ]
+      },
+      "outcome": {
+        "ticket": "1-3-6",
+        "payout": 2850,
+        "source": "boatrace-official"
+      }
+    },
+    {
+      "raceKey": "20261126-11-8",
+      "date": "20261126",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-26T04:24:32.353Z",
+      "deadlineAt": "2026-11-26T13:40:00+09:00",
+      "baselineTickets": [
+        "4-1-5",
+        "4-5-6",
+        "4-3-5",
+        "1-2-3",
+        "1-2-4",
+        "4-1-6",
+        "4-1-3",
+        "1-5-2",
+        "4-2-1",
+        "4-2-3"
+      ],
+      "candidateTickets": [
+        "4-1-5",
+        "4-5-6",
+        "4-3-5",
+        "1-2-3",
+        "1-2-4",
+        "4-1-6",
+        "4-1-3",
+        "1-5-2",
+        "4-2-1",
+        "4-2-3"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "NO_STRICTLY_BETTER_DIVERSIFIER",
+        "tickets": [
+          "4-1-5",
+          "4-5-6",
+          "4-3-5",
+          "1-2-3",
+          "1-2-4",
+          "4-1-6",
+          "4-1-3",
+          "1-5-2",
+          "4-2-1",
+          "4-2-3"
+        ]
+      },
+      "outcome": {
+        "ticket": "4-1-2",
+        "payout": 17720,
+        "source": "boatrace-official"
+      }
+    },
+    {
+      "raceKey": "20261126-12-1",
+      "date": "20261126",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-26T05:13:14.635Z",
+      "deadlineAt": "2026-11-26T15:17:00+09:00",
+      "baselineTickets": [
+        "3-1-5",
+        "3-2-5",
+        "3-1-6",
+        "1-2-5",
+        "1-2-6",
+        "3-2-1",
+        "3-2-6",
+        "1-2-3",
+        "1-2-4",
+        "1-3-4"
+      ],
+      "candidateTickets": [
+        "3-1-5",
+        "3-2-5",
+        "3-1-6",
+        "1-2-5",
+        "1-2-6",
+        "3-2-1",
+        "3-2-6",
+        "1-2-3",
+        "1-2-4",
+        "1-3-4"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "EVIDENCE_NOT_CAPTURED",
+        "tickets": [
+          "3-1-5",
+          "3-2-5",
+          "3-1-6",
+          "1-2-5",
+          "1-2-6",
+          "3-2-1",
+          "3-2-6",
+          "1-2-3",
+          "1-2-4",
+          "1-3-4"
+        ]
+      },
+      "outcome": {
+        "ticket": "1-2-3",
+        "payout": 530,
+        "source": "boatrace-official"
+      }
+    },
+    {
+      "raceKey": "20261126-12-3",
+      "date": "20261126",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-26T06:59:58.759Z",
+      "deadlineAt": "2026-11-26T16:19:00+09:00",
+      "baselineTickets": [
+        "2-1-3",
+        "2-4-3",
+        "2-3-4",
+        "1-2-3",
+        "1-2-4",
+        "2-1-4",
+        "2-1-5",
+        "1-4-3"
+      ],
+      "candidateTickets": [
+        "2-1-3",
+        "2-4-3",
+        "2-3-4",
+        "1-2-3",
+        "1-2-4",
+        "2-1-4",
+        "2-1-5",
+        "1-4-3"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "NO_STRICTLY_BETTER_DIVERSIFIER",
+        "tickets": [
+          "2-1-3",
+          "2-4-3",
+          "2-3-4",
+          "1-2-3",
+          "1-2-4",
+          "2-1-4",
+          "2-1-5",
+          "1-4-3"
+        ]
+      },
+      "outcome": {
+        "ticket": "1-3-2",
+        "payout": 5190,
+        "source": "boatrace-official"
+      }
+    },
+    {
+      "raceKey": "20261126-12-4",
+      "date": "20261126",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-26T07:39:52.366Z",
+      "deadlineAt": "2026-11-26T16:48:00+09:00",
+      "baselineTickets": [
+        "1-2-3",
+        "1-4-3",
+        "1-3-4",
+        "1-2-4",
+        "1-2-5",
+        "1-3-2"
+      ],
+      "candidateTickets": [
+        "1-2-3",
+        "1-4-3",
+        "1-3-4",
+        "1-2-4",
+        "1-2-5",
+        "1-3-2"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "MAIN_HEAD_NOT_ELIGIBLE",
+        "tickets": [
+          "1-2-3",
+          "1-4-3",
+          "1-3-4",
+          "1-2-4",
+          "1-2-5",
+          "1-3-2"
+        ]
+      },
+      "outcome": {
+        "ticket": "1-3-5",
+        "payout": 1030,
+        "source": "boatrace-official"
+      }
+    },
+    {
+      "raceKey": "20261126-15-1",
+      "date": "20261126",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-26T05:13:15.131Z",
+      "deadlineAt": "2026-11-26T15:23:00+09:00",
+      "baselineTickets": [
+        "3-1-5",
+        "3-2-5",
+        "3-1-6",
+        "1-2-3",
+        "1-2-4",
+        "3-2-1",
+        "3-2-6",
+        "1-3-4"
+      ],
+      "candidateTickets": [
+        "3-1-5",
+        "3-2-5",
+        "3-1-6",
+        "1-2-3",
+        "1-2-4",
+        "3-2-1",
+        "3-2-6",
+        "1-3-4"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "EVIDENCE_NOT_CAPTURED",
+        "tickets": [
+          "3-1-5",
+          "3-2-5",
+          "3-1-6",
+          "1-2-3",
+          "1-2-4",
+          "3-2-1",
+          "3-2-6",
+          "1-3-4"
+        ]
+      },
+      "outcome": {
+        "ticket": "4-2-3",
+        "payout": 4460,
+        "source": "boatrace-official"
+      }
+    },
+    {
+      "raceKey": "20261126-15-3",
+      "date": "20261126",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-26T06:59:59.191Z",
+      "deadlineAt": "2026-11-26T16:25:00+09:00",
+      "baselineTickets": [
+        "3-1-5",
+        "3-2-5",
+        "3-1-6",
+        "1-2-3",
+        "1-2-4",
+        "3-2-1",
+        "3-2-6",
+        "6-1-2",
+        "1-2-5",
+        "1-3-4"
+      ],
+      "candidateTickets": [
+        "3-1-5",
+        "3-2-5",
+        "3-1-6",
+        "1-2-3",
+        "1-2-4",
+        "3-2-1",
+        "3-2-6",
+        "6-1-2",
+        "1-2-5",
+        "1-3-4"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "EVIDENCE_NOT_CAPTURED",
+        "tickets": [
+          "3-1-5",
+          "3-2-5",
+          "3-1-6",
+          "1-2-3",
+          "1-2-4",
+          "3-2-1",
+          "3-2-6",
+          "6-1-2",
+          "1-2-5",
+          "1-3-4"
+        ]
+      },
+      "outcome": {
+        "ticket": "1-5-3",
+        "payout": 6830,
+        "source": "boatrace-official"
+      }
+    },
+    {
+      "raceKey": "20261126-15-4",
+      "date": "20261126",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-26T07:39:52.758Z",
+      "deadlineAt": "2026-11-26T16:55:00+09:00",
+      "baselineTickets": [
+        "2-1-3",
+        "2-4-3",
+        "2-3-4",
+        "1-2-5",
+        "1-4-3",
+        "2-1-4",
+        "2-1-5",
+        "1-4-5",
+        "3-1-5",
+        "3-4-5"
+      ],
+      "candidateTickets": [
+        "2-1-3",
+        "2-4-3",
+        "2-3-4",
+        "1-2-5",
+        "1-4-3",
+        "2-1-4",
+        "2-1-5",
+        "1-4-5",
+        "3-1-5",
+        "3-4-5"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "NO_STRICTLY_BETTER_DIVERSIFIER",
+        "tickets": [
+          "2-1-3",
+          "2-4-3",
+          "2-3-4",
+          "1-2-5",
+          "1-4-3",
+          "2-1-4",
+          "2-1-5",
+          "1-4-5",
+          "3-1-5",
+          "3-4-5"
+        ]
+      },
+      "outcome": {
+        "ticket": "2-4-5",
+        "payout": 3660,
+        "source": "boatrace-official"
+      }
+    },
+    {
+      "raceKey": "20261126-17-1",
+      "date": "20261126",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-25T20:20:52.617Z",
+      "deadlineAt": "2026-11-26T10:19:00+09:00",
+      "baselineTickets": [
+        "3-1-5",
+        "3-2-5",
+        "3-1-6",
+        "1-2-3",
+        "1-2-4",
+        "3-2-1",
+        "3-2-6",
+        "4-1-2",
+        "3-1-4",
+        "1-3-4"
+      ],
+      "candidateTickets": [
+        "3-1-5",
+        "3-2-5",
+        "3-1-6",
+        "1-2-3",
+        "1-2-4",
+        "3-2-1",
+        "3-2-6",
+        "4-1-2",
+        "3-1-4",
+        "1-3-4"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "EVIDENCE_NOT_CAPTURED",
+        "tickets": [
+          "3-1-5",
+          "3-2-5",
+          "3-1-6",
+          "1-2-3",
+          "1-2-4",
+          "3-2-1",
+          "3-2-6",
+          "4-1-2",
+          "3-1-4",
+          "1-3-4"
+        ]
+      },
+      "outcome": {
+        "ticket": "1-3-2",
+        "payout": 900,
+        "source": "boatrace-official"
+      }
+    },
+    {
+      "raceKey": "20261126-17-10",
+      "date": "20261126",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-26T05:13:15.529Z",
+      "deadlineAt": "2026-11-26T14:26:00+09:00",
+      "baselineTickets": [
+        "2-1-4",
+        "2-5-4",
+        "2-1-6",
+        "1-5-2",
+        "1-5-3",
+        "2-5-1",
+        "2-5-6",
+        "2-1-3",
+        "2-3-1",
+        "1-3-4"
+      ],
+      "candidateTickets": [
+        "2-1-4",
+        "2-5-4",
+        "2-1-6",
+        "1-5-2",
+        "1-5-3",
+        "2-5-1",
+        "2-5-6",
+        "2-1-3",
+        "2-3-1",
+        "1-3-4"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "EVIDENCE_NOT_CAPTURED",
+        "tickets": [
+          "2-1-4",
+          "2-5-4",
+          "2-1-6",
+          "1-5-2",
+          "1-5-3",
+          "2-5-1",
+          "2-5-6",
+          "2-1-3",
+          "2-3-1",
+          "1-3-4"
+        ]
+      },
+      "outcome": {
+        "ticket": "2-1-4",
+        "payout": 2710,
+        "source": "boatrace-official"
+      }
+    },
+    {
+      "raceKey": "20261126-17-4",
+      "date": "20261126",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-26T02:27:37.702Z",
+      "deadlineAt": "2026-11-26T11:38:00+09:00",
+      "baselineTickets": [
+        "2-1-3",
+        "2-4-3",
+        "2-3-4",
+        "1-2-3",
+        "1-2-4",
+        "2-1-4",
+        "2-1-5",
+        "5-1-3",
+        "1-4-3"
+      ],
+      "candidateTickets": [
+        "2-1-3",
+        "2-4-3",
+        "2-3-4",
+        "1-2-3",
+        "1-2-4",
+        "2-1-4",
+        "2-1-5",
+        "5-1-3",
+        "1-4-3"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "NO_STRICTLY_BETTER_DIVERSIFIER",
+        "tickets": [
+          "2-1-3",
+          "2-4-3",
+          "2-3-4",
+          "1-2-3",
+          "1-2-4",
+          "2-1-4",
+          "2-1-5",
+          "5-1-3",
+          "1-4-3"
+        ]
+      },
+      "outcome": {
+        "ticket": "1-3-2",
+        "payout": 2720,
+        "source": "boatrace-official"
+      }
+    },
+    {
+      "raceKey": "20261126-17-6",
+      "date": "20261126",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-26T03:16:25.621Z",
+      "deadlineAt": "2026-11-26T12:35:00+09:00",
+      "baselineTickets": [
+        "3-1-5",
+        "3-2-5",
+        "3-1-6",
+        "1-2-3",
+        "1-2-4",
+        "3-2-1",
+        "3-2-6",
+        "1-3-4"
+      ],
+      "candidateTickets": [
+        "3-1-5",
+        "3-2-5",
+        "3-1-6",
+        "1-2-3",
+        "1-2-4",
+        "3-2-1",
+        "3-2-6",
+        "1-3-4"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "EVIDENCE_NOT_CAPTURED",
+        "tickets": [
+          "3-1-5",
+          "3-2-5",
+          "3-1-6",
+          "1-2-3",
+          "1-2-4",
+          "3-2-1",
+          "3-2-6",
+          "1-3-4"
+        ]
+      },
+      "outcome": {
+        "ticket": "3-5-1",
+        "payout": 1320,
+        "source": "boatrace-official"
+      }
+    },
+    {
+      "raceKey": "20261126-17-8",
+      "date": "20261126",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-26T04:24:32.966Z",
+      "deadlineAt": "2026-11-26T13:31:00+09:00",
+      "baselineTickets": [
+        "4-1-5",
+        "4-5-6",
+        "4-3-5",
+        "1-2-5",
+        "1-2-6",
+        "4-1-6",
+        "4-1-2",
+        "4-1-3",
+        "1-2-3",
+        "1-2-4"
+      ],
+      "candidateTickets": [
+        "4-1-5",
+        "4-5-6",
+        "4-3-5",
+        "1-2-5",
+        "1-2-6",
+        "4-1-6",
+        "4-1-2",
+        "4-1-3",
+        "1-2-3",
+        "1-2-4"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "EVIDENCE_NOT_CAPTURED",
+        "tickets": [
+          "4-1-5",
+          "4-5-6",
+          "4-3-5",
+          "1-2-5",
+          "1-2-6",
+          "4-1-6",
+          "4-1-2",
+          "4-1-3",
+          "1-2-3",
+          "1-2-4"
+        ]
+      },
+      "outcome": {
+        "ticket": "1-2-3",
+        "payout": 2900,
+        "source": "boatrace-official"
+      }
+    },
+    {
+      "raceKey": "20261126-18-1",
+      "date": "20261126",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-25T20:20:52.595Z",
+      "deadlineAt": "2026-11-26T08:43:00+09:00",
+      "baselineTickets": [
+        "1-2-3",
+        "1-4-3",
+        "1-3-4",
+        "1-2-4",
+        "1-2-5",
+        "1-3-5"
+      ],
+      "candidateTickets": [
+        "1-2-3",
+        "1-4-3",
+        "1-3-4",
+        "1-2-4",
+        "1-2-5",
+        "1-3-5"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "MAIN_HEAD_NOT_ELIGIBLE",
+        "tickets": [
+          "1-2-3",
+          "1-4-3",
+          "1-3-4",
+          "1-2-4",
+          "1-2-5",
+          "1-3-5"
+        ]
+      },
+      "outcome": {
+        "ticket": "1-4-5",
+        "payout": 2230,
+        "source": "boatrace-official"
+      }
+    },
+    {
+      "raceKey": "20261126-18-11",
+      "date": "20261126",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-26T04:24:33.034Z",
+      "deadlineAt": "2026-11-26T13:42:00+09:00",
+      "baselineTickets": [
+        "2-1-3",
+        "2-4-3",
+        "2-3-4",
+        "1-2-3",
+        "1-2-4",
+        "2-1-4",
+        "2-1-5",
+        "6-1-3",
+        "1-4-3"
+      ],
+      "candidateTickets": [
+        "2-1-3",
+        "2-4-3",
+        "2-3-4",
+        "1-2-3",
+        "1-2-4",
+        "2-1-4",
+        "2-1-5",
+        "6-1-3",
+        "1-4-3"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "NO_STRICTLY_BETTER_DIVERSIFIER",
+        "tickets": [
+          "2-1-3",
+          "2-4-3",
+          "2-3-4",
+          "1-2-3",
+          "1-2-4",
+          "2-1-4",
+          "2-1-5",
+          "6-1-3",
+          "1-4-3"
+        ]
+      },
+      "outcome": {
+        "ticket": "2-4-5",
+        "payout": 5320,
+        "source": "boatrace-official"
+      }
+    },
+    {
+      "raceKey": "20261126-18-12",
+      "date": "20261126",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-26T05:13:15.754Z",
+      "deadlineAt": "2026-11-26T14:23:00+09:00",
+      "baselineTickets": [
+        "1-2-3",
+        "1-4-3",
+        "1-3-4",
+        "1-2-4",
+        "1-2-5",
+        "1-3-5",
+        "1-3-2"
+      ],
+      "candidateTickets": [
+        "1-2-3",
+        "1-4-3",
+        "1-3-4",
+        "1-2-4",
+        "1-2-5",
+        "1-3-5",
+        "1-3-2"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "MAIN_HEAD_NOT_ELIGIBLE",
+        "tickets": [
+          "1-2-3",
+          "1-4-3",
+          "1-3-4",
+          "1-2-4",
+          "1-2-5",
+          "1-3-5",
+          "1-3-2"
+        ]
+      },
+      "outcome": {
+        "ticket": "1-3-2",
+        "payout": 730,
+        "source": "boatrace-official"
+      }
+    },
+    {
+      "raceKey": "20261126-18-7",
+      "date": "20261126",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-26T02:27:37.722Z",
+      "deadlineAt": "2026-11-26T11:32:00+09:00",
+      "baselineTickets": [
+        "4-1-5",
+        "4-5-6",
+        "4-3-5",
+        "1-2-3",
+        "1-2-4",
+        "4-1-6",
+        "4-1-2",
+        "2-1-3",
+        "4-1-3"
+      ],
+      "candidateTickets": [
+        "4-1-5",
+        "4-5-6",
+        "4-3-5",
+        "1-2-3",
+        "1-3-4",
+        "4-1-6",
+        "4-1-2",
+        "2-1-3",
+        "4-1-3"
+      ],
+      "selection": {
+        "changed": true,
+        "reason": "REPLACE_DUPLICATE_SECOND",
+        "tickets": [
+          "4-1-5",
+          "4-5-6",
+          "4-3-5",
+          "1-2-3",
+          "1-3-4",
+          "4-1-6",
+          "4-1-2",
+          "2-1-3",
+          "4-1-3"
+        ],
+        "added": "1-3-4",
+        "removed": "1-2-4",
+        "candidatePriority": 78,
+        "donorPriority": 77,
+        "scenarioId": "canonical:4"
+      },
+      "outcome": {
+        "ticket": "3-4-6",
+        "payout": 6390,
+        "source": "boatrace-official"
+      }
+    },
+    {
+      "raceKey": "20261126-18-9",
+      "date": "20261126",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-26T03:16:25.813Z",
+      "deadlineAt": "2026-11-26T12:37:00+09:00",
+      "baselineTickets": [
+        "1-2-3",
+        "1-4-3",
+        "1-3-4",
+        "2-1-3",
+        "2-1-4",
+        "1-2-4",
+        "1-2-5",
+        "1-2-6"
+      ],
+      "candidateTickets": [
+        "1-2-3",
+        "1-4-3",
+        "1-3-4",
+        "2-1-3",
+        "2-1-4",
+        "1-2-4",
+        "1-2-5",
+        "1-2-6"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "MAIN_HEAD_NOT_ELIGIBLE",
+        "tickets": [
+          "1-2-3",
+          "1-4-3",
+          "1-3-4",
+          "2-1-3",
+          "2-1-4",
+          "1-2-4",
+          "1-2-5",
+          "1-2-6"
+        ]
+      },
+      "outcome": {
+        "ticket": "3-5-2",
+        "payout": 18980,
+        "source": "boatrace-official"
+      }
+    },
+    {
+      "raceKey": "20261126-19-1",
+      "date": "20261126",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-26T05:13:15.694Z",
+      "deadlineAt": "2026-11-26T15:21:00+09:00",
+      "baselineTickets": [
+        "2-1-3",
+        "2-4-3",
+        "2-3-4",
+        "1-2-3",
+        "1-2-6",
+        "2-1-4",
+        "2-1-6",
+        "1-4-3"
+      ],
+      "candidateTickets": [
+        "2-1-3",
+        "2-4-3",
+        "2-3-4",
+        "1-2-3",
+        "1-3-4",
+        "2-1-4",
+        "2-1-6",
+        "1-4-3"
+      ],
+      "selection": {
+        "changed": true,
+        "reason": "REPLACE_DUPLICATE_SECOND",
+        "tickets": [
+          "2-1-3",
+          "2-4-3",
+          "2-3-4",
+          "1-2-3",
+          "1-3-4",
+          "2-1-4",
+          "2-1-6",
+          "1-4-3"
+        ],
+        "added": "1-3-4",
+        "removed": "1-2-6",
+        "candidatePriority": 83,
+        "donorPriority": 79,
+        "scenarioId": "canonical:2"
+      },
+      "outcome": {
+        "ticket": "1-2-3",
+        "payout": 1160,
+        "source": "boatrace-official"
+      }
+    },
+    {
+      "raceKey": "20261126-19-3",
+      "date": "20261126",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-26T06:59:59.439Z",
+      "deadlineAt": "2026-11-26T16:14:00+09:00",
+      "baselineTickets": [
+        "2-1-3",
+        "2-4-3",
+        "2-3-4",
+        "1-2-3",
+        "1-2-4",
+        "2-1-4",
+        "2-1-5",
+        "6-1-3",
+        "1-4-3"
+      ],
+      "candidateTickets": [
+        "2-1-3",
+        "2-4-3",
+        "2-3-4",
+        "1-2-3",
+        "1-2-4",
+        "2-1-4",
+        "2-1-5",
+        "6-1-3",
+        "1-4-3"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "NO_STRICTLY_BETTER_DIVERSIFIER",
+        "tickets": [
+          "2-1-3",
+          "2-4-3",
+          "2-3-4",
+          "1-2-3",
+          "1-2-4",
+          "2-1-4",
+          "2-1-5",
+          "6-1-3",
+          "1-4-3"
+        ]
+      },
+      "outcome": {
+        "ticket": "6-1-4",
+        "payout": 10170,
+        "source": "boatrace-official"
+      }
+    },
+    {
+      "raceKey": "20261126-19-4",
+      "date": "20261126",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-26T07:39:52.771Z",
+      "deadlineAt": "2026-11-26T16:41:00+09:00",
+      "baselineTickets": [
+        "1-2-3",
+        "1-6-3",
+        "1-3-6",
+        "2-1-4",
+        "2-1-5",
+        "1-2-6",
+        "1-2-4",
+        "1-2-5",
+        "3-2-6",
+        "1-3-2"
+      ],
+      "candidateTickets": [
+        "1-2-3",
+        "1-6-3",
+        "1-3-6",
+        "2-1-4",
+        "2-1-5",
+        "1-2-6",
+        "1-2-4",
+        "1-2-5",
+        "3-2-6",
+        "1-3-2"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "MAIN_HEAD_NOT_ELIGIBLE",
+        "tickets": [
+          "1-2-3",
+          "1-6-3",
+          "1-3-6",
+          "2-1-4",
+          "2-1-5",
+          "1-2-6",
+          "1-2-4",
+          "1-2-5",
+          "3-2-6",
+          "1-3-2"
+        ]
+      },
+      "outcome": {
+        "ticket": "1-3-6",
+        "payout": 1610,
+        "source": "boatrace-official"
+      }
+    },
+    {
+      "raceKey": "20261126-20-1",
+      "date": "20261126",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-26T05:13:16.113Z",
+      "deadlineAt": "2026-11-26T15:19:00+09:00",
+      "baselineTickets": [
+        "3-1-5",
+        "3-2-5",
+        "3-1-6",
+        "1-2-5",
+        "1-2-6",
+        "3-2-1",
+        "3-2-6",
+        "1-2-3",
+        "3-6-2",
+        "1-3-4"
+      ],
+      "candidateTickets": [
+        "3-1-5",
+        "3-2-5",
+        "3-1-6",
+        "1-2-5",
+        "1-2-6",
+        "3-2-1",
+        "3-2-6",
+        "1-2-3",
+        "3-6-2",
+        "1-3-4"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "EVIDENCE_NOT_CAPTURED",
+        "tickets": [
+          "3-1-5",
+          "3-2-5",
+          "3-1-6",
+          "1-2-5",
+          "1-2-6",
+          "3-2-1",
+          "3-2-6",
+          "1-2-3",
+          "3-6-2",
+          "1-3-4"
+        ]
+      },
+      "outcome": {
+        "ticket": "2-1-6",
+        "payout": 1530,
+        "source": "boatrace-official"
+      }
+    },
+    {
+      "raceKey": "20261126-20-3",
+      "date": "20261126",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-26T06:59:59.551Z",
+      "deadlineAt": "2026-11-26T16:08:00+09:00",
+      "baselineTickets": [
+        "2-5-4",
+        "2-1-4",
+        "2-5-6",
+        "5-1-2",
+        "5-1-3",
+        "2-1-5",
+        "2-1-6",
+        "3-1-4",
+        "2-6-1",
+        "1-3-4"
+      ],
+      "candidateTickets": [
+        "2-5-4",
+        "2-1-4",
+        "2-5-6",
+        "5-1-2",
+        "5-1-3",
+        "2-1-5",
+        "2-1-6",
+        "3-1-4",
+        "2-6-1",
+        "1-3-4"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "EVIDENCE_NOT_CAPTURED",
+        "tickets": [
+          "2-5-4",
+          "2-1-4",
+          "2-5-6",
+          "5-1-2",
+          "5-1-3",
+          "2-1-5",
+          "2-1-6",
+          "3-1-4",
+          "2-6-1",
+          "1-3-4"
+        ]
+      },
+      "outcome": {
+        "ticket": "4-6-2",
+        "payout": 10420,
+        "source": "boatrace-official"
+      }
+    },
+    {
+      "raceKey": "20261126-20-5",
+      "date": "20261126",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-26T07:39:52.861Z",
+      "deadlineAt": "2026-11-26T17:01:00+09:00",
+      "baselineTickets": [
+        "2-1-3",
+        "2-4-3",
+        "2-3-4",
+        "1-2-3",
+        "1-2-4",
+        "2-1-4",
+        "2-1-6",
+        "1-4-3"
+      ],
+      "candidateTickets": [
+        "2-1-3",
+        "2-4-3",
+        "2-3-4",
+        "1-2-3",
+        "1-2-4",
+        "2-1-4",
+        "2-1-6",
+        "1-4-3"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "NO_STRICTLY_BETTER_DIVERSIFIER",
+        "tickets": [
+          "2-1-3",
+          "2-4-3",
+          "2-3-4",
+          "1-2-3",
+          "1-2-4",
+          "2-1-4",
+          "2-1-6",
+          "1-4-3"
+        ]
+      },
+      "outcome": {
+        "ticket": "1-2-3",
+        "payout": 380,
+        "source": "boatrace-official"
+      }
+    },
+    {
+      "raceKey": "20261126-23-1",
+      "date": "20261126",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-25T20:20:53.057Z",
+      "deadlineAt": "2026-11-26T08:35:00+09:00",
+      "baselineTickets": [
+        "1-2-3",
+        "1-4-3",
+        "1-3-4",
+        "2-1-3",
+        "2-1-4",
+        "1-2-4",
+        "1-2-5",
+        "1-2-6"
+      ],
+      "candidateTickets": [
+        "1-2-3",
+        "1-4-3",
+        "1-3-4",
+        "2-1-3",
+        "2-1-4",
+        "1-2-4",
+        "1-2-5",
+        "1-2-6"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "MAIN_HEAD_NOT_ELIGIBLE",
+        "tickets": [
+          "1-2-3",
+          "1-4-3",
+          "1-3-4",
+          "2-1-3",
+          "2-1-4",
+          "1-2-4",
+          "1-2-5",
+          "1-2-6"
+        ]
+      },
+      "outcome": {
+        "ticket": "1-6-2",
+        "payout": 8360,
+        "source": "boatrace-official"
+      }
+    },
+    {
+      "raceKey": "20261126-23-11",
+      "date": "20261126",
+      "period": "forward",
+      "source": "predictions",
+      "selectedAt": "2026-11-26T04:24:33.807Z",
+      "deadlineAt": "2026-11-26T13:33:00+09:00",
+      "baselineTickets": [
+        "2-1-3",
+        "2-4-3",
+        "2-3-4",
+        "1-2-3",
+        "1-2-4",
+        "2-1-4",
+        "2-1-5",
+        "5-1-3",
+        "2-5-1",
+        "2-5-3"
+      ],
+      "candidateTickets": [
+        "2-1-3",
+        "2-4-3",
+        "2-3-4",
+        "1-2-3",
+        "1-4-5",
+        "2-1-4",
+        "2-1-5",
+        "5-1-3",
+        "2-5-1",
+        "2-5-3"
+      ],
+      "selection": {
+        "changed": true,
+        "reason": "REPLACE_DUPLICATE_SECOND",
+        "tickets": [
+          "2-1-3",
+          "2-4-3",
+          "2-3-4",
+          "1-2-3",
+          "1-4-5",
+          "2-1-4",
+          "2-1-5",
+          "5-1-3",
+          "2-5-1",
+          "2-5-3"
+        ],
+        "added": "1-4-5",
+        "removed": "1-2-4",
+        "candidatePriority": 100,
+        "donorPriority": 88,
+        "scenarioId": "canonical:2"
+      },
+      "outcome": {
+        "ticket": "2-3-5",
+        "payout": 7260,
+        "source": "boatrace-official"
+      }
+    },
+    {
+      "raceKey": "20261126-23-12",
+      "date": "20261126",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-26T05:13:16.430Z",
+      "deadlineAt": "2026-11-26T14:14:00+09:00",
+      "baselineTickets": [
+        "1-2-3",
+        "1-4-3",
+        "1-3-4",
+        "1-2-4",
+        "1-2-5",
+        "1-3-5",
+        "1-3-2",
+        "1-4-2"
+      ],
+      "candidateTickets": [
+        "1-2-3",
+        "1-4-3",
+        "1-3-4",
+        "1-2-4",
+        "1-2-5",
+        "1-3-5",
+        "1-3-2",
+        "1-4-2"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "MAIN_HEAD_NOT_ELIGIBLE",
+        "tickets": [
+          "1-2-3",
+          "1-4-3",
+          "1-3-4",
+          "1-2-4",
+          "1-2-5",
+          "1-3-5",
+          "1-3-2",
+          "1-4-2"
+        ]
+      },
+      "outcome": {
+        "ticket": "4-6-1",
+        "payout": 8740,
+        "source": "boatrace-official"
+      }
+    },
+    {
+      "raceKey": "20261126-23-8",
+      "date": "20261126",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-26T02:27:38.263Z",
+      "deadlineAt": "2026-11-26T11:56:00+09:00",
+      "baselineTickets": [
+        "4-1-5",
+        "4-5-6",
+        "4-3-5",
+        "1-2-3",
+        "1-2-4",
+        "4-1-6",
+        "4-1-3",
+        "4-1-2",
+        "4-2-1",
+        "4-2-3"
+      ],
+      "candidateTickets": [
+        "4-1-5",
+        "4-5-6",
+        "4-3-5",
+        "1-2-3",
+        "1-2-4",
+        "4-1-6",
+        "4-1-3",
+        "4-1-2",
+        "4-2-1",
+        "4-2-3"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "NO_STRICTLY_BETTER_DIVERSIFIER",
+        "tickets": [
+          "4-1-5",
+          "4-5-6",
+          "4-3-5",
+          "1-2-3",
+          "1-2-4",
+          "4-1-6",
+          "4-1-3",
+          "4-1-2",
+          "4-2-1",
+          "4-2-3"
+        ]
+      },
+      "outcome": {
+        "ticket": "1-3-2",
+        "payout": 11680,
+        "source": "boatrace-official"
+      }
+    },
+    {
+      "raceKey": "20261126-23-9",
+      "date": "20261126",
+      "period": "forward",
+      "source": "predictions",
+      "selectedAt": "2026-11-26T03:16:26.518Z",
+      "deadlineAt": "2026-11-26T12:29:00+09:00",
+      "baselineTickets": [
+        "3-1-5",
+        "3-2-5",
+        "3-1-6",
+        "1-2-3",
+        "1-2-4",
+        "3-2-1",
+        "3-2-6",
+        "3-1-2",
+        "1-2-5",
+        "1-3-4"
+      ],
+      "candidateTickets": [
+        "3-1-5",
+        "3-2-5",
+        "3-1-6",
+        "1-2-3",
+        "1-2-4",
+        "3-2-1",
+        "3-2-6",
+        "3-1-2",
+        "1-2-5",
+        "1-3-4"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "EVIDENCE_NOT_CAPTURED",
+        "tickets": [
+          "3-1-5",
+          "3-2-5",
+          "3-1-6",
+          "1-2-3",
+          "1-2-4",
+          "3-2-1",
+          "3-2-6",
+          "3-1-2",
+          "1-2-5",
+          "1-3-4"
+        ]
+      },
+      "outcome": {
+        "ticket": "1-2-3",
+        "payout": 720,
+        "source": "boatrace-official"
+      }
+    },
+    {
+      "raceKey": "20261127-01-1",
+      "date": "20261127",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-26T19:45:19.050Z",
+      "deadlineAt": "2026-11-27T15:25:00+09:00",
+      "baselineTickets": [
+        "4-1-5",
+        "4-5-6",
+        "4-3-5",
+        "1-2-5",
+        "1-2-6",
+        "4-1-6",
+        "4-1-3",
+        "1-2-4"
+      ],
+      "candidateTickets": [
+        "4-1-5",
+        "4-5-6",
+        "4-3-5",
+        "1-2-5",
+        "1-2-6",
+        "4-1-6",
+        "4-1-3",
+        "1-2-4"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "EVIDENCE_NOT_CAPTURED",
+        "tickets": [
+          "4-1-5",
+          "4-5-6",
+          "4-3-5",
+          "1-2-5",
+          "1-2-6",
+          "4-1-6",
+          "4-1-3",
+          "1-2-4"
+        ]
+      },
+      "outcome": null
+    },
+    {
+      "raceKey": "20261127-02-1",
+      "date": "20261127",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-26T19:45:19.102Z",
+      "deadlineAt": "2026-11-27T10:45:00+09:00",
+      "baselineTickets": [
+        "4-1-5",
+        "4-5-6",
+        "4-3-5",
+        "1-2-3",
+        "1-2-4",
+        "4-1-6",
+        "4-1-3",
+        "4-1-2",
+        "4-2-1",
+        "4-2-3"
+      ],
+      "candidateTickets": [
+        "4-1-5",
+        "4-5-6",
+        "4-3-5",
+        "1-2-3",
+        "1-2-4",
+        "4-1-6",
+        "4-1-3",
+        "4-1-2",
+        "4-2-1",
+        "4-2-3"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "NO_STRICTLY_BETTER_DIVERSIFIER",
+        "tickets": [
+          "4-1-5",
+          "4-5-6",
+          "4-3-5",
+          "1-2-3",
+          "1-2-4",
+          "4-1-6",
+          "4-1-3",
+          "4-1-2",
+          "4-2-1",
+          "4-2-3"
+        ]
+      },
+      "outcome": null
+    },
+    {
+      "raceKey": "20261127-03-1",
+      "date": "20261127",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-26T19:45:19.029Z",
+      "deadlineAt": "2026-11-27T10:59:00+09:00",
+      "baselineTickets": [
+        "3-1-5",
+        "3-2-5",
+        "3-1-6",
+        "1-2-3",
+        "1-2-4",
+        "3-2-1",
+        "1-3-4"
+      ],
+      "candidateTickets": [
+        "3-1-5",
+        "3-2-5",
+        "3-1-6",
+        "1-2-3",
+        "1-2-4",
+        "3-2-1",
+        "1-3-4"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "EVIDENCE_NOT_CAPTURED",
+        "tickets": [
+          "3-1-5",
+          "3-2-5",
+          "3-1-6",
+          "1-2-3",
+          "1-2-4",
+          "3-2-1",
+          "1-3-4"
+        ]
+      },
+      "outcome": null
+    },
+    {
+      "raceKey": "20261127-07-1",
+      "date": "20261127",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-26T19:45:19.585Z",
+      "deadlineAt": "2026-11-27T15:20:00+09:00",
+      "baselineTickets": [
+        "3-1-5",
+        "3-2-5",
+        "3-1-6",
+        "1-2-3",
+        "1-2-4",
+        "3-2-1",
+        "3-2-6",
+        "1-3-4"
+      ],
+      "candidateTickets": [
+        "3-1-5",
+        "3-2-5",
+        "3-1-6",
+        "1-2-3",
+        "1-2-4",
+        "3-2-1",
+        "3-2-6",
+        "1-3-4"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "EVIDENCE_NOT_CAPTURED",
+        "tickets": [
+          "3-1-5",
+          "3-2-5",
+          "3-1-6",
+          "1-2-3",
+          "1-2-4",
+          "3-2-1",
+          "3-2-6",
+          "1-3-4"
+        ]
+      },
+      "outcome": null
+    },
+    {
+      "raceKey": "20261127-08-1",
+      "date": "20261127",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-26T19:45:19.527Z",
+      "deadlineAt": "2026-11-27T10:27:00+09:00",
+      "baselineTickets": [
+        "1-2-3",
+        "1-4-3",
+        "1-3-4",
+        "1-2-4",
+        "1-2-6",
+        "1-3-6"
+      ],
+      "candidateTickets": [
+        "1-2-3",
+        "1-4-3",
+        "1-3-4",
+        "1-2-4",
+        "1-2-6",
+        "1-3-6"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "MAIN_HEAD_NOT_ELIGIBLE",
+        "tickets": [
+          "1-2-3",
+          "1-4-3",
+          "1-3-4",
+          "1-2-4",
+          "1-2-6",
+          "1-3-6"
+        ]
+      },
+      "outcome": null
+    },
+    {
+      "raceKey": "20261127-11-1",
+      "date": "20261127",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-26T19:45:19.604Z",
+      "deadlineAt": "2026-11-27T10:23:00+09:00",
+      "baselineTickets": [
+        "3-1-5",
+        "3-2-5",
+        "3-1-6",
+        "1-2-5",
+        "1-2-6",
+        "3-2-1",
+        "3-2-6",
+        "1-3-4"
+      ],
+      "candidateTickets": [
+        "3-1-5",
+        "3-2-5",
+        "3-1-6",
+        "1-2-5",
+        "1-2-6",
+        "3-2-1",
+        "3-2-6",
+        "1-3-4"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "EVIDENCE_NOT_CAPTURED",
+        "tickets": [
+          "3-1-5",
+          "3-2-5",
+          "3-1-6",
+          "1-2-5",
+          "1-2-6",
+          "3-2-1",
+          "3-2-6",
+          "1-3-4"
+        ]
+      },
+      "outcome": null
+    },
+    {
+      "raceKey": "20261127-13-1",
+      "date": "20261127",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-26T19:45:19.978Z",
+      "deadlineAt": "2026-11-27T10:36:00+09:00",
+      "baselineTickets": [
+        "3-1-5",
+        "3-2-5",
+        "3-1-6",
+        "1-2-3",
+        "1-2-4",
+        "3-2-1",
+        "3-2-6",
+        "1-2-5",
+        "1-3-4"
+      ],
+      "candidateTickets": [
+        "3-1-5",
+        "3-2-5",
+        "3-1-6",
+        "1-2-3",
+        "1-2-4",
+        "3-2-1",
+        "3-2-6",
+        "1-2-5",
+        "1-3-4"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "EVIDENCE_NOT_CAPTURED",
+        "tickets": [
+          "3-1-5",
+          "3-2-5",
+          "3-1-6",
+          "1-2-3",
+          "1-2-4",
+          "3-2-1",
+          "3-2-6",
+          "1-2-5",
+          "1-3-4"
+        ]
+      },
+      "outcome": null
+    },
+    {
+      "raceKey": "20261127-14-1",
+      "date": "20261127",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-26T19:45:20.043Z",
+      "deadlineAt": "2026-11-27T08:35:00+09:00",
+      "baselineTickets": [
+        "1-2-3",
+        "1-4-3",
+        "1-3-4",
+        "2-1-3",
+        "2-1-4",
+        "1-2-4",
+        "1-2-5",
+        "1-2-6",
+        "1-3-5",
+        "1-4-5"
+      ],
+      "candidateTickets": [
+        "1-2-3",
+        "1-4-3",
+        "1-3-4",
+        "2-1-3",
+        "2-1-4",
+        "1-2-4",
+        "1-2-5",
+        "1-2-6",
+        "1-3-5",
+        "1-4-5"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "MAIN_HEAD_NOT_ELIGIBLE",
+        "tickets": [
+          "1-2-3",
+          "1-4-3",
+          "1-3-4",
+          "2-1-3",
+          "2-1-4",
+          "1-2-4",
+          "1-2-5",
+          "1-2-6",
+          "1-3-5",
+          "1-4-5"
+        ]
+      },
+      "outcome": null
+    },
+    {
+      "raceKey": "20261127-15-1",
+      "date": "20261127",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-26T19:45:20.317Z",
+      "deadlineAt": "2026-11-27T15:21:00+09:00",
+      "baselineTickets": [
+        "1-2-3",
+        "1-4-3",
+        "1-3-4",
+        "2-1-5",
+        "2-1-6",
+        "1-2-4",
+        "1-2-6",
+        "1-2-5"
+      ],
+      "candidateTickets": [
+        "1-2-3",
+        "1-4-3",
+        "1-3-4",
+        "2-1-5",
+        "2-1-6",
+        "1-2-4",
+        "1-2-6",
+        "1-2-5"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "MAIN_HEAD_NOT_ELIGIBLE",
+        "tickets": [
+          "1-2-3",
+          "1-4-3",
+          "1-3-4",
+          "2-1-5",
+          "2-1-6",
+          "1-2-4",
+          "1-2-6",
+          "1-2-5"
+        ]
+      },
+      "outcome": null
+    },
+    {
+      "raceKey": "20261127-17-1",
+      "date": "20261127",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-26T19:45:20.596Z",
+      "deadlineAt": "2026-11-27T10:19:00+09:00",
+      "baselineTickets": [
+        "1-2-3",
+        "1-4-3",
+        "1-3-4",
+        "1-2-4",
+        "1-2-5",
+        "1-3-2"
+      ],
+      "candidateTickets": [
+        "1-2-3",
+        "1-4-3",
+        "1-3-4",
+        "1-2-4",
+        "1-2-5",
+        "1-3-2"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "MAIN_HEAD_NOT_ELIGIBLE",
+        "tickets": [
+          "1-2-3",
+          "1-4-3",
+          "1-3-4",
+          "1-2-4",
+          "1-2-5",
+          "1-3-2"
+        ]
+      },
+      "outcome": null
+    },
+    {
+      "raceKey": "20261127-18-1",
+      "date": "20261127",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-26T19:45:20.586Z",
+      "deadlineAt": "2026-11-27T08:51:00+09:00",
+      "baselineTickets": [
+        "1-2-3",
+        "1-4-3",
+        "1-3-4",
+        "1-2-4",
+        "1-2-5",
+        "1-3-2"
+      ],
+      "candidateTickets": [
+        "1-2-3",
+        "1-4-3",
+        "1-3-4",
+        "1-2-4",
+        "1-2-5",
+        "1-3-2"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "MAIN_HEAD_NOT_ELIGIBLE",
+        "tickets": [
+          "1-2-3",
+          "1-4-3",
+          "1-3-4",
+          "1-2-4",
+          "1-2-5",
+          "1-3-2"
+        ]
+      },
+      "outcome": null
+    },
+    {
+      "raceKey": "20261127-20-1",
+      "date": "20261127",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-26T19:45:20.825Z",
+      "deadlineAt": "2026-11-27T15:18:00+09:00",
+      "baselineTickets": [
+        "3-1-5",
+        "3-2-5",
+        "3-1-6",
+        "1-2-3",
+        "1-2-4",
+        "3-2-1",
+        "3-2-6",
+        "3-6-1",
+        "3-6-2",
+        "1-3-4"
+      ],
+      "candidateTickets": [
+        "3-1-5",
+        "3-2-5",
+        "3-1-6",
+        "1-2-3",
+        "1-2-4",
+        "3-2-1",
+        "3-2-6",
+        "3-6-1",
+        "3-6-2",
+        "1-3-4"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "EVIDENCE_NOT_CAPTURED",
+        "tickets": [
+          "3-1-5",
+          "3-2-5",
+          "3-1-6",
+          "1-2-3",
+          "1-2-4",
+          "3-2-1",
+          "3-2-6",
+          "3-6-1",
+          "3-6-2",
+          "1-3-4"
+        ]
+      },
+      "outcome": null
+    },
+    {
+      "raceKey": "20261127-23-1",
+      "date": "20261127",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-26T19:45:21.080Z",
+      "deadlineAt": "2026-11-27T08:43:00+09:00",
+      "baselineTickets": [
+        "1-2-3",
+        "1-4-3",
+        "1-3-4",
+        "1-2-4",
+        "1-2-5",
+        "1-5-4"
+      ],
+      "candidateTickets": [
+        "1-2-3",
+        "1-4-3",
+        "1-3-4",
+        "1-2-4",
+        "1-2-5",
+        "1-5-4"
+      ],
+      "selection": {
+        "changed": false,
+        "reason": "MAIN_HEAD_NOT_ELIGIBLE",
+        "tickets": [
+          "1-2-3",
+          "1-4-3",
+          "1-3-4",
+          "1-2-4",
+          "1-2-5",
+          "1-5-4"
+        ]
+      },
+      "outcome": null
+    },
+    {
+      "raceKey": "20261127-24-1",
+      "date": "20261127",
+      "period": "forward",
+      "source": "verificationPredictions",
+      "selectedAt": "2026-11-26T19:45:21.056Z",
+      "deadlineAt": "2026-11-27T15:17:00+09:00",
+      "baselineTickets": [
+        "4-1-5",
+        "4-5-6",
+        "4-3-5",
+        "1-2-3",
+        "1-2-4",
+        "4-1-6",
+        "4-1-3",
+        "4-1-2",
+        "4-2-1",
+        "4-2-3"
+      ],
+      "candidateTickets": [
+        "4-1-5",
+        "4-5-6",
+        "4-3-5",
+        "1-2-3",
+        "1-3-4",
+        "4-1-6",
+        "4-1-3",
+        "4-1-2",
+        "4-2-1",
+        "4-2-3"
+      ],
+      "selection": {
+        "changed": true,
+        "reason": "REPLACE_DUPLICATE_SECOND",
+        "tickets": [
+          "4-1-5",
+          "4-5-6",
+          "4-3-5",
+          "1-2-3",
+          "1-3-4",
+          "4-1-6",
+          "4-1-3",
+          "4-1-2",
+          "4-2-1",
+          "4-2-3"
+        ],
+        "added": "1-3-4",
+        "removed": "1-2-4",
+        "candidatePriority": 85,
+        "donorPriority": 80,
+        "scenarioId": "canonical:4"
       },
       "outcome": null
     }
