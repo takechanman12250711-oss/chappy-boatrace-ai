@@ -419,7 +419,8 @@ jobs:
   collect:
     needs: fetch_results
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    # Full checkout and source save crossed the 30-minute limit in four consecutive runs.
+    timeout-minutes: 60
     permissions:
       contents: write
     concurrency:
@@ -434,6 +435,10 @@ jobs:
         with:
           ref: main
           fetch-depth: 1
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/data/note-drafts/
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
