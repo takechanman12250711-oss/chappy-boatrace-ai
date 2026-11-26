@@ -151,7 +151,7 @@ assert.ok(validateStep.includes("result-report-checkpoint.cjs pack diagnostics")
 assert.match(saveStep, /result-report-checkpoint.cjs publish diagnostics/);
 assert.match(central, /artifact-ids: \$\{\{ needs\.diagnostics\.outputs\.artifact_id \}\}/);
 assert.match(dedicated, /permissions:\s*\n\s*contents: read/);
-assert.match(dedicated, /timeout-minutes: 15/);
+assert.match(dedicated, /timeout-minutes: 30/);
 assert.match(dedicated, /node-version: 20/);
 assert.match(
   dedicated,
