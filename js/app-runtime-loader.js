@@ -25,7 +25,8 @@
     if (clean === "js/auto-selection.js") {
       return "20261122-data-only1";
     }
-    if (["js/saved-note-draft.js", "js/note-generator.js"].includes(clean)) {
+    if (clean === "js/saved-note-draft.js") return "20261127-public-archive1";
+    if (clean === "js/note-generator.js") {
       return NOTE_HANDOFF_VERSION;
     }
     if (["js/outer-attack-ticket-shadow.js", "js/outer-attack-ticket-settlement.js"].includes(clean)) {

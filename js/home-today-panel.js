@@ -5,7 +5,8 @@
   // 予想データの更新状況をまとめて表示する。保存済み要約（summaries）を読むだけで、
   // 予想の中身・買い目・保存データは変更しない。
   const SUMMARY_ROOT = "data/predictions/summaries";
-  const RESULT_ROOT = "data/results"; // 公式結果（収集済み）。着順を見せるだけで的中判定はしない
+  // 公式結果の原本は容量のため Pages に配布しない。保存済みの着順だけを表示する。
+  const RESULT_ROOT = "https://raw.githubusercontent.com/takechanman12250711-oss/chappy-boatrace-ai/main/data/results";
   const LATE_HOUR_JST = 13; // この時刻を過ぎても今日の要約が無ければ遅延の可能性を出す
   const SOON_MS = 10 * 60 * 1000;
   const TICK_MS = 30 * 1000;

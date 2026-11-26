@@ -4,13 +4,15 @@
 # リポジトリ内のファイルは削除・変更しない（公開サイトへコピーしないだけ）。
 # 画面が使うもの（index.html, js, css, assets, config, data/predictions の
 # summaries・index-shards・index系JSON・calibration・improvement-review,
-# data/stats, data/config, data/analysis, data/note-drafts）は残す。
+# data/stats, data/config, data/analysis）は残す。
 # 変更時は node scripts/test-pages-publish-scope.js を実行する。
 exclude:
   # 日付ごとの全予想原本（各約100MB）。画面は summaries/ を優先して読み、
   # 全日付に summaries があることをテストで確認する。
   - "data/predictions/20[0-9][0-9][0-1][0-9][0-3][0-9].json"
   - data/predictions/source-archives
+  # 保存原稿は要約から公開Git原本を照合するため、Pagesへ配布しない。
+  - data/note-drafts
   - data/results
   - data/outer-attack-sources
   - data/independent-autonomous-forward

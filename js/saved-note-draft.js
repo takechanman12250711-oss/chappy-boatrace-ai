@@ -5,6 +5,8 @@
 })(typeof window !== "undefined" ? window : globalThis, function (root) {
   "use strict";
 
+  const PUBLIC_SOURCE = "https://raw.githubusercontent.com/takechanman12250711-oss/chappy-boatrace-ai/main/";
+
   function reviewStatus(bundle, now = Date.now()) {
     const audit = bundle?.generationAudit;
     const stamp = typeof audit?.auditedAt === "string" && Number.isFinite(Date.parse(audit.auditedAt))
@@ -47,13 +49,14 @@
     if (info?.status === "save_error") throw new Error("この原稿の照合データは保存に失敗しています");
     if (info?.status !== "saved") throw new Error("最新の選定分には照合データ付き保存原稿がまだありません");
     const key = `${date}-${record.jcd}-${record.raceNo}`;
+    const archivePath = ["data", "note-drafts", date, key + "-" + info.sha256 + ".json"].join("/");
     if (record.raceKey !== key || !/^(0[1-9]|1\d|2[0-4])$/.test(String(record.jcd)) ||
         !Number.isInteger(record.raceNo) || record.raceNo < 1 || record.raceNo > 12 ||
         !/^[a-f0-9]{64}$/.test(info.sha256) ||
-        info.path !== `data/note-drafts/${date}/${key}-${info.sha256}.json`) {
+        info.path !== archivePath) {
       throw new Error("保存原稿の参照情報が一致しません");
     }
-    const bytes = await get(info.path);
+    const bytes = await get(PUBLIC_SOURCE + archivePath);
     if (!cryptoImpl?.subtle) throw new Error("保存原稿の整合性を確認できません");
     const digest = await cryptoImpl.subtle.digest("SHA-256", new TextEncoder().encode(bytes));
     const hash = Array.from(new Uint8Array(digest), value => value.toString(16).padStart(2, "0")).join("");

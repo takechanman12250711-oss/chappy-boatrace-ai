@@ -5,15 +5,14 @@
 // - 画面が読むファイルを除外していないこと
 // - 大きな保存データを除外していること
 // - 日付別の全予想原本を外しても、画面が先に読む summaries が全日付にあること
-// - 公開対象の合計が上限（10GB）より十分小さいこと
+// - 公開対象の合計が GitHub Pages のサイト上限の1GB未満であること
 
 const fs = require("fs");
 const path = require("path");
 const assert = require("assert");
 
 const ROOT = path.resolve(__dirname, "..");
-const LIMIT_BYTES = 10 * 1024 ** 3;
-const SAFE_BYTES = 6 * 1024 ** 3;
+const LIMIT_BYTES = 1_000_000_000;
 
 function readExcludes() {
   const text = fs.readFileSync(path.join(ROOT, "_config.yml"), "utf8");
@@ -86,9 +85,7 @@ const required = [
   "data/predictions/summaries",
   "data/predictions/summaries/20261103.json",
   "data/predictions/calibration.json",
-  "data/predictions/improvement-review.json",
-  "data/note-drafts",
-  "data/note-drafts/20261103/x.json"
+  "data/predictions/improvement-review.json"
 ];
 for (const rel of required) assert.ok(!excluded(rel), `画面が使う ${rel} を除外しています`);
 
@@ -97,12 +94,19 @@ for (const rel of [
   "data/predictions/20261031.json",
   "data/predictions/20270101.json",
   "data/predictions/source-archives/a.json",
+  "data/note-drafts/20261103/x.json",
   "data/results/20261031.json",
   "data/outer-attack-sources/a.json",
   "docs/note-automation.md",
   "AGENTS.md",
   "scripts/x.js"
 ]) assert.ok(excluded(rel), `${rel} が公開対象に残っています`);
+
+const deployment = fs.readFileSync(path.join(ROOT, ".github/workflows/deploy-pages.yml"), "utf8");
+assert.match(deployment, /^\s+!\/data\/note-drafts\/\s*$/m, "Pages の取得対象から保存原稿を外す");
+assert.match(deployment, /release="\$\(git rev-parse HEAD\)"/, "配布時のGitコミットを固定する");
+assert.match(deployment, /for file in _site\/js\/saved-note-draft\.js _site\/js\/home-today-panel\.js;/,
+  "予想原稿と着順のURLを配布時のGitコミットに固定する");
 
 // 画面が実際に参照する data/ の場所が除外されていないか、js から拾って確認する。
 const referenced = new Set();
@@ -142,9 +146,8 @@ if (fs.existsSync(path.join(ROOT, "data/predictions"))) {
       else if (entry.isFile()) total += fs.statSync(abs).size;
     });
   }
-  const gb = (total / 1024 ** 3).toFixed(2);
-  assert.ok(total < LIMIT_BYTES, `公開対象 ${gb}GB が上限10GBを超えています`);
-  if (total > SAFE_BYTES) console.warn(`注意: 公開対象 ${gb}GB。6GBを超えたので除外の見直しが必要です`);
+  const gb = (total / LIMIT_BYTES).toFixed(2);
+  assert.ok(total < LIMIT_BYTES, `公開対象 ${gb}GB がサイト上限の1GB以上です`);
   console.log(`公開対象の合計: ${gb}GB`);
 }
 

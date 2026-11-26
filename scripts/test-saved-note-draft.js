@@ -28,18 +28,21 @@ async function main() {
   try {
     const input = fixture();
     input.record.note.draftBundle = saveNoteDraftBundle(input, { rootDir });
+    assert.ok(input.record.note.draftBundle.path.startsWith("data/note-drafts/20260910/"),
+      "the archive path is portable across the browser and all writers");
     const original = structuredClone(input);
     const summary = buildPredictionSummary({ date: input.record.date, predictions: [input.record] });
     assert.deepEqual(summary.predictions[0].note.draftBundle, input.record.note.draftBundle);
     assert.equal(summary.predictions[0].note.audit, undefined, "do not duplicate full audit into lightweight summary");
     const bytes = fs.readFileSync(path.join(rootDir, input.record.note.draftBundle.path), "utf8");
+    const draftUrl = "https://raw.githubusercontent.com/takechanman12250711-oss/chappy-boatrace-ai/main/" + input.record.note.draftBundle.path;
     const calls = [];
     const fetchImpl = async (url, options) => {
       calls.push(url);
       assert.equal(options.cache, "no-store");
       assert.ok(options.signal instanceof AbortSignal);
       const body = url === `data/predictions/summaries/${input.record.date}.json`
-        ? JSON.stringify(summary) : url === input.record.note.draftBundle.path ? bytes : null;
+        ? JSON.stringify(summary) : url === draftUrl ? bytes : null;
       assert.notEqual(body, null, "only summary and exact immutable snapshot may be fetched");
       return { ok: true, text: async () => body };
     };
@@ -48,7 +51,8 @@ async function main() {
     assert.deepEqual(saved.bundle.baselinePracticalTickets, input.baselinePracticalTickets);
     assert.deepEqual(saved.bundle.generationAudit, input.record.note.audit);
     assert.deepEqual(input, original, "reading must not mutate or regenerate source");
-    assert.equal(calls.length, 2, "never fetch huge daily prediction originals");
+    assert.deepEqual(calls, ["data/predictions/summaries/20260910.json", draftUrl],
+      "Pages serves the summary and GitHub serves the exact archive");
     cases += 1;
 
     for (const mutate of [

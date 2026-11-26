@@ -97,6 +97,7 @@ jobs:
             /*
             !/data/predictions/20[0-9][0-9][0-1][0-9][0-3][0-9].json
             !/data/predictions/source-archives/
+            !/data/note-drafts/
             !/data/results/
             !/data/outer-attack-sources/
             !/data/independent-autonomous-forward/
@@ -116,6 +117,27 @@ jobs:
         with:
           source: ./
           destination: ./_site
+      - name: Pin archive URLs to the deployed snapshot
+        shell: bash
+        run: |
+          release="$(git rev-parse HEAD)"
+          [[ "$release" =~ ^[0-9a-f]{40}$ ]]
+          branch_url="https://raw.githubusercontent.com/$GITHUB_REPOSITORY/main/"
+          release_url="https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$release/"
+          for file in _site/js/saved-note-draft.js _site/js/home-today-panel.js; do
+            grep -Fq "$branch_url" "$file"
+            sed -i "s#$branch_url#$release_url#g" "$file"
+            grep -Fq "$release_url" "$file"
+          done
+      - name: Check built Pages size
+        shell: bash
+        run: |
+          bytes="$(du -sb --apparent-size _site | cut -f1)"
+          echo "Built Pages size: $bytes bytes"
+          if [ "$bytes" -ge 1000000000 ]; then
+            echo "::error::GitHub Pages output is at or above the 1 GB deployment limit ($bytes bytes)"
+            exit 1
+          fi
       - uses: actions/upload-pages-artifact@v3
         id: pages-artifact
         with:
