@@ -772,5 +772,6 @@ module.exports = {
   verifyPreparedPredictionGitSave,
   cleanupRestoredPredictionSources,
   preparePredictionGitSave,
+  cliBaselineSnapshots,
   main
 };
