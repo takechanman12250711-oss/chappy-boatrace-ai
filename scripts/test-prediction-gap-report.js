@@ -51,3 +51,8 @@ if (shouldRunRestoredWorkload()) {
     [workloadPath.join(__dirname, "benchmark-restored-prediction-input-workload.js")], { stdio: "inherit" });
   assert.equal(fullWorkload.status, 0, "宣言した全日付のworkload性能検査が合格する");
 }
+
+const { spawnSync: runWriterBudgetTestChild } = require("node:child_process");
+const writerBudgetFixtures = runWriterBudgetTestChild(process.execPath,
+  [workloadPath.join(__dirname, "test-prediction-input-writer-budget.js")], { stdio: "inherit" });
+assert.equal(writerBudgetFixtures.status, 0, "保存証拠によるwriter予算監査の小fixtureが合格する");
