@@ -13,8 +13,9 @@ function deferred() {
   return { promise, resolve, reject };
 }
 
-function createHarness() {
+function createHarness({ delayRace = false } = {}) {
   const pendingStats = deferred();
+  const pendingRace = deferred();
   const listeners = new Map();
   const windowListeners = new Map();
   const scripts = [];
@@ -64,7 +65,11 @@ function createHarness() {
     head: {
       appendChild(script) {
         scripts.push(script);
-        queueMicrotask(() => script.emit("load"));
+        if (delayRace && script.src.startsWith("js/script.js?")) {
+          pendingRace.promise.then(() => script.emit("load"));
+        } else {
+          queueMicrotask(() => script.emit("load"));
+        }
       }
     },
     createElement() {
@@ -90,7 +95,7 @@ function createHarness() {
     console: { error: (...args) => errors.push(args) }
   }, { filename: "app-runtime-loader.js" });
   return {
-    pendingStats, replays, status, errors, dispatchView,
+    pendingStats, pendingRace, replays, status, errors, dispatchView,
     click: view => click(target(view)),
     clickAction: id => click(target("", id)),
     get currentView() { return currentView; },
@@ -166,6 +171,28 @@ async function main() {
   await flush();
   assert.deepEqual(action.replays, ["fetchRaceBtn"], "unrelated action invocation retains its replay contract");
   assert.equal(action.currentView, "prediction");
+
+  const latestResult = createHarness({ delayRace: true });
+  latestResult.click("race");
+  latestResult.click("prediction");
+  latestResult.click("result");
+  await flush();
+  assert.equal(latestResult.statsRequests, 1);
+  latestResult.pendingRace.resolve();
+  await flush();
+  assert.equal(latestResult.currentView, "prediction", "older race load cannot cancel the pending result navigation");
+  await finish(latestResult);
+  assert.equal(latestResult.currentView, "result");
+  assert.deepEqual(latestResult.replays, ["result"]);
+
+  const latestRace = createHarness({ delayRace: true });
+  latestRace.dispatchView("prediction");
+  latestRace.click("race");
+  await flush();
+  latestRace.pendingRace.resolve();
+  await flush();
+  assert.equal(latestRace.currentView, "race", "current race intent still replays");
+  assert.deepEqual(latestRace.replays, ["race"]);
 
   console.log("stats runtime navigation intent regression: passed");
 }
