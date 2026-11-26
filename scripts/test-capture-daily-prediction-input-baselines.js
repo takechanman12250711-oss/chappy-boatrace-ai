@@ -9,6 +9,7 @@ const archiveApi = require("./daily-prediction-source-archive");
 const {
   capturePredictionInputBaseline
 } = require("./prepare-daily-prediction-git-save");
+const captureApi = require("./capture-daily-prediction-input-baselines");
 
 const captureScript = path.join(__dirname, "capture-daily-prediction-input-baselines.js");
 const saveScript = path.join(__dirname, "prepare-daily-prediction-git-save.js");
@@ -161,6 +162,104 @@ try {
   const empty = fixture("empty", []);
   const emptyResult = run(empty.root, captureScript, ["--all", "--output", empty.output]);
   check(emptyResult.status === 0 && fs.readFileSync(empty.output, "utf8").trim() === "{}" && /0/.test(emptyResult.stdout), "empty modified-date selection emits an explicit empty map");
+
+  // A result matcher can modify a tracked source that was clean at capture time.
+  function trackedFixture(name) {
+    const f = fixture(name, ["20261120", "20261125"]);
+    git(f.root, "add", "data/predictions");
+    git(f.root, "commit", "-qm", "Track synthetic raw before matching");
+    const changed = readSource(f, f.dates[0]);
+    changed.inputMarker = "changed-before-capture";
+    fs.writeFileSync(path.join(f.root, "data", "predictions", `${f.dates[0]}.json`), JSON.stringify(changed));
+    return f;
+  }
+
+  const included = trackedFixture("included-clean");
+  const defaultOutput = path.join(included.root, "default-snapshots.json");
+  check(run(included.root, captureScript, ["--all", "--output", defaultOutput]).status === 0 &&
+    Object.keys(JSON.parse(fs.readFileSync(defaultOutput, "utf8"))).join() === included.dates[0],
+  "default --all retains the modified-only selection");
+  const includedBefore = included.dates.map(date => fs.readFileSync(path.join(included.root, "data", "predictions", `${date}.json`), "utf8"));
+  const capturedIncluded = run(included.root, captureScript, ["--all", "--include-date", "2026-11-25", "--include-date=2026/11/25", `--include-date=${included.dates[0]}`, "--output", included.output]);
+  check(capturedIncluded.status === 0 &&
+    Object.keys(JSON.parse(fs.readFileSync(included.output, "utf8"))).join() === included.dates.join(),
+  "include-date unions the clean tracked day, normalizes and deduplicates both argument forms");
+  check(included.dates.every((date, i) => fs.readFileSync(path.join(included.root, "data", "predictions", `${date}.json`), "utf8") === includedBefore[i]) &&
+    git(included.root, "diff", "--cached", "--name-only") === "" && !fs.existsSync(archiveApi.archiveDirectoryFor(included.root)),
+  "including a clean day leaves raw bytes, staging and archives unchanged");
+  annotate(included);
+  const savedIncluded = run(included.root, saveScript, ["--all", "--baseline-snapshots", included.output]);
+  check(savedIncluded.status === 0, `newly modified included day passes the existing save CLI: ${savedIncluded.stderr}`);
+  check(fs.readFileSync(included.index, "utf8") === "{\"syntheticIndex\":true}\n" &&
+    !git(included.root, "diff", "--cached", "--name-only").includes("snapshots.json"),
+  "existing save keeps the index content and does not stage the added-date map");
+
+  const includedTicket = trackedFixture("included-ticket-change");
+  check(run(includedTicket.root, captureScript, ["--all", `--include-date=${includedTicket.dates[1]}`, "--output", includedTicket.output]).status === 0,
+    "clean-day ticket fixture is captured before its change");
+  const ticketSource = readSource(includedTicket, includedTicket.dates[1]);
+  ticketSource.predictions[0].tickets[0] = "3-1-2";
+  fs.writeFileSync(path.join(includedTicket.root, "data", "predictions", `${includedTicket.dates[1]}.json`), JSON.stringify(ticketSource));
+  check(run(includedTicket.root, saveScript, ["--all", "--baseline-snapshots", includedTicket.output], { DAILY_PREDICTION_RAW_SAVE_LIMIT_BYTES: "1" }).status !== 0 &&
+    git(includedTicket.root, "diff", "--cached", "--name-only") === "" && !fs.existsSync(archiveApi.archiveDirectoryFor(includedTicket.root)),
+  "a ticket change on an included clean day fails before every archive and stage");
+
+  const apiFixture = trackedFixture("api-included");
+  const includeDates = ["2026/11/25", "20261120", "2026-11-25"];
+  const apiSnapshots = captureApi.capturePredictionInputBaselines({ rootDirectory: apiFixture.root, all: true, includeDates });
+  check(Object.keys(apiSnapshots).join() === apiFixture.dates.join() && includeDates.join() === "2026/11/25,20261120,2026-11-25",
+    "library includeDates uses the same union without changing the caller's array");
+  check(Object.keys(captureApi.capturePredictionInputBaselines({ rootDirectory: apiFixture.root, all: true, includeDates: [] })).join() === apiFixture.dates[0],
+    "empty library includeDates retains default --all behavior");
+  check(Object.keys(captureApi.capturePredictionInputBaselines({ rootDirectory: apiFixture.root, argv: [`--date=${apiFixture.dates[1]}`], env: {}, includeDates: [] })).join() === apiFixture.dates[1],
+    "empty library includeDates retains the existing single-date resolver");
+
+  for (const [name, includeDates] of [
+    ["non-array", "20261125"], ["null", null], ["non-string", [20261125]],
+    ["empty-string", [""]], ["invalid-date", ["not-a-date"]], ["array-hole", Array(1)]
+  ]) {
+    let rejected = false;
+    try { captureApi.capturePredictionInputBaselines({ rootDirectory: apiFixture.root, all: true, includeDates }); }
+    catch { rejected = true; }
+    check(rejected, `library ${name} dates are rejected before capture`);
+  }
+  let rejectedWithoutAll = false;
+  try { captureApi.capturePredictionInputBaselines({ rootDirectory: apiFixture.root, includeDates: [apiFixture.dates[1]] }); }
+  catch { rejectedWithoutAll = true; }
+  check(rejectedWithoutAll, "nonempty library includeDates requires all mode");
+
+  for (const [name, args] of [
+    ["missing", ["--all", "--include-date"]],
+    ["empty", ["--all", "--include-date="]],
+    ["invalid", ["--all", "--include-date=not-a-date"]],
+    ["flag-value", ["--all", "--include-date", "--all"]],
+    ["without-all", ["--date=20261125", "--include-date=20261125"]]
+  ]) {
+    const f = trackedFixture(`include-argument-${name}`);
+    check(run(f.root, captureScript, [...args, "--output", f.output]).status !== 0 && !fs.existsSync(f.output) &&
+      git(f.root, "diff", "--cached", "--name-only") === "", `${name} include-date argument fails without output or staging`);
+  }
+
+  for (const [name, content] of [["invalid-json", "{private-included-json"], ["invalid-shape", "null"]]) {
+    const f = fixture(`include-${name}`, ["20261120", "20261125"]);
+    fs.writeFileSync(path.join(f.root, "data", "predictions", `${f.dates[1]}.json`), content);
+    git(f.root, "add", "data/predictions");
+    git(f.root, "commit", "-qm", "Track synthetic additional input");
+    const data = readSource(f, f.dates[0]);
+    data.inputMarker = "changed-before-capture";
+    fs.writeFileSync(path.join(f.root, "data", "predictions", `${f.dates[0]}.json`), JSON.stringify(data));
+    const result = run(f.root, captureScript, ["--all", `--include-date=${f.dates[1]}`, "--output", f.output]);
+    check(result.status !== 0 && !fs.existsSync(f.output) && !result.stderr.includes("private-included-json") &&
+      git(f.root, "diff", "--cached", "--name-only") === "", `later included ${name} creates no partial map or source snippets`);
+  }
+  const missingIncluded = trackedFixture("include-missing-source");
+  check(run(missingIncluded.root, captureScript, ["--all", "--include-date=20261126", "--output", missingIncluded.output]).status !== 0 &&
+    !fs.existsSync(missingIncluded.output) && git(missingIncluded.root, "diff", "--cached", "--name-only") === "",
+  "a missing explicitly included later date fails without a partial map");
+  fs.writeFileSync(missingIncluded.output, "keep-the-existing-map\n");
+  check(run(missingIncluded.root, captureScript, ["--all", "--include-date=20261126", "--output", missingIncluded.output]).status !== 0 &&
+    fs.readFileSync(missingIncluded.output, "utf8") === "keep-the-existing-map\n",
+  "invalid included input cannot overwrite an existing output");
   console.log(`daily prediction input baseline capture: ${conditions} conditions ok`);
 } finally {
   fs.rmSync(temporary, { recursive: true, force: true });
