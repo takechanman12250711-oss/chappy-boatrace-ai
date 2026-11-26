@@ -926,3 +926,16 @@ assert.equal(
 );
 
 console.log("初期表示パフォーマンス回帰テスト: 合格");
+
+// Keep these bounded fixtures in ordinary CI. Only the existing read-only
+// charter manual performance job also measures the frozen archive sample.
+const { spawnSync: runBaselineTestChild } = require("node:child_process");
+const { shouldRunArchivedBenchmark } = require("./benchmark-daily-prediction-input-baselines");
+const baselineFixtures = runBaselineTestChild(process.execPath,
+  [path.join(__dirname, "test-benchmark-daily-prediction-input-baselines.js")], { stdio: "inherit" });
+assert.equal(baselineFixtures.status, 0, "baseline性能検査の小fixtureが合格する");
+if (shouldRunArchivedBenchmark()) {
+  const baselineArchiveSample = runBaselineTestChild(process.execPath,
+    [path.join(__dirname, "benchmark-daily-prediction-input-baselines.js")], { stdio: "inherit" });
+  assert.equal(baselineArchiveSample.status, 0, "固定archive標本のbaseline性能検査が合格する");
+}
