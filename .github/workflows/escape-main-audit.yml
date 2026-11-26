@@ -5,6 +5,10 @@ on:
     paths:
       - 'scripts/audit-escape-main.cjs'
       - 'scripts/research-escape-partners.cjs'
+      - 'scripts/escape-partner-order-*.cjs'
+      - 'tests/escape-partner-order-forward.test.cjs'
+      - 'config/escape-partner-order-forward.json'
+      - 'data/experiments/escape-partner-order-forward/model.json'
       - 'scripts/escape-partner-structured-forward.cjs'
       - 'scripts/test-escape-partner-structured-forward.cjs'
       - 'config/escape-partner-structured-forward.json'
@@ -88,6 +92,10 @@ on:
   pull_request:
     paths:
       - 'scripts/research-escape-partners.cjs'
+      - 'scripts/escape-partner-order-*.cjs'
+      - 'tests/escape-partner-order-forward.test.cjs'
+      - 'config/escape-partner-order-forward.json'
+      - 'data/experiments/escape-partner-order-forward/model.json'
       - 'scripts/escape-partner-structured-forward.cjs'
       - 'scripts/test-escape-partner-structured-forward.cjs'
       - 'config/escape-partner-structured-forward.json'
@@ -190,6 +198,7 @@ jobs:
           node scripts/test-escape-main-audit.cjs
           node --test scripts/test-escape-partner-history.cjs
           node --test scripts/test-escape-partner-structured-forward.cjs
+          node --test tests/escape-partner-order-forward.test.cjs
           node --test scripts/test-partner-forward.cjs scripts/independent-role-selector.test.cjs scripts/independent-rule-forward.test.cjs scripts/independent-autonomous.test.cjs
           node --test scripts/test-escape-third-forward.cjs
           node --test scripts/test-racer-role-forward.cjs scripts/test-racer-role-forward-report.cjs scripts/test-racer-role-forward-artifact.cjs scripts/test-compare-racer-role-ranks.cjs
@@ -521,4 +530,65 @@ jobs:
         with:
           name: alternate-head-order-forward-report-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/alternate-head-order-forward-report.json
+          if-no-files-found: error
+
+  escape-partner-order:
+    if: ${{ github.event_name == 'schedule' && github.repository == 'takechanman12250711-oss/chappy-boatrace-ai' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 1
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/
+            /js/
+            /config/
+            /data/experiments/escape-partner-order-forward/model.json
+            /data/experiments/escape-partner-order-forward/receipts/
+            /data/stats/escape-partner-order-forward-report.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Build and save the escape partner order report
+        id: escape-partner-order-report
+        run: |
+          set -euo pipefail
+          script=scripts/escape-partner-order-forward.cjs
+          report=data/stats/escape-partner-order-forward-report.json
+          sparse_base="$RUNNER_TEMP/escape-partner-order-sparse-base"
+          sparse_inputs="$RUNNER_TEMP/escape-partner-order-sparse-inputs"
+          git sparse-checkout list > "$sparse_base"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          for attempt in 1 2 3; do
+            node "$script" paths > "$sparse_inputs"
+            if [ -s "$sparse_inputs" ]; then
+              git sparse-checkout add --stdin < "$sparse_inputs"
+            fi
+            node "$script" report
+            test -s "$report"
+            cp -- "$report" "$RUNNER_TEMP/escape-partner-order-forward-report.json"
+            echo 'report_ready=true' >> "$GITHUB_OUTPUT"
+
+            git add --sparse -- "$report"
+            if git diff --cached --quiet -- "$report"; then exit 0; fi
+            git commit --only -m 'Update escape partner order forward report' -- "$report"
+            if git push origin HEAD:refs/heads/main; then exit 0; fi
+            if [ "$attempt" = 3 ]; then exit 1; fi
+
+            git sparse-checkout set --no-cone --stdin < "$sparse_base"
+            git fetch --no-tags --depth=1 --filter=blob:none origin refs/heads/main
+            git checkout --detach FETCH_HEAD
+          done
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() && steps.escape-partner-order-report.outputs.report_ready == 'true' }}
+        with:
+          name: escape-partner-order-forward-report-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/escape-partner-order-forward-report.json
           if-no-files-found: error

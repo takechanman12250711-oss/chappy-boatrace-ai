@@ -69,6 +69,15 @@ async function collectAllRaceNotes({ date, loadSchedule, evaluate, createPredict
     });
   const summary = { date, targetCount: targets.length, existing: targets.filter(r => existing.has(`${date}-${r.jcd}-${r.raceNo}`)).length,
     evaluated: 0, waitingExhibition: 0, generated: 0, saved: 0, failures };
+  let escapePartnerOrderRecorder;
+  if (!dryRun && process.env.ESCAPE_PARTNER_ORDER_FORWARD_STAGE && process.env.GITHUB_REF === 'refs/heads/main') {
+    try {
+      escapePartnerOrderRecorder = require('./escape-partner-order-forward.cjs').createRecorder(
+        rootDir, process.env.ESCAPE_PARTNER_ORDER_FORWARD_STAGE, process.env, now);
+    } catch (error) {
+      console.warn(`逃げの相手組・着順研究の登録確認失敗: ${error.message}`);
+    }
+  }
   let headProtection, headProtectionProtocol;
   if (!dryRun && process.env.FOUR_KADO_HEAD_FORWARD_STAGE && process.env.GITHUB_REF === 'refs/heads/main') {
     try {
@@ -167,6 +176,13 @@ async function collectAllRaceNotes({ date, loadSchedule, evaluate, createPredict
           oddsSnapshot: prepared.oddsSnapshot, sourceCommit: process.env.GITHUB_SHA || null }, { rootDir });
         if (saved.status !== 'saved') throw new Error('note_source_not_saved');
         summary.saved++;
+        if (escapePartnerOrderRecorder) {
+          try {
+            await escapePartnerOrderRecorder.record(saved.path.split(path.sep).join('/'));
+          } catch (error) {
+            console.warn(`逃げの相手組・着順研究の一時保存失敗 ${raceKey}: ${error.message}`);
+          }
+        }
         if (headProtectionSnapshot) {
           try {
             headProtection.stageCapture(headProtectionSnapshot, { protocol: headProtectionProtocol, saved,

@@ -8,7 +8,7 @@ const { setTimeout: delay } = require('node:timers/promises');
 const REPOSITORY = 'takechanman12250711-oss/chappy-boatrace-ai';
 const RETRY_DELAYS = [2000, 4000];
 const BATCH_FILE = 'batch.json';
-const BATCH_PREFIXES = new Set(['racer-role-rank-forward', 'four-kado-head-forward', 'alternate-head-order-forward']);
+const BATCH_PREFIXES = new Set(['racer-role-rank-forward', 'four-kado-head-forward', 'alternate-head-order-forward', 'escape-partner-order-forward']);
 
 function utcInstant(value) {
   if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{3})?Z$/.test(value)) return NaN;
