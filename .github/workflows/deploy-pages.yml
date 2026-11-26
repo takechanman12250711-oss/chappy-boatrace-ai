@@ -117,6 +117,18 @@ jobs:
         with:
           source: ./
           destination: ./_site
+      - name: Pin archive URLs to the deployed snapshot
+        shell: bash
+        run: |
+          release="$(git rev-parse HEAD)"
+          [[ "$release" =~ ^[0-9a-f]{40}$ ]]
+          branch_url="https://raw.githubusercontent.com/$GITHUB_REPOSITORY/main/"
+          release_url="https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$release/"
+          for file in _site/js/saved-note-draft.js _site/js/home-today-panel.js; do
+            grep -Fq "$branch_url" "$file"
+            sed -i "s#$branch_url#$release_url#g" "$file"
+            grep -Fq "$release_url" "$file"
+          done
       - name: Check built Pages size
         shell: bash
         run: |

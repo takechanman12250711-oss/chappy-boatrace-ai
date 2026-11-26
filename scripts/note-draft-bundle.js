@@ -73,7 +73,7 @@ function saveNoteDraftBundle(input = {}, { rootDir = process.cwd() } = {}) {
   };
   const bytes = `${JSON.stringify(payload, null, 2)}\n`;
   const sha256 = createHash("sha256").update(bytes, "utf8").digest("hex");
-  const relativePath = path.join("data", "note-drafts", record.date, `${record.raceKey}-${sha256}.json`);
+  const relativePath = path.posix.join("data", "note-drafts", record.date, `${record.raceKey}-${sha256}.json`);
   const outputPath = path.resolve(rootDir, relativePath);
   const directory = path.dirname(outputPath);
   fs.mkdirSync(directory, { recursive: true });

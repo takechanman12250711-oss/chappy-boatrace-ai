@@ -104,6 +104,9 @@ for (const rel of [
 
 const deployment = fs.readFileSync(path.join(ROOT, ".github/workflows/deploy-pages.yml"), "utf8");
 assert.match(deployment, /^\s+!\/data\/note-drafts\/\s*$/m, "Pages の取得対象から保存原稿を外す");
+assert.match(deployment, /release="\$\(git rev-parse HEAD\)"/, "配布時のGitコミットを固定する");
+assert.match(deployment, /for file in _site\/js\/saved-note-draft\.js _site\/js\/home-today-panel\.js;/,
+  "予想原稿と着順のURLを配布時のGitコミットに固定する");
 
 // 画面が実際に参照する data/ の場所が除外されていないか、js から拾って確認する。
 const referenced = new Set();

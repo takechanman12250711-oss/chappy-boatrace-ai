@@ -27,9 +27,9 @@ async function main() {
   let cases = 0;
   try {
     const input = fixture();
-    const draft = saveNoteDraftBundle(input, { rootDir });
-    // 公開リポジトリに保存される Linux 版の参照パスを再現する。
-    input.record.note.draftBundle = { ...draft, path: draft.path.split(path.sep).join("/") };
+    input.record.note.draftBundle = saveNoteDraftBundle(input, { rootDir });
+    assert.ok(input.record.note.draftBundle.path.startsWith("data/note-drafts/20260910/"),
+      "the archive path is portable across the browser and all writers");
     const original = structuredClone(input);
     const summary = buildPredictionSummary({ date: input.record.date, predictions: [input.record] });
     assert.deepEqual(summary.predictions[0].note.draftBundle, input.record.note.draftBundle);
