@@ -107,14 +107,19 @@ test("independent defaults lead with tickets and keep saved reasons and v9 ticke
  const root=rootFor(t);
  for(const kind of ["escape","manshu"]){
   const b=fixture();b.monitor.kind=kind;
-  if(kind==="manshu"){b.article.title=b.article.title.replace("イン逃げ","万舟");b.monitor.article=structuredClone(b.article);}
+  if(kind==="manshu")b.article.title=b.article.title.replace("イン逃げ","万舟");
+  const originalReason="監視の根拠\n元の理由を短縮・差し替えしない。";
+  const separateParagraph="監視の根拠\n\n元の理由を短縮・差し替えしない。\n\n別の観察も残す。";
+  b.article.paidText=b.article.paidText.replace(originalReason,separateParagraph);
+  b.article.fullText=b.article.fullText.replace(originalReason,separateParagraph);
+  b.monitor.article=structuredClone(b.article);
   const saved=store(root,b),now=Date.parse(b.record.deadlineAt)-300000;
   const old=publicationPayload(saved.name,root,now,{presentationVersion:"readable-v9"});
   const next=publicationPayload(saved.name,root,now);
   for(const field of ["title","paidText","price","practicalTicketCount"])assert.equal(next[field],old[field]);
   assert.equal(next.presentationVersion,"readable-v11");
   assert.equal(next.freeText.split("\n").length, 2);
-  assert.match(next.closingText,/監視の根拠\n元の理由を短縮・差し替えしない。/);
+  assert.match(next.closingText,/監視の根拠\n元の理由を短縮・差し替えしない。\n別の観察も残す。/);
   assert.ok(next.body.indexOf("🎯 独立本命") < next.body.indexOf("監視の根拠"));
   assert.deepEqual(parsePublishedDisplayProof(next),{...parsePublishedDisplayProof(old),presentationVersion:"readable-v11"});
  }

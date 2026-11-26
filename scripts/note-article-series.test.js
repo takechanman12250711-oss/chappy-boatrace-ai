@@ -47,7 +47,7 @@ test('intake preserves complete independent original and has one immutable path'
     assert.equal(saveIndependentMonitorNote(b, { rootDir, now }).changed, false);
     const p = publicationPayload(saved.sourcePath, rootDir, now);
     assert.equal(p.title, b.article.title);
-    assert.ok(p.freeText.includes('元の理由を短縮・差し替えしない。'));
+    assert.ok(p.closingText.includes('元の理由を短縮・差し替えしない。'));
     assert.ok(p.paidText.startsWith(kind === 'escape' ? '🎯 独立本命' : '💥 独立万舟'));
     const shown=require('./note-plain-presentation.cjs').parsePaidText(p.paidText);
     assert.deepEqual(shown.sections.flatMap(section=>section.tickets), ['1-2-3', '1-2-4']);

@@ -114,7 +114,10 @@ function article(source, bundle, { legacyReader }) {
   } else {
     const previous = legacyReader(source, bundle);
     lead = `🔎 ${SERIES[series].label}の独立予想`;
-    detail = previous.freeText.split('\n\n').find(block => block.startsWith('🧭 展開の考え方\n'));
+    const start = previous.freeText.indexOf('\n\n🧭 展開の考え方\n');
+    const end = previous.freeText.lastIndexOf('\n\n🎟️ この記事の買い目\n');
+    if (start < 0 || end <= start) throw Error('compact_independent_explanation_invalid');
+    detail = previous.freeText.slice(start + 2, end);
     paidText = previous.paidText;
   }
   const retained = String(source.freeText || '').split('\n\n').filter(block =>
