@@ -68,7 +68,7 @@ function defaultRuntime(value, label) {
   `${label}: default Node20/Linux evidence required`);
 }
 
-function benchmarkEvidence(value) {
+function benchmarkEvidence(value, observedAt) {
   requireValue(object(value), "benchmark evidence required");
   const identity = nativeIdentity(value.run, value.job, BENCHMARK_PATH, "build");
   const report = value.report;
@@ -113,6 +113,7 @@ function benchmarkEvidence(value) {
   const jobCompleted = timestamp(value.job.completed_at, "benchmark job.completed_at");
   requireValue(runCreated <= jobStarted && jobCompleted > jobStarted && jobStarted <= started &&
     finished <= jobCompleted, "benchmark report lies outside native job timestamps");
+  requireValue(jobCompleted <= observedAt, "benchmark completion is after evidence observation");
   requireValue(finished > started && positive(report.elapsedMs) && Math.abs(finished - started - report.elapsedMs) <= 1 &&
     report.elapsedMs >= guardMs && report.elapsedMs < JOB_LIMIT_MS && report.limitMs === JOB_LIMIT_MS,
   "benchmark elapsed/deadline mismatch");
@@ -147,13 +148,18 @@ function coverage(value) {
   return result;
 }
 
-function writerEvidence(value, benchmark, expectedWorkflowBlob) {
+function writerEvidence(value, benchmark, expectedWorkflowBlob, observedAt) {
   requireValue(object(value), "writer evidence required");
   const identity = nativeIdentity(value.run, value.job, WRITER_PATH, "collect");
   requireValue(value.run.head_branch === "main" && ["push", "schedule", "workflow_dispatch"].includes(value.run.event), "writer branch/event mismatch");
   const runCreated = timestamp(value.run.created_at, "writer run.created_at");
+  requireValue(runCreated <= observedAt, "writer creation is after evidence observation");
   const job = value.job;
   requireValue(["queued", "in_progress", "completed", "waiting", "pending"].includes(job.status), "writer job status invalid");
+  if (job.completed_at !== null && job.completed_at !== undefined) {
+    requireValue(job.status === "completed" && timestamp(job.completed_at, "writer job.completed_at") <= observedAt,
+      "writer completion is inconsistent with evidence observation/status");
+  }
   requireValue(Array.isArray(job.steps), "writer job steps missing");
   const names = WRITER_STEPS.map(name => job.steps.filter(step => step.name === name));
   requireValue(names.every(found => found.length === 1), "writer required stage missing or duplicated");
@@ -175,7 +181,17 @@ function writerEvidence(value, benchmark, expectedWorkflowBlob) {
     productionWriterBudgetProved: false, productionGuardEnabled: false };
   if (value.actualCheckout !== null && value.actualCheckout !== undefined) {
     requireValue(object(value.actualCheckout) && sha(value.actualCheckout.sha) && sha(value.actualCheckout.workflowBlob), "actual checkout SHA/workflow blob invalid");
-    timestamp(value.actualCheckout.generatedAt, "actual checkout.generatedAt");
+    const generated = timestamp(value.actualCheckout.generatedAt, "actual checkout.generatedAt");
+    let sourceUpperBound = observedAt;
+    for (const [endValue, label] of [[job.completed_at, "writer job.completed_at"],
+      [steps[0].completed_at, "checkout step.completed_at"]]) {
+      if (endValue !== null && endValue !== undefined) {
+        const knownEnd = timestamp(endValue, label);
+        requireValue(knownEnd <= observedAt, `${label}: after evidence observation`);
+        sourceUpperBound = Math.min(sourceUpperBound, knownEnd);
+      }
+    }
+    requireValue(generated <= sourceUpperBound, "actual checkout generation is after its observed upper bound");
     result.actualCheckout = { sha: value.actualCheckout.sha, generatedAt: value.actualCheckout.generatedAt,
       workflowBlob: value.actualCheckout.workflowBlob };
     result.actualCheckoutDiffersMetadataHead = value.actualCheckout.sha !== identity.metadataHead;
@@ -183,18 +199,19 @@ function writerEvidence(value, benchmark, expectedWorkflowBlob) {
   } else result.evidenceGaps.push("Actual main checkout ref/generation/workflow blob are unknown.");
   if (job.started_at !== null && job.started_at !== undefined) {
     const started = timestamp(job.started_at, "writer job.started_at");
-    requireValue(started >= runCreated, "writer job starts before run creation");
+    requireValue(started >= runCreated && started <= observedAt, "writer job start is outside evidence observation");
     result.preJobGapMs = started - runCreated;
     if (value.fetchJob !== null && value.fetchJob !== undefined) {
       nativeIdentity(value.run, value.fetchJob, WRITER_PATH, "fetch_results");
       requireValue(value.fetchJob.status === "completed" && value.fetchJob.conclusion === "success", "upstream fetch job is not complete/successful");
+      const fetchStarted = timestamp(value.fetchJob.started_at, "fetch job.started_at");
       const fetched = timestamp(value.fetchJob.completed_at, "fetch job.completed_at");
-      requireValue(started >= fetched, "collect starts before fetch completes");
+      requireValue(runCreated <= fetchStarted && fetchStarted < fetched && started >= fetched, "upstream fetch timestamps are inconsistent");
       result.fetchToCollectGapMs = started - fetched;
     }
     if (job.status === "completed") {
       const completed = timestamp(job.completed_at, "writer job.completed_at");
-      requireValue(completed > started && typeof job.conclusion === "string", "writer job completion invalid");
+      requireValue(completed > started && completed <= observedAt && typeof job.conclusion === "string", "writer job completion invalid");
       result.observedWholeJobMs = completed - started;
       result.observedRemainingMs = JOB_LIMIT_MS - result.observedWholeJobMs;
       let previousEnd = started;
@@ -240,17 +257,19 @@ function auditPredictionInputWriterBudget(input) {
     limits: "Supplied saved evidence is validated, not authenticated or remeasured. Job runtime includes checkout/setup/restore/builders/save; pre-job/dependency gaps are separate. Equal counts and cross-run sums never prove integrated production timing or a cancellation cause." };
   try {
     requireValue(object(input) && input.version === INPUT_VERSION && input.repository === REPOSITORY, "writer budget input version/repository mismatch");
-    timestamp(input.generatedAt, "input.generatedAt");
+    const observedAt = timestamp(input.generatedAt, "input.generatedAt");
+    requireValue(observedAt <= Date.parse(output.generatedAt), "evidence observation is after diagnostic generation");
     const source = sourceRef(input.source, "source");
+    requireValue(timestamp(source.generatedAt, "source.generatedAt") <= observedAt, "source generation is after evidence observation");
     requireValue(sha(input.source.workflowBlob), "source workflow blob required");
     output.source = { ...source, workflowBlob: input.source.workflowBlob, evidenceGeneratedAt: input.generatedAt };
-    output.benchmark = benchmarkEvidence(input.benchmark);
+    output.benchmark = benchmarkEvidence(input.benchmark, observedAt);
     requireValue(Array.isArray(input.writers) && input.writers.length > 0 && input.writers.length <= 100, "saved writer cases required");
     const seen = new Set();
     for (const value of input.writers) {
       const key = `${value?.run?.id}/${value?.job?.id}`;
       requireValue(!seen.has(key), "duplicate saved writer job"); seen.add(key);
-      output.writers.push(writerEvidence(value, output.benchmark, input.source.workflowBlob));
+      output.writers.push(writerEvidence(value, output.benchmark, input.source.workflowBlob, observedAt));
     }
     const projections = output.writers.filter(writer => writer.successfulTimingSample).map(writer => writer.projection);
     output.projectionSummary = { successfulTimingSamples: projections.length,

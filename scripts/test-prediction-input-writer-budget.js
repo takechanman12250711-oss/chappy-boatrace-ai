@@ -183,7 +183,38 @@ for (const change of [
   v => { v.benchmark.report.startedAt = iso(at("04:00:00")); v.benchmark.report.finishedAt = iso(at("04:00:00") + 1055509); },
   v => { v.benchmark.report.startedAt = iso(at("06:00:00")); v.benchmark.report.finishedAt = iso(at("06:00:00") + 1055509); },
   v => { v.benchmark.source.generatedAt = iso(at("06:00:00")); },
-  v => { v.benchmark.source.inputGeneratedAt = iso(at("06:00:00")); }
+  v => { v.benchmark.source.inputGeneratedAt = iso(at("06:00:00")); },
+  v => { v.source.generatedAt = "2027-11-26T00:00:00Z"; },
+  v => { v.generatedAt = "2099-01-01T00:00:00Z"; },
+  v => { v.generatedAt = "2020-01-01T00:00:00Z"; },
+  v => { v.generatedAt = iso(at("05:10:00")); v.source.generatedAt = iso(at("04:00:00")); },
+  v => { v.writers[0].actualCheckout.generatedAt = "2027-11-26T00:00:00Z"; },
+  v => { v.writers[0].actualCheckout.generatedAt = iso(at("08:05:00")); },
+  v => {
+    const w = v.writers[0]; w.job.conclusion = "cancelled";
+    for (const step of w.job.steps) Object.assign(step, { conclusion: "skipped", started_at: null, completed_at: null });
+    w.actualCheckout.generatedAt = iso(at("08:30:00"));
+  },
+  v => {
+    const w = v.writers[0]; Object.assign(w.job, { status: "in_progress", conclusion: null, completed_at: null });
+    w.actualCheckout.generatedAt = "2027-11-26T00:00:00Z";
+  },
+  v => {
+    const w = v.writers[0]; Object.assign(w.job, { status: "in_progress", conclusion: null,
+      started_at: iso(at("15:00:00")), completed_at: null }); w.actualCheckout = null;
+  },
+  v => { v.writers[0].job.completed_at = iso(at("15:00:00")); },
+  v => {
+    const w = v.writers[0], delta = 7 * 3600000;
+    for (const key of ["started_at", "completed_at"]) {
+      w.job[key] = iso(Date.parse(w.job[key]) + delta);
+      for (const step of w.job.steps) step[key] = iso(Date.parse(step[key]) + delta);
+    }
+  },
+  v => { v.writers[0].fetchJob.started_at = iso(at("15:00:00")); },
+  v => { v.writers[0].fetchJob.started_at = null; },
+  v => { Object.assign(v.writers[0].job, { status: "queued", started_at: null, completed_at: iso(at("15:00:00")) }); v.writers[0].actualCheckout = null; },
+  v => { Object.assign(v.writers[0].job, { status: "in_progress", started_at: null }); v.writers[0].actualCheckout = null; }
 ]) reject(change);
 
 const temporary = fs.mkdtempSync(path.join(os.tmpdir(), "writer-budget-test-"));
