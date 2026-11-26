@@ -2,7 +2,7 @@
 const test=require("node:test"),assert=require("node:assert/strict"),fs=require("node:fs"),os=require("node:os"),path=require("node:path");
 const {createHash}=require("node:crypto");
 const current=require("../scripts/note-readable-article"),frozenV9=require("../scripts/note-recovery-readable-v9.cjs");
-const model=require("../scripts/note-reader-presentation.cjs"),contract=require("../js/forecast-reader-contract");
+const model=require("../scripts/note-compact-presentation.cjs"),contract=require("../js/forecast-reader-contract");
 const {publicationPayload,verifyPublicationSource,parsePublishedDisplayProof}=require("../scripts/note-publication-source");
 const {fixture}=require("../scripts/note-independent-monitor-fixture");
 const hash=value=>createHash("sha256").update(value).digest("hex");
@@ -46,25 +46,44 @@ function normal(){
  },selectedAt);
  return bundle;
 }
-test("new default is v10 and uses the same saved main and complete groups as the app",()=>{
+test("new default is v11 and uses the same saved main and complete groups as the app",()=>{
  const b=structuredClone(require("../scripts/fixtures/reader-presentation.json").bundle),before=JSON.stringify(b);
  const a=current.readableArticle(b.article,b),app=contract.fromPrediction(b.record.prediction);
- assert.equal(a.presentationVersion,"readable-v10");
+ const previous=current.readableArticle(b.article,b,{presentationVersion:"readable-v10"});
+ assert.equal(a.presentationVersion,"readable-v11");
  const parsed=model.parsePaidText(a.paidText),canonical=groups=>groups.map(g=>({label:g.label,tickets:[...g.tickets].sort()}));
  assert.deepEqual(canonical(parsed.sections),canonical(app.groups));assert.equal(parsed.model.primaryCount,37);
+ const {articleBody}=require("../scripts/note-github-ui-transport");
+ const published=articleBody(a).split("\n");
+ assert.equal(published[3],"🎯 本命（7点）");
+ assert.ok(published.length < articleBody(previous).split("\n").length);
+ assert.match(a.freeText,/展開の見立て｜1号艇逃げ/);
+ assert.match(a.closingText,/1号艇　平均ST 0\.14／展示ST 0\.14／展示タイム 6\.90秒（6艇中5位タイ）/);
+ assert.match(a.closingText,/外隣の2号艇　展示ST 0\.06（中心艇より0\.08秒早い）/);
+ assert.ok(articleBody(a).endsWith(current.FREE_NOTICE));
  assert.doesNotMatch(a.fullText,/⭐ 中心の買い目|🌊 流し|有料/);
  assert.equal(JSON.stringify(b),before);
+});
+test("compact detail omits a six-boat ranking or numeric ST comparison when evidence is incomplete or marked",()=>{
+ const b=structuredClone(require("../scripts/fixtures/reader-presentation.json").bundle);
+ const { boats }=b.record.prediction.preRaceConditions;
+ delete boats[5].exhibitionTime;
+ boats[1].exhibitionStartMarker=boats[1].startExhibition.marker="F";
+ const a=current.readableArticle(b.article,b);
+ assert.match(a.closingText,/展示タイム 6\.90秒/);
+ assert.match(a.closingText,/外隣の2号艇　展示ST F0\.06/);
+ assert.doesNotMatch(a.closingText,/6艇中|中心艇より/);
 });
 test("explicit v9 is byte-identical to its frozen renderer",()=>{
  const b=normal(),before=JSON.stringify(b);
  assert.deepEqual(current.readableArticle(b.article,b,{presentationVersion:"readable-v9"}),frozenV9.readableArticle(b.article,b));
  assert.equal(JSON.stringify(b),before);
- assert.throws(()=>current.readableArticle(b.article,b,{presentationVersion:"unknown-v11"}),/unsupported/);
+ assert.throws(()=>current.readableArticle(b.article,b,{presentationVersion:"readable-v12"}),/unsupported/);
 });
-test("audited source and payload default to free v10 with a source-bound proof and no hidden internal candidate",t=>{
+test("audited source and payload default to free v11 with a source-bound proof and no hidden internal candidate",t=>{
  const root=rootFor(t),b=normal(),before=JSON.stringify(b),saved=store(root,b),now=Date.parse(b.record.selectedAt);
  const p=publicationPayload(saved.name,root,now);
- assert.equal(p.presentationVersion,"readable-v10");assert.equal(p.price,0);assert.equal(p.canPublish,true);
+ assert.equal(p.presentationVersion,"readable-v11");assert.equal(p.price,0);assert.equal(p.canPublish,true);
  assert.equal(p.practicalTicketCount,1);assert.deepEqual(verifyPublicationSource(p,root,now),p);
  const proof=parsePublishedDisplayProof(p);
  assert.equal(proof.modelSubset.label,contract.MAIN);assert.equal(proof.modelSubset.includedInPublishedResult,true);
@@ -73,18 +92,18 @@ test("audited source and payload default to free v10 with a source-bound proof a
  assert.ok(!p.body.includes(b.article.paywallMarker));assert.equal(JSON.stringify(b),before);
  assert.equal(fs.readFileSync(path.join(root,saved.name),"utf8"),saved.bytes);
 });
-test("explicit v9 source reconstruction retains its historical body while v10 becomes the current payload",t=>{
+test("explicit v9 source reconstruction retains its historical body while v11 becomes the current payload",t=>{
  const root=rootFor(t),b=normal(),saved=store(root,b),now=Date.parse(b.record.selectedAt);
  const old=publicationPayload(saved.name,root,now,{presentationVersion:"readable-v9"});
  const next=publicationPayload(saved.name,root,now);
- assert.equal(old.presentationVersion,"readable-v9");assert.equal(next.presentationVersion,"readable-v10");
+ assert.equal(old.presentationVersion,"readable-v9");assert.equal(next.presentationVersion,"readable-v11");
  assert.equal(old.price,0);assert.equal(next.price,0);
  assert.equal(old.paidText,frozenV9.readableArticle(b.article,b).paidText);
  assert.equal(parsePublishedDisplayProof(old).modelSubset.includedInPublishedResult,false);
  assert.throws(()=>verifyPublicationSource(old,root,now),/handoff_mismatch/);
  assert.deepEqual(verifyPublicationSource(old,root,now,{presentationVersion:"readable-v9"}),old);
 });
-test("independent defaults retain v9 body and source checks without normal-prediction regeneration",t=>{
+test("independent defaults lead with tickets and keep saved reasons and v9 ticket proof",t=>{
  const root=rootFor(t);
  for(const kind of ["escape","manshu"]){
   const b=fixture();b.monitor.kind=kind;
@@ -92,9 +111,12 @@ test("independent defaults retain v9 body and source checks without normal-predi
   const saved=store(root,b),now=Date.parse(b.record.deadlineAt)-300000;
   const old=publicationPayload(saved.name,root,now,{presentationVersion:"readable-v9"});
   const next=publicationPayload(saved.name,root,now);
-  for(const field of ["title","freeText","paidText","body","price","practicalTicketCount"])assert.equal(next[field],old[field]);
-  assert.equal(next.presentationVersion,"readable-v10");
-  assert.deepEqual(parsePublishedDisplayProof(next),{...parsePublishedDisplayProof(old),presentationVersion:"readable-v10"});
+  for(const field of ["title","paidText","price","practicalTicketCount"])assert.equal(next[field],old[field]);
+  assert.equal(next.presentationVersion,"readable-v11");
+  assert.equal(next.freeText.split("\n").length, 2);
+  assert.match(next.closingText,/監視の根拠\n元の理由を短縮・差し替えしない。/);
+  assert.ok(next.body.indexOf("🎯 独立本命") < next.body.indexOf("監視の根拠"));
+  assert.deepEqual(parsePublishedDisplayProof(next),{...parsePublishedDisplayProof(old),presentationVersion:"readable-v11"});
  }
 });
 test("default source gate still blocks expired snapshots, altered handoffs, bytes and skipped purchase decisions",t=>{
