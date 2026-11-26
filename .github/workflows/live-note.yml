@@ -34,6 +34,10 @@ on:
       - 'config/alternate-head-order-forward.json'
       - 'scripts/alternate-head-order-*.cjs'
       - 'tests/alternate-head-order-*.test.cjs'
+      - 'config/escape-partner-order-forward*.json'
+      - 'scripts/escape-partner-order-*.cjs'
+      - 'tests/escape-partner-order-*.test.cjs'
+      - 'data/experiments/escape-partner-order-forward/model*.json'
       - 'scripts/promotion-head-priority-comparison.cjs'
       - 'scripts/promotion-head-priority-forward.cjs'
       - 'scripts/promotion-role-priority-diagnostic.cjs'
@@ -125,6 +129,10 @@ on:
       - 'config/alternate-head-order-forward.json'
       - 'scripts/alternate-head-order-*.cjs'
       - 'tests/alternate-head-order-*.test.cjs'
+      - 'config/escape-partner-order-forward*.json'
+      - 'scripts/escape-partner-order-*.cjs'
+      - 'tests/escape-partner-order-*.test.cjs'
+      - 'data/experiments/escape-partner-order-forward/model*.json'
       - 'scripts/promotion-head-priority-comparison.cjs'
       - 'scripts/promotion-head-priority-forward.cjs'
       - 'scripts/promotion-role-priority-diagnostic.cjs'
@@ -239,6 +247,7 @@ jobs:
             data/racer-role-rank-forward
             data/experiments/four-kado-head-forward
             data/experiments/alternate-head-order-forward/receipts
+            data/experiments/escape-partner-order-forward
             data/promotion-head-priority-forward
             data/independent-autonomous-forward
             data/independent-rule-forward
@@ -258,6 +267,7 @@ jobs:
           node --test scripts/test-racer-role-forward.cjs scripts/test-racer-role-forward-report.cjs scripts/test-racer-role-forward-artifact.cjs scripts/test-compare-racer-role-ranks.cjs
           node --test tests/four-kado-head-protection.test.cjs tests/four-kado-head-forward.test.cjs
           node --test tests/alternate-head-order-*.test.cjs
+          node --test tests/escape-partner-order-forward.test.cjs
           node --test tests/promotion-head-priority-comparison.test.cjs tests/promotion-head-priority-forward.test.cjs
           node --test scripts/test-independent-head-forward-v2.cjs scripts/test-head-forward-contract.cjs scripts/test-head-forward-artifact.cjs scripts/test-head-forward-capture.cjs scripts/test-head-forward-report.cjs
           node --test scripts/independent-flow-roles.test.cjs scripts/independent-partner-selector.test.cjs scripts/independent-route-water.test.cjs scripts/independent-pair-route.test.cjs scripts/independent-weather.test.cjs scripts/independent-weather-v2.test.cjs
@@ -280,6 +290,7 @@ jobs:
           INDEPENDENT_CANDIDATE_DIR: /tmp/independent-autonomous
           OFFICIAL_START_RANK_STAGE: /tmp/official-start-rank-cache.json
           FOUR_KADO_HEAD_FORWARD_STAGE: /tmp/four-kado-head-forward/staged
+          ESCAPE_PARTNER_ORDER_FORWARD_STAGE: /tmp/escape-partner-order-forward
         run: |
           printf 'ALTERNATE_HEAD_ORDER_SOURCE_COMMIT=%s\n' "$(git rev-parse HEAD)" >> "$GITHUB_ENV"
           node scripts/collect-predictions.js --note-only
@@ -377,6 +388,75 @@ jobs:
       - name: Save autonomous research receipts
         if: always() && github.event_name != 'pull_request'
         run: node scripts/save-live-verification-sources.js
+
+      - name: Capture escape partner and order comparisons after publication handoff
+        id: escape-partner-order-capture
+        if: ${{ !cancelled() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
+        continue-on-error: true
+        timeout-minutes: 1
+        run: node scripts/escape-partner-order-forward.cjs capture /tmp/escape-partner-order-forward
+      - name: Save escape partner and order comparison batch on GitHub
+        id: escape-partner-order-artifact
+        if: ${{ !cancelled() && steps.escape-partner-order-capture.outcome == 'success' && steps.escape-partner-order-capture.outputs.count != '' && steps.escape-partner-order-capture.outputs.count != '0' }}
+        continue-on-error: true
+        timeout-minutes: 1
+        uses: actions/upload-artifact@v4
+        with:
+          name: escape-partner-order-forward-${{ github.run_id }}-${{ github.run_attempt }}
+          path: /tmp/escape-partner-order-forward/batch.json
+          retention-days: 90
+          if-no-files-found: error
+      - name: Read back the uploaded escape partner and order comparison batch
+        id: escape-partner-order-download
+        if: ${{ !cancelled() && steps.escape-partner-order-artifact.outcome == 'success' && steps.escape-partner-order-artifact.outputs.artifact-id != '' }}
+        continue-on-error: true
+        timeout-minutes: 1
+        uses: actions/download-artifact@v4
+        with:
+          artifact-ids: ${{ steps.escape-partner-order-artifact.outputs.artifact-id }}
+          path: /tmp/escape-partner-order-forward/downloaded
+          merge-multiple: true
+      - name: Wait for the same escape partner and order artifact to become readable
+        id: escape-partner-order-download-wait
+        if: ${{ !cancelled() && steps.escape-partner-order-download.outcome == 'failure' }}
+        continue-on-error: true
+        timeout-minutes: 1
+        run: |
+          attempt=/tmp/escape-partner-order-forward/downloaded
+          if [ -e "$attempt" ]; then mv -- "$attempt" "$attempt-first"; fi
+          sleep 2
+      - name: Retry reading the same escape partner and order artifact
+        id: escape-partner-order-download-retry
+        if: ${{ !cancelled() && steps.escape-partner-order-download-wait.outcome == 'success' }}
+        continue-on-error: true
+        timeout-minutes: 1
+        uses: actions/download-artifact@v4
+        with:
+          artifact-ids: ${{ steps.escape-partner-order-artifact.outputs.artifact-id }}
+          path: /tmp/escape-partner-order-forward/downloaded
+          merge-multiple: true
+      - name: Confirm escape partner and order artifact bytes and deadline
+        id: escape-partner-order-confirm
+        if: ${{ !cancelled() && (steps.escape-partner-order-download.outcome == 'success' || steps.escape-partner-order-download-retry.outcome == 'success') }}
+        continue-on-error: true
+        timeout-minutes: 1
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ESCAPE_PARTNER_ORDER_ARTIFACT_ID: ${{ steps.escape-partner-order-artifact.outputs.artifact-id }}
+          ESCAPE_PARTNER_ORDER_ARTIFACT_DIGEST: ${{ steps.escape-partner-order-artifact.outputs.artifact-digest }}
+        run: node scripts/escape-partner-order-forward.cjs seal /tmp/escape-partner-order-forward
+      - name: Persist sealed escape partner and order comparison receipts
+        id: escape-partner-order-save
+        if: ${{ !cancelled() && steps.escape-partner-order-confirm.outcome == 'success' }}
+        continue-on-error: true
+        run: node scripts/save-live-verification-sources.js
+      - name: Warn if escape partner and order comparison evidence could not be saved
+        if: >-
+          ${{ !cancelled() &&
+              (steps.escape-partner-order-capture.outcome == 'failure' || steps.escape-partner-order-artifact.outcome == 'failure' ||
+               (steps.escape-partner-order-download.outcome == 'failure' && steps.escape-partner-order-download-retry.outcome != 'success') ||
+               steps.escape-partner-order-confirm.outcome == 'failure' || steps.escape-partner-order-save.outcome == 'failure') }}
+        run: echo "::warning::Escape partner and order comparison evidence could not be saved. See the research steps above."
 
       - name: Capture fixed partner candidates without results
         id: partner-capture
