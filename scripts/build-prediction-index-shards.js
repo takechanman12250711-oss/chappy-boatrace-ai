@@ -98,10 +98,29 @@ function shardPayload(
   };
 }
 
-function splitCollection(
+// Only buildArtifacts passes normalized JSON here. Keep the public splitter's
+// original serialization path for getters, toJSON and other non-JSON inputs.
+function normalizedPayloadBytes(
+  collection,
+  offset,
+  count,
+  recordBytes
+) {
+  const envelope = shardPayload(
+    collection,
+    offset,
+    []
+  );
+  envelope.count = count;
+  return jsonBytes(envelope) +
+    recordBytes + Math.max(0, count - 1);
+}
+
+function splitCollectionRecords(
   collection,
   records,
-  options = {}
+  options = {},
+  normalizedJson = false
 ) {
   const targetBytes = Number(
     options.targetBytes ||
@@ -122,15 +141,26 @@ function splitCollection(
   const groups = [];
   let current = [];
   let offset = 0;
+  let currentRecordBytes = 0;
 
   source.forEach(record => {
+    const recordBytes = normalizedJson
+      ? jsonBytes([record]) - 2
+      : 0;
     const single = shardPayload(
       collection,
       offset + current.length,
       [record]
     );
     if (
-      jsonBytes(single) + 1 >
+      (normalizedJson
+        ? normalizedPayloadBytes(
+            collection,
+            offset + current.length,
+            1,
+            recordBytes
+          )
+        : jsonBytes(single)) + 1 >
       maxBytes
     ) {
       throw new Error(
@@ -138,14 +168,23 @@ function splitCollection(
       );
     }
 
-    const candidate = shardPayload(
-      collection,
-      offset,
-      [...current, record]
-    );
+    const candidate = normalizedJson
+      ? null
+      : shardPayload(
+          collection,
+          offset,
+          [...current, record]
+        );
     if (
       current.length &&
-      jsonBytes(candidate) + 1 >
+      (normalizedJson
+        ? normalizedPayloadBytes(
+            collection,
+            offset,
+            current.length + 1,
+            currentRecordBytes + recordBytes
+          )
+        : jsonBytes(candidate)) + 1 >
         targetBytes
     ) {
       groups.push({
@@ -154,9 +193,11 @@ function splitCollection(
       });
       offset += current.length;
       current = [record];
+      currentRecordBytes = recordBytes;
       return;
     }
     current.push(record);
+    currentRecordBytes += recordBytes;
   });
 
   if (current.length) {
@@ -215,6 +256,18 @@ function splitCollection(
   );
 }
 
+function splitCollection(
+  collection,
+  records,
+  options = {}
+) {
+  return splitCollectionRecords(
+    collection,
+    records,
+    options
+  );
+}
+
 function buildArtifacts(
   sourceIndex,
   options = {}
@@ -234,10 +287,11 @@ function buildArtifacts(
       ? index[collection]
       : [];
     const collectionShards =
-      splitCollection(
+      splitCollectionRecords(
         collection,
         records,
-        options
+        options,
+        true
       );
     shards.push(...collectionShards);
     collectionManifest[collection] = {
