@@ -702,4 +702,166 @@ assert.equal(
   "79.5点でも艇番不整合なら70点以上の精度母集団へ入れない"
 );
 
+function testAtomicMatcherSave() {
+  const fs = require("node:fs");
+  const os = require("node:os");
+  const path = require("node:path");
+  const vm = require("node:vm");
+  const { createRequire } = require("node:module");
+  const { spawnSync } = require("node:child_process");
+  const matcherPath = require.resolve("./match-predictions");
+  const source = fs.readFileSync(matcherPath, "utf8");
+  const nativeRequire = createRequire(matcherPath);
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "matcher-atomic-"));
+  const date = "20000101";
+  const input = { date, marker: "合成原本", predictions: [], verificationPredictions: [], resultsMatchedAt: "2000-01-02T00:00:00.000Z" };
+  const results = { date, races: [] };
+  const original = Buffer.from(JSON.stringify(input) + "\n");
+  const expected = Buffer.from(JSON.stringify(matchPredictions(input, results), null, 2) + "\n");
+  const primary = new Error("synthetic primary I/O failure");
+  primary.code = "ENOSPC";
+  const cleanupError = new Error("synthetic cleanup failure");
+  const cases = ["success", "umask", "partial-write", "rename", "chmod", "cleanup", "collision", "readonly", "require-only", "missing-prediction", "missing-result", "parse", "parse-result", "serialize"];
+  try {
+    for (const kind of cases) {
+      const directory = path.join(root, kind);
+      const predictions = path.join(directory, "data/predictions");
+      const resultDirectory = path.join(directory, "data/results");
+      fs.mkdirSync(predictions, { recursive: true });
+      fs.mkdirSync(resultDirectory, { recursive: true });
+      const output = path.join(predictions, `${date}.json`);
+      const resultFile = path.join(resultDirectory, `${date}.json`);
+      const otherDate = path.join(predictions, "20000102.json");
+      const preexisting = path.join(predictions, `${date}.json.old.tmp`);
+      fs.writeFileSync(output, kind === "parse" ? "{invalid" : original, { mode: 0o600 });
+      if (kind === "umask") fs.chmodSync(output, 0o644);
+      fs.writeFileSync(resultFile, kind === "parse-result" ? "{invalid" : JSON.stringify(results));
+      fs.writeFileSync(otherDate, "unrelated date");
+      fs.writeFileSync(preexisting, "unrelated temp");
+      if (kind === "missing-prediction") fs.unlinkSync(output);
+      if (kind === "missing-result") fs.unlinkSync(resultFile);
+      const before = fs.existsSync(output) ? fs.readFileSync(output) : null;
+      const logs = [];
+      const errors = [];
+      const opened = [];
+      const written = [];
+      const removed = [];
+      const shim = Object.create(fs);
+      shim.accessSync = (...args) => {
+        if (kind === "readonly") throw primary;
+        return fs.accessSync(...args);
+      };
+      shim.openSync = (file, ...args) => {
+        opened.push(file);
+        if (kind === "collision") fs.writeFileSync(file, "preexisting collision");
+        return fs.openSync(file, ...args);
+      };
+      shim.writeFileSync = (file, value, options) => {
+        written.push(file);
+        if (kind === "partial-write" || kind === "cleanup") {
+          fs.writeFileSync(file, String(value).slice(0, 13), options);
+          throw primary;
+        }
+        return fs.writeFileSync(file, value, options);
+      };
+      shim.renameSync = (...args) => {
+        if (kind === "rename") throw primary;
+        return fs.renameSync(...args);
+      };
+      shim.fchmodSync = (...args) => {
+        if (kind === "chmod") throw primary;
+        return fs.fchmodSync(...args);
+      };
+      shim.unlinkSync = file => {
+        removed.push(file);
+        if (kind === "cleanup") throw cleanupError;
+        return fs.unlinkSync(file);
+      };
+      const moduleRecord = { exports: {} };
+      const loader = name => name === "node:fs" ? shim : nativeRequire(name);
+      loader.main = kind === "require-only" ? {} : moduleRecord;
+      const processRecord = { argv: ["node", matcherPath, `--date=${date}`], env: {}, pid: process.pid, cwd: () => directory, exitCode: undefined };
+      const json = kind === "serialize" ? { parse: JSON.parse, stringify() { throw primary; } } : JSON;
+      const previousUmask = process.umask();
+      try {
+        if (kind === "umask") process.umask(0o077);
+        vm.runInNewContext(source, { require: loader, module: moduleRecord, exports: moduleRecord.exports, process: processRecord,
+          console: { log: value => logs.push(value), error: value => errors.push(value) }, Buffer, JSON: json },
+        { filename: matcherPath, timeout: 5000 });
+      } finally {
+        process.umask(previousUmask);
+      }
+      assert.equal(fs.readFileSync(otherDate, "utf8"), "unrelated date", `${kind}: selected date only`);
+      assert.equal(fs.readFileSync(preexisting, "utf8"), "unrelated temp", `${kind}: unrelated temp retained`);
+      if (kind === "success" || kind === "umask") {
+        assert.deepEqual(fs.readFileSync(output), expected, "successful bytes keep old JSON/UTF-8/newline");
+        assert.equal(fs.statSync(output).mode & 0o777, kind === "umask" ? 0o644 : 0o600, "successful replacement keeps destination mode despite umask");
+        assert.deepEqual(logs, ["結果照合完了：0/0R、的中0R"]);
+        assert.deepEqual(errors, []);
+        assert.equal(processRecord.exitCode, undefined);
+      } else {
+        assert.deepEqual(fs.existsSync(output) ? fs.readFileSync(output) : null, before, `${kind}: original retained`);
+        if (["partial-write", "rename", "chmod", "cleanup", "readonly", "serialize"].includes(kind)) {
+          assert.deepEqual(errors, [primary.stack], `${kind}: primary error retained`);
+          assert.equal(processRecord.exitCode, 1);
+          assert.deepEqual(logs, []);
+        } else if (["collision", "parse", "parse-result"].includes(kind)) {
+          assert.equal(processRecord.exitCode, 1);
+          assert.equal(errors.length, 1);
+          assert.deepEqual(logs, []);
+        } else {
+          assert.equal(processRecord.exitCode, undefined);
+          assert.deepEqual(errors, []);
+          assert.deepEqual(logs, kind === "missing-prediction" ? [`${date}の自動予想はありません`] : kind === "missing-result" ? [`${date}の公式結果はまだありません`] : []);
+        }
+      }
+      if (["require-only", "missing-prediction", "missing-result", "parse", "parse-result", "serialize", "readonly"].includes(kind)) {
+        assert.deepEqual(opened, [], `${kind}: no temporary creation`);
+        assert.deepEqual(written, [], `${kind}: no write`);
+      }
+      if (kind === "collision") {
+        assert.equal(fs.readFileSync(opened[0], "utf8"), "preexisting collision");
+        assert.deepEqual(written, [], "exclusive create does not overwrite collision");
+        assert.deepEqual(removed, [], "unowned collision is not removed");
+      } else if (kind === "cleanup") {
+        assert.equal(removed.length, 1, "cleanup attempted once despite secondary failure");
+        assert(fs.existsSync(opened[0]), "failed cleanup can leave only the owned temp");
+      } else {
+        for (const file of opened) assert(!fs.existsSync(file), `${kind}: no owned temp remains`);
+      }
+      assert.deepEqual(Object.keys(moduleRecord.exports).sort(), Object.keys(nativeRequire(matcherPath)).sort(), "public exports unchanged");
+    }
+
+    // chmod alone does not enforce read-only files when tests run as root.
+    // Use an unprivileged child in that case and compare with the old write.
+    if (typeof process.getuid === "function") {
+      const directory = path.join(root, "real-readonly");
+      const predictions = path.join(directory, "data/predictions");
+      fs.mkdirSync(predictions, { recursive: true });
+      fs.mkdirSync(path.join(directory, "data/results"), { recursive: true });
+      const output = path.join(predictions, `${date}.json`);
+      fs.writeFileSync(output, original, { mode: 0o444 });
+      fs.writeFileSync(path.join(directory, "data/results", `${date}.json`), JSON.stringify(results));
+      fs.chmodSync(root, 0o755);
+      fs.chmodSync(predictions, 0o777);
+      const identity = process.getuid() === 0 ? { uid: 65534, gid: 65534 } : {};
+      const options = { cwd: directory, encoding: "utf8", ...identity };
+      const old = spawnSync(process.execPath, ["-e", "require('node:fs').writeFileSync(process.argv[1], 'unexpected', 'utf8')", output], options);
+      const current = spawnSync(process.execPath, [matcherPath, `--date=${date}`], options);
+      assert.ifError(old.error);
+      assert.ifError(current.error);
+      assert.equal(old.status, 1, "old direct write rejects destination-only read-only");
+      assert.equal(current.status, 1, "atomic save keeps destination-only read-only failure");
+      assert.match(old.stderr, /EACCES/);
+      assert.match(current.stderr, /EACCES/);
+      assert.deepEqual(fs.readFileSync(output), original);
+      assert.deepEqual(fs.readdirSync(predictions), [`${date}.json`], "no temporary file on read-only failure");
+    }
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+  console.log("matcher atomic save fixtures: passed (bytes, partial write, rename, mode, cleanup error, readonly, collision, unchanged CLI boundaries)");
+}
+
+testAtomicMatcherSave();
 console.log("自動予想・公式結果照合テスト: 合格");
