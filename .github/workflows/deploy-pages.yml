@@ -112,11 +112,6 @@ jobs:
             !/workflows/
             !/api/
       - uses: actions/configure-pages@v5
-      - name: Build with Jekyll (same as branch publishing)
-        uses: actions/jekyll-build-pages@v1
-        with:
-          source: ./
-          destination: ./_site
       - name: Pin archive URLs to the deployed snapshot
         shell: bash
         run: |
@@ -124,14 +119,23 @@ jobs:
           [[ "$release" =~ ^[0-9a-f]{40}$ ]]
           branch_url="https://raw.githubusercontent.com/$GITHUB_REPOSITORY/main/"
           release_url="https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$release/"
-          for file in _site/js/saved-note-draft.js _site/js/home-today-panel.js; do
+          for file in js/saved-note-draft.js js/home-today-panel.js; do
             grep -Fq "$branch_url" "$file"
             sed -i "s#$branch_url#$release_url#g" "$file"
             grep -Fq "$release_url" "$file"
           done
-      - name: Check built Pages size
+      - name: Build with Jekyll (same as branch publishing)
+        uses: actions/jekyll-build-pages@v1
+        with:
+          source: ./
+          destination: ./_site
+      - name: Check built Pages output
         shell: bash
         run: |
+          release_url="https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$(git rev-parse HEAD)/"
+          for file in _site/js/saved-note-draft.js _site/js/home-today-panel.js; do
+            grep -Fq "$release_url" "$file"
+          done
           bytes="$(du -sb --apparent-size _site | cut -f1)"
           echo "Built Pages size: $bytes bytes"
           if [ "$bytes" -ge 1000000000 ]; then
