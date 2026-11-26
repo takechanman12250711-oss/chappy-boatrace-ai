@@ -240,8 +240,26 @@ function archivePredictionSource({
   date,
   rawSaveLimitBytes =
     DEFAULT_RAW_SAVE_LIMIT_BYTES,
-  generatedAt = new Date().toISOString()
+  generatedAt = new Date().toISOString(),
+  onProgress = null
 } = {}) {
+  // Observers are synchronous; their failures must never become reuse misses.
+  let observerFailed = false;
+  const observe = (operation, action) => {
+    const emit = status => {
+      if (typeof onProgress !== "function") return;
+      try {
+        onProgress({ date: targetDate, operation, status });
+      } catch (error) {
+        observerFailed = true;
+        throw error;
+      }
+    };
+    emit("started");
+    const value = action();
+    emit("completed");
+    return value;
+  };
   const targetDate = normalizeDate(date);
   const sourcePath = sourcePathFor(
     rootDirectory,
@@ -268,11 +286,11 @@ function archivePredictionSource({
     };
   }
 
-  const raw = fs.readFileSync(sourcePath);
-  const parsed = parsePredictionMetadata(
+  const raw = observe("source-read", () => fs.readFileSync(sourcePath));
+  const parsed = observe("source-json", () => parsePredictionMetadata(
     raw,
     sourcePath
-  );
+  ));
   if (
     raw.length < Number(rawSaveLimitBytes)
   ) {
@@ -293,13 +311,13 @@ function archivePredictionSource({
     };
   }
 
-  const sourceFingerprint = sha256(raw);
+  const sourceFingerprint = observe("source-sha256", () => sha256(raw));
   if (
     fs.existsSync(archivePath) &&
     fs.existsSync(metadataPath)
   ) {
     try {
-      const existingMetadata =
+      const existingMetadata = observe("reuse-metadata", () =>
         validateMetadata(
           JSON.parse(
             fs.readFileSync(
@@ -308,9 +326,9 @@ function archivePredictionSource({
             )
           ),
           targetDate
-        );
-      const existingArchive =
-        fs.readFileSync(archivePath);
+        ));
+      const existingArchive = observe("reuse-archive-read", () =>
+        fs.readFileSync(archivePath));
       if (
         Number(existingMetadata.sourceBytes) ===
           raw.length &&
@@ -319,7 +337,7 @@ function archivePredictionSource({
         Number(existingMetadata.archiveBytes) ===
           existingArchive.length &&
         existingMetadata.archiveSha256 ===
-          sha256(existingArchive)
+          observe("reuse-archive-sha256", () => sha256(existingArchive))
       ) {
         return {
           date: targetDate,
@@ -334,17 +352,18 @@ function archivePredictionSource({
           metadata: existingMetadata
         };
       }
-    } catch {
+    } catch (error) {
+      if (observerFailed) throw error;
       // The valid raw source can rebuild stale or broken archive files.
     }
   }
 
-  const archive = zlib.gzipSync(
+  const archive = observe("gzip", () => zlib.gzipSync(
     raw,
     {
       level: zlib.constants.Z_BEST_COMPRESSION
     }
-  );
+  ));
   if (
     archive.length >=
       GIT_BLOB_LIMIT_BYTES
@@ -353,24 +372,24 @@ function archivePredictionSource({
       `圧縮後の日次予想原本もGitHub上限を超えています：${targetDate}・${archive.length} bytes`
     );
   }
-  const metadata = metadataFor({
+  const metadata = observe("metadata-build", () => metadataFor({
     date: targetDate,
     raw,
     archive,
     parsed,
     generatedAt
-  });
-  atomicWrite(
+  }));
+  observe("archive-write", () => atomicWrite(
     archivePath,
     archive
-  );
-  atomicWrite(
+  ));
+  observe("metadata-write", () => atomicWrite(
     metadataPath,
     Buffer.from(
       `${JSON.stringify(metadata)}\n`,
       "utf8"
     )
-  );
+  ));
 
   return {
     date: targetDate,
