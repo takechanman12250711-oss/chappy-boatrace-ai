@@ -129,6 +129,25 @@ function withTemporaryIndex(root, deadline, operation) {
   }
 }
 
+function predictionIndexFingerprints(root, deadline) {
+  const files = ["data/predictions/index.json", "data/predictions/index-manifest.json"];
+  function visit(relative) {
+    const directory = path.join(root, relative);
+    if (!fs.lstatSync(directory).isDirectory()) throw new Error("prediction index shards must be a directory");
+    for (const name of fs.readdirSync(directory).sort()) {
+      const child = `${relative}/${name}`;
+      if (fs.lstatSync(path.join(root, child)).isDirectory()) visit(child);
+      else { regularFile(path.join(root, child)); files.push(child); }
+    }
+  }
+  if (fs.existsSync(path.join(root, "data/predictions/index-shards"))) visit("data/predictions/index-shards");
+  return Object.fromEntries(files.sort().map(relative => {
+    const file = path.join(root, relative);
+    if (fs.existsSync(file)) regularFile(file);
+    return [relative, fingerprint(file, deadline)];
+  }));
+}
+
 function inspectRestoredWorkload(rootDirectory, deadline = Infinity) {
   const root = fs.realpathSync(rootDirectory);
   const initial = gitState(root, deadline);
@@ -190,17 +209,19 @@ function inspectRestoredWorkload(rootDirectory, deadline = Infinity) {
   if (JSON.stringify(initial) !== JSON.stringify(final)) {
     throw new Error("workload Git state changed during inventory");
   }
-  const stable = { git: final, records, modifiedDates };
+  const indexFiles = predictionIndexFingerprints(root, deadline);
+  const stable = { git: final, records, modifiedDates, indexFiles };
   const sourceBytes = records.reduce((sum, entry) => sum + entry.source.bytes, 0);
   const maxSource = records.reduce((max, entry) => entry.source.bytes > max.bytes
     ? { date: entry.date, bytes: entry.source.bytes } : max, { date: null, bytes: 0 });
   return { version: VERSION, kind: "inventory", recordedAt: new Date().toISOString(),
-    git: final, records, dates, modifiedDates, forcedIncludeDates: dates,
+    git: final, records, indexFiles, dates, modifiedDates, forcedIncludeDates: dates,
     comparisonDates: [...new Set([...modifiedDates, ...dates])].sort(),
     trackedRawCount: [...tree.keys()].filter(name => /^data\/predictions\/[0-9]{8}\.json$/.test(name)).length,
     rawCount: dates.length, archiveCount: metaDates.length, sourceBytes, maxSource,
     archivedSourceBytes: records.reduce((sum, entry) => sum + (entry.archive ? entry.source.bytes : 0), 0),
     fingerprintDigest: digest(JSON.stringify(stable)),
+    preservationScope: "Daily raw sources, paired source archives, root prediction indexes, existing index-shards files, and Git HEAD/status/index; other derived reports are outside this fingerprint scope.",
     coverage: "All existing daily raw dates are forcibly included; this is a conservative diagnostic superset, not the production modified-only set." };
 }
 
@@ -263,7 +284,8 @@ function runRestoredWorkloadBenchmark({ rootDirectory = path.resolve(__dirname, 
     report.input = { head: before.git.head, rawCount: before.rawCount, trackedRawCount: before.trackedRawCount,
       archiveCount: before.archiveCount, modifiedDates: before.modifiedDates, comparisonDates: before.comparisonDates,
       sourceBytes: before.sourceBytes, archivedSourceBytes: before.archivedSourceBytes, maxSource: before.maxSource,
-      fingerprintDigest: before.fingerprintDigest, coverage: before.coverage };
+      fingerprintDigest: before.fingerprintDigest, indexFileCount: Object.keys(before.indexFiles).length,
+      preservationScope: before.preservationScope, coverage: before.coverage };
     const output = withTemporaryIndex(root, deadline, env => spawnSync(process.execPath, [__filename, "--worker"], {
       cwd: root, encoding: "utf8", input: JSON.stringify({ rootDirectory: root, head: before.git.head,
         dates: before.forcedIncludeDates }), timeout: remaining(deadline), maxBuffer: 2 * 1024 * 1024,

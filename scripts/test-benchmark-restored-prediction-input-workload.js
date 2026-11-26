@@ -32,6 +32,10 @@ function fixture(name) {
   // restoring the first replaces its inode but must leave its Git content clean.
   const second = archive.sourcePathFor(root, dates[1]);
   fs.writeFileSync(second, JSON.stringify(JSON.parse(fs.readFileSync(second, "utf8"))));
+  fs.writeFileSync(path.join(root, "data/predictions/index.json"), '{"fixture":"index"}');
+  fs.writeFileSync(path.join(root, "data/predictions/index-manifest.json"), '{"fixture":"manifest"}');
+  fs.mkdirSync(path.join(root, "data/predictions/index-shards"));
+  fs.writeFileSync(path.join(root, "data/predictions/index-shards/2024.json"), '{"fixture":"shard"}');
   git(root, ["init", "--quiet"]);
   git(root, ["add", "."]);
   git(root, ["-c", "user.name=Fixture", "-c", "user.email=fixture@local.invalid", "commit", "--quiet", "-m", "Small frozen workload"]);
@@ -81,6 +85,8 @@ try {
   equal(before.comparisonDates, dates);
   equal(before.forcedIncludeDates, dates);
   equal(before.records[2].archive, null);
+  equal(Object.keys(before.indexFiles), ["data/predictions/index-manifest.json",
+    "data/predictions/index-shards/2024.json", "data/predictions/index.json"]);
   ok(before.sourceBytes > before.archivedSourceBytes);
   equal(before.sourceBytes, before.records.reduce((sum, row) => sum + row.source.bytes, 0));
   equal(before.maxSource.bytes, Math.max(...before.records.map(row => row.source.bytes)));
@@ -121,6 +127,27 @@ try {
   fs.writeFileSync(cleanPath, cleanSource);
   fs.writeFileSync(archive.sourcePathFor(boundary, "20240103"), '{"date":"20240103","predictions":[]}');
   throws(() => checkPredictionInputBaselines({ rootDirectory: boundary, sourceBaselineSnapshots: snapshots }), /snapshotがありません/);
+
+  const dirtyIndex = fixture("dirty-index");
+  const indexPath = path.join(dirtyIndex, "data/predictions/index.json");
+  fs.writeFileSync(indexPath, '{"fixture":"already-dirty"}');
+  const indexMutation = profile.runRestoredWorkloadBenchmark({ rootDirectory: dirtyIndex, emit: line => {
+    if (JSON.parse(line).event === "complete") fs.writeFileSync(indexPath, '{"fixture":"different-dirty-bytes"}');
+  } });
+  equal(indexMutation.worker.status, 0);
+  equal(indexMutation.originalUnchanged, false);
+  equal(indexMutation.status, "failed");
+  ok(indexMutation.input.fingerprintDigest !== indexMutation.afterFingerprintDigest);
+
+  const dirtyShard = fixture("dirty-shard");
+  const shardPath = path.join(dirtyShard, "data/predictions/index-shards/2024.json");
+  fs.writeFileSync(shardPath, '{"fixture":"already-dirty"}');
+  const shardMutation = profile.runRestoredWorkloadBenchmark({ rootDirectory: dirtyShard, emit: line => {
+    if (JSON.parse(line).event === "complete") fs.writeFileSync(shardPath, '{"fixture":"different-dirty-bytes"}');
+  } });
+  equal(shardMutation.worker.status, 0);
+  equal(shardMutation.originalUnchanged, false);
+  equal(shardMutation.status, "failed");
 
   const newDate = "20240103";
   fs.writeFileSync(archive.sourcePathFor(root, newDate), JSON.stringify({ date: newDate, predictions: [] }));
