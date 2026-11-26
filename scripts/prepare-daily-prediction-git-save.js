@@ -463,6 +463,8 @@ function preparePredictionGitSave({
   rawSaveLimitBytes =
     rawSaveLimitFromEnv(env),
   onProgress = null,
+  // Keep optional archive details separate from the existing outer observer.
+  onArchiveProgress = null,
   sourceBaselines,
   sourceBaselineSnapshots
 } = {}) {
@@ -532,7 +534,17 @@ function preparePredictionGitSave({
       const result = archiveApi.archivePredictionSource({
         rootDirectory,
         date: targetDate,
-        rawSaveLimitBytes
+        rawSaveLimitBytes,
+        onProgress: typeof onArchiveProgress === "function"
+          ? ({ date: archiveDate, operation, status }) => onArchiveProgress({
+              version: "daily-prediction-git-save-progress-v1",
+              phase: "archive-detail",
+              status,
+              date: archiveDate,
+              operation,
+              elapsedMs: Number(process.hrtime.bigint() - startedAt) / 1e6
+            })
+          : null
       });
       progress("archive", "completed", {
         date: targetDate,
@@ -713,13 +725,15 @@ function main() {
     );
     return;
   }
+  const reportProgress = record => {
+    // Synchronous stderr keeps a start visible before blocking Git/archive work.
+    fs.writeSync(2, `${JSON.stringify(record)}\n`);
+  };
   const result = preparePredictionGitSave({
     all,
     sourceBaselineSnapshots,
-    onProgress: record => {
-      // Synchronous stderr keeps a start visible before blocking Git/archive work.
-      fs.writeSync(2, `${JSON.stringify(record)}\n`);
-    }
+    onProgress: reportProgress,
+    onArchiveProgress: reportProgress
   });
 
   if (!result.archiveResults.length) {

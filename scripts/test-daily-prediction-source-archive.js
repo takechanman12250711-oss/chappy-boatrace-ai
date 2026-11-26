@@ -603,6 +603,14 @@ try {
     "commit", "--allow-empty", "-qm", "CLI fixture"
   ]);
   const progressVersion = "daily-prediction-git-save-progress-v1";
+  const detailOperations = [
+    "source-read", "source-json", "source-sha256", "reuse-metadata",
+    "reuse-archive-read", "reuse-archive-sha256", "gzip", "metadata-build",
+    "archive-write", "metadata-write"
+  ];
+  const detailPhases = operations => operations.flatMap(operation => [
+    [operation, "started"], [operation, "completed"]
+  ]);
   const readProgress = result => {
     const records = result.stderr.split(/\r?\n/)
       .filter(line => line.startsWith(`{"version":"${progressVersion}"`))
@@ -612,12 +620,26 @@ try {
       assert.equal(record.version, progressVersion);
       assert.ok(Number.isFinite(record.elapsedMs) && record.elapsedMs >= previousElapsed);
       previousElapsed = record.elapsedMs;
-      assert.ok(Object.keys(record).every(key => [
-        "version", "phase", "status", "elapsedMs", "date", "count",
-        "resultStatus", "reused", "sourceBytes", "archiveBytes"
-      ].includes(key)), "progress contains only bounded diagnostics");
+      if (record.phase === "archive-detail") {
+        assert.deepEqual(Object.keys(record).sort(), [
+          "date", "elapsedMs", "operation", "phase", "status", "version"
+        ]);
+        assert.match(record.date, /^\d{8}$/);
+        assert.ok(detailOperations.includes(record.operation));
+        assert.ok(["started", "completed"].includes(record.status));
+      } else {
+        assert.ok(Object.keys(record).every(key => [
+          "version", "phase", "status", "elapsedMs", "date", "count",
+          "resultStatus", "reused", "sourceBytes", "archiveBytes"
+        ].includes(key)), "outer progress keeps its bounded diagnostics");
+      }
     }
-    return records;
+    const details = records.filter(record => record.phase === "archive-detail");
+    assert.ok(details.length <= 20, "one synthetic day has at most 20 detail events");
+    return {
+      outer: records.filter(record => record.phase !== "archive-detail"),
+      details: details.map(record => [record.operation, record.status])
+    };
   };
   const phases = records => records.map(record => [record.phase, record.status]);
   const completedPhases = [
@@ -637,7 +659,11 @@ try {
   fs.writeFileSync(sourcePath, raw);
   const createdRun = runCli();
   assert.equal(createdRun.status, 0, createdRun.stderr);
-  const createdProgress = readProgress(createdRun);
+  const { outer: createdProgress, details: createdDetails } = readProgress(createdRun);
+  assert.deepEqual(createdDetails, detailPhases([
+    "source-read", "source-json", "source-sha256", "gzip", "metadata-build",
+    "archive-write", "metadata-write"
+  ]), "new compression exposes every required operation in order");
   assert.deepEqual(phases(createdProgress), completedPhases,
     "CLI exposes each completed boundary before returning its final summary");
   assert.equal(createdProgress[1].count, 1);
@@ -663,7 +689,11 @@ try {
   fs.writeFileSync(sourcePath, raw);
   const reusedRun = runCli();
   assert.equal(reusedRun.status, 0, reusedRun.stderr);
-  const reusedProgress = readProgress(reusedRun);
+  const { outer: reusedProgress, details: reusedDetails } = readProgress(reusedRun);
+  assert.deepEqual(reusedDetails, detailPhases([
+    "source-read", "source-json", "source-sha256", "reuse-metadata",
+    "reuse-archive-read", "reuse-archive-sha256"
+  ]), "reuse exposes checks without compression or writes");
   assert.deepEqual(phases(reusedProgress), completedPhases);
   assert.equal(reusedProgress[3].reused, true);
   const reused = reusedRun.stdout;
@@ -675,7 +705,8 @@ try {
   assert.equal(fs.existsSync(sourcePath), false);
   const emptyRun = runCli();
   assert.equal(emptyRun.status, 0, emptyRun.stderr);
-  const emptyProgress = readProgress(emptyRun);
+  const { outer: emptyProgress, details: emptyDetails } = readProgress(emptyRun);
+  assert.deepEqual(emptyDetails, [], "empty selection has no archive operations");
   assert.deepEqual(phases(emptyProgress), [
     ["selection", "started"], ["selection", "completed"],
     ["stage", "started"], ["stage", "completed"]
@@ -687,10 +718,13 @@ try {
   fs.writeFileSync(invalidPath, "invalid synthetic JSON");
   const invalidRun = runCli();
   assert.notEqual(invalidRun.status, 0);
-  assert.deepEqual(phases(readProgress(invalidRun)), [
+  assert.deepEqual(readProgress(invalidRun).details, [
+    ["source-read", "started"], ["source-read", "completed"], ["source-json", "started"]
+  ], "invalid JSON stops before hashes or writes");
+  assert.deepEqual(phases(readProgress(invalidRun).outer), [
     ["selection", "started"], ["selection", "completed"], ["archive", "started"]
   ], "failed archive has no completion or later stage events");
-  assert.equal(readProgress(invalidRun).at(-1).date, "20300102");
+  assert.equal(readProgress(invalidRun).outer.at(-1).date, "20300102");
   assert.equal(fs.readFileSync(invalidPath, "utf8"), "invalid synthetic JSON");
   assert.equal(git(cliRoot, ["ls-files", "-s"]), staged);
   fs.unlinkSync(invalidPath);
@@ -705,7 +739,10 @@ try {
   finally { fs.unlinkSync(lockPath); }
   assert.notEqual(lockedRun.status, 0);
   assert.match(lockedRun.stderr, /index\.lock/);
-  assert.deepEqual(phases(readProgress(lockedRun)), [
+  assert.deepEqual(readProgress(lockedRun).details, detailPhases([
+    "source-read", "source-json"
+  ]), "raw-safe source is checked before the failed Git stage");
+  assert.deepEqual(phases(readProgress(lockedRun).outer), [
     ["selection", "started"], ["selection", "completed"],
     ["archive", "started"], ["archive", "completed"], ["stage", "started"]
   ], "failed stage has no completion or cleanup events");
@@ -716,7 +753,8 @@ try {
   try {
     const selectionRun = runCli(outsideGit);
     assert.notEqual(selectionRun.status, 0);
-    assert.deepEqual(phases(readProgress(selectionRun)), [["selection", "started"]],
+    assert.deepEqual(readProgress(selectionRun).details, []);
+    assert.deepEqual(phases(readProgress(selectionRun).outer), [["selection", "started"]],
       "failed Git selection emits no completion or subsequent phase");
   } finally { fs.rmSync(outsideGit, { recursive: true, force: true }); }
 
@@ -747,6 +785,171 @@ try {
   console.log("archive CLI fixtures: passed (new compression, reuse, unchanged bytes/stage)");
 } finally {
   fs.rmSync(cliRoot, { recursive: true, force: true });
+}
+
+// Archive details are opt-in, synchronous and independent of outer progress.
+// Use only small synthetic sources to cover fallback and observer failures.
+const operationRoot = fs.mkdtempSync(path.join(os.tmpdir(), "chappy-archive-operations-"));
+try {
+  const date = "20300105";
+  const generatedAt = "2030-01-06T00:00:00.000Z";
+  const sourcePath = archiveApi.sourcePathFor(operationRoot, date);
+  const archivePath = archiveApi.archivePathFor(operationRoot, date);
+  const metadataPath = archiveApi.metadataPathFor(operationRoot, date);
+  const raw = JSON.stringify({ date, predictions: [{ evidence: "private-synthetic-source" }] }) + "\n";
+  fs.mkdirSync(path.dirname(sourcePath), { recursive: true });
+  git(operationRoot, ["init", "-b", "main"]);
+  git(operationRoot, ["-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid",
+    "commit", "--allow-empty", "-qm", "operation fixture"]);
+  fs.writeFileSync(path.join(operationRoot, "unrelated.txt"), "preexisting stage\n");
+  git(operationRoot, ["add", "--", "unrelated.txt"]);
+
+  const save = onProgress => archiveApi.archivePredictionSource({
+    rootDirectory: operationRoot, date, rawSaveLimitBytes: 1, generatedAt, onProgress
+  });
+  const resetPair = () => {
+    fs.writeFileSync(sourcePath, raw);
+    fs.rmSync(archivePath, { force: true });
+    fs.rmSync(metadataPath, { force: true });
+    save();
+  };
+  const snapshot = () => {
+    const files = {};
+    const walk = directory => {
+      for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
+        if (entry.name === ".git") continue;
+        const file = path.join(directory, entry.name);
+        if (entry.isDirectory()) walk(file);
+        else files[path.relative(operationRoot, file)] = fs.readFileSync(file).toString("base64");
+      }
+    };
+    walk(operationRoot);
+    return { files, stage: git(operationRoot, ["ls-files", "-s"]) };
+  };
+  const observedSave = () => {
+    const events = [];
+    const result = save(record => events.push(record));
+    assert.ok(events.length <= 20, "archive details have a fixed per-day limit");
+    for (const event of events) {
+      assert.deepEqual(Object.keys(event).sort(), ["date", "operation", "status"]);
+      assert.equal(event.date, date);
+      assert.ok(["started", "completed"].includes(event.status));
+    }
+    return { result, starts: events.filter(event => event.status === "started").map(event => event.operation) };
+  };
+
+  resetPair();
+  fs.writeFileSync(metadataPath, "invalid synthetic metadata");
+  let observed = observedSave();
+  assert.equal(observed.result.reused, false);
+  assert.deepEqual(observed.starts, ["source-read", "source-json", "source-sha256",
+    "reuse-metadata", "gzip", "metadata-build", "archive-write", "metadata-write"]);
+  const corruptArchive = fs.readFileSync(archivePath);
+  corruptArchive[corruptArchive.length - 1] ^= 1;
+  fs.writeFileSync(archivePath, corruptArchive);
+  observed = observedSave();
+  assert.equal(observed.result.reused, false);
+  assert.deepEqual(observed.starts, ["source-read", "source-json", "source-sha256",
+    "reuse-metadata", "reuse-archive-read", "reuse-archive-sha256", "gzip",
+    "metadata-build", "archive-write", "metadata-write"]);
+  const changedRaw = JSON.stringify({ date, predictions: [{ evidence: "changed synthetic source" }] }) + "\n";
+  fs.writeFileSync(sourcePath, changedRaw);
+  observed = observedSave();
+  assert.equal(observed.result.reused, false);
+  assert.ok(!observed.starts.includes("reuse-archive-sha256"),
+    "source mismatch keeps the existing short-circuit before the gzip hash");
+  assert.deepEqual(zlib.gunzipSync(fs.readFileSync(archivePath)), Buffer.from(changedRaw));
+
+  resetPair();
+  for (const operation of ["reuse-metadata", "reuse-archive-read", "reuse-archive-sha256"]) {
+    for (const status of ["started", "completed"]) {
+      for (const failure of [new Error("synthetic observer failure"), undefined, null, false, 0]) {
+        const before = snapshot();
+        const outer = [];
+        const details = [];
+        const originalGzip = zlib.gzipSync;
+        let gzipCalls = 0;
+        let threw = false;
+        zlib.gzipSync = (...args) => { gzipCalls += 1; return originalGzip(...args); };
+        try {
+          preparePredictionGitSave({
+            rootDirectory: operationRoot, all: true, rawSaveLimitBytes: 1,
+            onProgress: record => outer.push(record),
+            onArchiveProgress: record => {
+              details.push(record);
+              if (record.operation === operation && record.status === status) throw failure;
+            }
+          });
+        } catch (error) {
+          threw = true;
+          assert.ok(Object.is(error, failure), "observer throw identity is preserved, including falsy values");
+        } finally {
+          zlib.gzipSync = originalGzip;
+        }
+        assert.ok(threw);
+        assert.equal(gzipCalls, 0, "observer failure never becomes a reuse fallback");
+        assert.deepEqual(snapshot(), before, "observer failure preserves all files and the Git stage");
+        assert.deepEqual(outer.map(record => [record.phase, record.status]), [
+          ["selection", "started"], ["selection", "completed"], ["archive", "started"]
+        ], "observer failure does not complete archive or enter stage/cleanup");
+        assert.deepEqual([details.at(-1).operation, details.at(-1).status], [operation, status]);
+      }
+    }
+  }
+
+  for (const status of ["started", "completed"]) {
+    resetPair();
+    fs.writeFileSync(sourcePath, changedRaw);
+    const before = snapshot();
+    const failure = new Error("synthetic first-write observer failure");
+    const outer = [];
+    assert.throws(() => preparePredictionGitSave({
+      rootDirectory: operationRoot, all: true, rawSaveLimitBytes: 1,
+      onProgress: record => outer.push(record),
+      onArchiveProgress: record => {
+        if (record.operation === "archive-write" && record.status === status) throw failure;
+      }
+    }), error => error === failure);
+    const after = snapshot();
+    assert.equal(after.stage, before.stage, "first-write observer failure never stages");
+    if (status === "started") assert.deepEqual(after, before);
+    else {
+      assert.notEqual(after.files[path.relative(operationRoot, archivePath)], before.files[path.relative(operationRoot, archivePath)]);
+      assert.deepEqual(zlib.gunzipSync(fs.readFileSync(archivePath)), Buffer.from(changedRaw));
+      assert.equal(after.files[path.relative(operationRoot, metadataPath)], before.files[path.relative(operationRoot, metadataPath)],
+        "archive replacement still precedes metadata replacement");
+      assert.equal(fs.readFileSync(sourcePath, "utf8"), changedRaw, "raw source has not been cleaned");
+    }
+    assert.deepEqual(outer.map(record => [record.phase, record.status]), [
+      ["selection", "started"], ["selection", "completed"], ["archive", "started"]
+    ]);
+  }
+
+  resetPair();
+  const normalOuter = [];
+  preparePredictionGitSave({ rootDirectory: operationRoot, date, rawSaveLimitBytes: 1,
+    onProgress: record => normalOuter.push(record) });
+  const normalFiles = snapshot();
+  fs.writeFileSync(sourcePath, raw);
+  const legacyDate = "/-".repeat(1000) + "2030/01-05";
+  const legacyOuter = [];
+  const legacyDetails = [];
+  preparePredictionGitSave({ rootDirectory: operationRoot, date: legacyDate, rawSaveLimitBytes: 1,
+    onProgress: record => legacyOuter.push(record), onArchiveProgress: record => legacyDetails.push(record) });
+  assert.deepEqual(snapshot(), normalFiles, "legacy date spelling saves the same file and stage bytes");
+  const stableOuter = records => records.map(({ elapsedMs, date: eventDate, ...record }) => ({
+    ...record, ...(eventDate === undefined ? {} : { date: eventDate === legacyDate ? date : eventDate })
+  }));
+  assert.deepEqual(stableOuter(legacyOuter), stableOuter(normalOuter), "legacy date keeps every existing outer event");
+  assert.ok(legacyOuter.some(record => record.phase === "archive" && record.date === legacyDate),
+    "existing outer date remains unchanged for library callers");
+  assert.equal(legacyDetails.length, 12);
+  assert.ok(legacyDetails.every(record => record.date === date), "new detail dates use the already-normalized eight digits");
+  assert.ok(!JSON.stringify(legacyDetails).includes("private-synthetic-source"));
+  assert.ok(!JSON.stringify(legacyDetails).includes(operationRoot));
+  console.log("archive operation progress fixtures: passed (fallbacks, 30 falsy/error observers, partial writes, bounded legacy date)");
+} finally {
+  fs.rmSync(operationRoot, { recursive: true, force: true });
 }
 
 const repositoryRoot = path.resolve(
