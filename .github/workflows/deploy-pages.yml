@@ -97,6 +97,7 @@ jobs:
             /*
             !/data/predictions/20[0-9][0-9][0-1][0-9][0-3][0-9].json
             !/data/predictions/source-archives/
+            !/data/note-drafts/
             !/data/results/
             !/data/outer-attack-sources/
             !/data/independent-autonomous-forward/
@@ -116,6 +117,15 @@ jobs:
         with:
           source: ./
           destination: ./_site
+      - name: Check built Pages size
+        shell: bash
+        run: |
+          bytes="$(du -sb --apparent-size _site | cut -f1)"
+          echo "Built Pages size: $bytes bytes"
+          if [ "$bytes" -ge 1000000000 ]; then
+            echo "::error::GitHub Pages output is at or above the 1 GB deployment limit ($bytes bytes)"
+            exit 1
+          fi
       - uses: actions/upload-pages-artifact@v3
         id: pages-artifact
         with:

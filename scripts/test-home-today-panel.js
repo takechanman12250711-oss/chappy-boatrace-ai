@@ -16,6 +16,8 @@ assert(css.includes("#raceSection[hidden] #chappyTodayPanel"), "レース画面�
 assert(!/\b(絶対|必勝|確実)\b/.test(js), "断定表現を使わない");
 assert(js.includes("20歳以上"), "注意書きを表示する");
 assert(!/localStorage|sessionStorage/.test(js), "端末保存に頼らない");
+assert(js.includes("https://raw.githubusercontent.com/takechanman12250711-oss/chappy-boatrace-ai/main/data/results"),
+  "Pages で配布しない公式結果は公開Git原本から取得する");
 assert(!/practicalTickets|ticket/i.test(js.replace(/\/\/.*$/gm, "")), "買い目そのものはホームに出さない");
 
 const at = iso => Date.parse(iso);
