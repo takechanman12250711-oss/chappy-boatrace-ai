@@ -11678,11 +11678,11 @@
       },
       "settlement": {
         "status": "pending",
-        "reason": "official_result_stale"
+        "reason": "official_result_pending"
       },
       "publishedSettlement": {
         "status": "pending",
-        "reason": "official_result_stale",
+        "reason": "official_result_pending",
         "method": "published-main-sections-v1",
         "publishedTicketCount": 31,
         "sectionsSha256": "f3b0335b13301f366e308d6193aca1303cf10145f9a0e8735e3832fcfa01c8be",
@@ -11763,12 +11763,15 @@
       },
       "settlement": {
         "status": "pending",
-        "reason": "official_result_pending"
+        "reason": "official_result_stale"
       },
       "publishedSettlement": {
         "status": "pending",
-        "reason": "official_result_pending",
-        "method": "published-main-sections-v1"
+        "reason": "official_result_stale",
+        "method": "published-main-sections-v1",
+        "publishedTicketCount": 36,
+        "sectionsSha256": "8a1b7cdd488d1b4ae9ca53631487cfa71cf971e64445d486b82705c76f433c83",
+        "referenceTicketCount": 0
       },
       "winningProvenance": null,
       "socialContext": {
@@ -21954,6 +21957,32 @@
         "payoutText": "¥1,400",
         "popularity": 1
       }
+    },
+    "20261126-12-10": {
+      "ok": true,
+      "source": "boatrace-official",
+      "date": "20261126",
+      "jcd": "12",
+      "raceNo": 10,
+      "checkedAt": "2026-11-26T10:50:47.594Z",
+      "resultUrl": "https://www.boatrace.jp/owpc/pc/race/raceresult?hd=20261126&jcd=12&rno=10",
+      "resultAvailable": false,
+      "status": "not_finished",
+      "void": false,
+      "finishers": [],
+      "starts": [],
+      "winningMethod": "",
+      "trifecta": {
+        "combination": "3-2-5",
+        "boats": [
+          3,
+          2,
+          5
+        ],
+        "payout": 43030,
+        "payoutText": "¥43,030",
+        "popularity": 52
+      }
     }
   },
   "resultAttempts": {
@@ -22299,6 +22328,10 @@
     },
     "20261126-19-10": {
       "checkedAt": "2026-11-26T10:43:02.524Z",
+      "status": "pending"
+    },
+    "20261126-12-10": {
+      "checkedAt": "2026-11-26T10:49:50.365Z",
       "status": "pending"
     }
   },
@@ -25789,7 +25822,7 @@
         "normal"
       ],
       "publishedArticles": 1,
-      "publishedTicketCount": null,
+      "publishedTicketCount": 36,
       "status": "pending",
       "matchedSections": [],
       "sources": [
@@ -25797,12 +25830,12 @@
           "publicationKey": "20261126-15-10:normal",
           "sourceSha256": "864be1e37744b62e10f8804f950ece3e3645c48a4fd55b7b5fb9561507647e41",
           "publishedAt": "2026-11-26T19:33:58.000+09:00",
-          "sectionsSha256": null,
+          "sectionsSha256": "8a1b7cdd488d1b4ae9ca53631487cfa71cf971e64445d486b82705c76f433c83",
           "status": "pending",
           "evidenceId": null
         }
       ],
-      "sourceSha256": "7700ac021ce7ac58109606ca7ed2afa679dff80c14d6e50dd50600063a5cedc0",
+      "sourceSha256": "06e23ee336cecc866eb5128d6788c855906ee8936ca1405d9dcb17f6d37dae2a",
       "combination": null,
       "payoutPer100Yen": null,
       "resultUrl": "https://www.boatrace.jp/owpc/pc/race/raceresult?hd=20261126&jcd=15&rno=10",
