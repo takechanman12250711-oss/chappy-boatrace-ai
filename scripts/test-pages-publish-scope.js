@@ -105,8 +105,13 @@ for (const rel of [
 const deployment = fs.readFileSync(path.join(ROOT, ".github/workflows/deploy-pages.yml"), "utf8");
 assert.match(deployment, /^\s+!\/data\/note-drafts\/\s*$/m, "Pages の取得対象から保存原稿を外す");
 assert.match(deployment, /release="\$\(git rev-parse HEAD\)"/, "配布時のGitコミットを固定する");
-assert.match(deployment, /for file in _site\/js\/saved-note-draft\.js _site\/js\/home-today-panel\.js;/,
-  "予想原稿と着順のURLを配布時のGitコミットに固定する");
+const pinArchive = deployment.indexOf("- name: Pin archive URLs to the deployed snapshot");
+const buildSite = deployment.indexOf("- name: Build with Jekyll");
+const verifySite = deployment.indexOf("- name: Check built Pages output");
+assert.ok(pinArchive >= 0 && pinArchive < buildSite && buildSite < verifySite,
+  "ビルド前にURLを固定し、ビルド後の成果物を読み取り検査する");
+assert.match(deployment.slice(pinArchive, buildSite), /for file in js\/saved-note-draft\.js js\/home-today-panel\.js;/,
+  "予想原稿と着順の配布URLを固定する");
 
 // 画面が実際に参照する data/ の場所が除外されていないか、js から拾って確認する。
 const referenced = new Set();
