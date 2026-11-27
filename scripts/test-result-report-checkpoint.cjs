@@ -146,19 +146,44 @@ try {
   const workbookFiles = ['race-patterns', 'racer-skill-patterns', 'racer-venue-starts'];
   const names = [...workbookFiles, 'course-structure-patterns', 'trifecta-by-venue-race', 'venue-race-patterns'];
   const sixFiles = names.map(name => 'data/stats/' + name + '.json');
-  write(stats.work, resultSource, { source: 'boatrace-official' });
-  write(stats.work, statsBuilder, { code: 1 });
-  for (const file of sixFiles) write(stats.work, file, { lastDate: '20261004' });
-  stats.baseSha = commit(stats.work, 'saved official results');
-  git(stats.work, ['push', 'origin', 'main']);
+  const nextResultSource = 'data/results/20261006.json';
+  function closedRaceDay(date, collectedAt) {
+    const boats = [1, 2, 3, 4, 5, 6];
+    return {
+      date, source: 'boatrace-official', collectedAt,
+      venues: [{ jcd: '06' }], venueCount: 1, raceCount: 12, completedRaces: 12, pendingRaces: 0, failedRaces: 0,
+      races: Array.from({ length: 12 }, (_, i) => ({
+        date, jcd: '06', raceNo: i + 1, source: 'boatrace-official', resultAvailable: true,
+        finishers: boats.map(boat => ({ boat, rank: boat, registerNo: String(4000 + boat) })),
+        starts: boats.map(boat => ({ boat, course: boat, st: 0.1 })),
+        winningMethod: '逃げ', trifecta: { combination: '1-2-3', payout: 1000 },
+      })),
+    };
+  }
+  const firstDay = closedRaceDay('20261005', '2026-10-05T13:00:00Z');
+  const nextDay = closedRaceDay('20261006', '2026-10-06T13:00:00Z');
+  write(stats.work, resultSource, firstDay);
+  fs.copyFileSync(statsBuilder, path.join(stats.work, statsBuilder));
+  const buildStats = () => execFileSync(process.execPath, [statsBuilder], { cwd: stats.work });
+  buildStats();
+  for (const file of sixFiles)
+    assert.equal(JSON.parse(fs.readFileSync(path.join(stats.work, file))).lastDate, firstDay.date);
+  commit(stats.work, 'existing race statistics');
 
-  const nextStats = { source: 'boatrace-official', schemaVersion: 1, lastDate: '20261005', raceCount: 10, racers: { 1234: {} } };
-  for (const file of sixFiles) write(stats.work, file, nextStats);
+  write(stats.work, nextResultSource, nextDay);
+  stats.baseSha = commit(stats.work, 'saved newer official results');
+  git(stats.work, ['push', 'origin', 'main']);
+  git(stats.work, ['sparse-checkout', 'set', '--no-cone', '/scripts/build-race-stats.js', '/data/results/', '/data/stats/']);
+  buildStats();
+  const nextStats = JSON.parse(fs.readFileSync(path.join(stats.work, sixFiles[0])));
+  assert.equal(nextStats.raceCount, 24);
   const statsOutput = path.join(root, 'race-stats-bundle.json');
   assert.equal(pack({ root: stats.work, stage: statsStage, output: statsOutput }).files, sixFiles.length);
   const statsBundle = JSON.parse(fs.readFileSync(statsOutput));
   const statsArgs = { root: stats.work, stage: statsStage, baseSha: stats.baseSha, bundle: statsBundle };
   assert.deepEqual(statsBundle.files.map(file => file.path).sort(), [...sixFiles].sort());
+  for (const file of statsBundle.files) assert.equal(JSON.parse(file.content).lastDate, nextDay.date);
+  for (const file of statsBundle.files.slice(0, workbookFiles.length)) assert.equal(JSON.parse(file.content).raceCount, 24);
   for (const stage of ['diagnostics', 'calibration']) {
     assert.ok([...sixFiles, statsReceipt].every(file => !allowed(file, stage)), stage + ' must not publish official race statistics');
     const output = path.join(root, stage + '-race-stats-exclusion.json');
@@ -168,7 +193,7 @@ try {
   const invalidBundle = structuredClone(statsBundle);
   invalidBundle.files.pop();
   assert.throws(() => validate(invalidBundle, statsArgs), /Invalid audit checkpoint identity/);
-  for (const [key, invalidValue] of [['lastDate', '20261004'], ['raceCount', 11]]) {
+  for (const [key, invalidValue] of [['lastDate', '20261005'], ['raceCount', 25]]) {
     write(stats.work, sixFiles[0], { ...nextStats, [key]: invalidValue });
     assert.throws(() => pack({ root: stats.work, stage: statsStage, output: statsOutput }), /cutoff or workbook race count mismatch/);
     const tampered = structuredClone(statsBundle);
@@ -178,6 +203,7 @@ try {
   }
 
   git(stats.work, ['reset', '--hard', stats.baseSha]);
+  git(stats.work, ['sparse-checkout', 'disable']);
   for (const [file, failure] of [[resultSource, /Official results changed/], [statsBuilder, /Builder code changed/],
     [sixFiles[0], /Report changed/], [statsReceipt, /Audit receipt changed/]]) {
     write(stats.work, file, { changed: true });
@@ -196,7 +222,27 @@ try {
   assert.deepEqual(statsPublished.receipt.files.map(file => file.path).sort(), [...sixFiles].sort());
   assert.deepEqual(git(stats.remote, ['diff-tree', '--no-commit-id', '--name-only', '-r', statsPublished.savedSha])
     .split('\n').sort(), [...sixFiles, statsReceipt].sort());
-  assert.deepEqual(JSON.parse(git(stats.remote, ['show', 'main:' + resultSource])), { source: 'boatrace-official' });
+  assert.deepEqual(JSON.parse(git(stats.remote, ['show', 'main:' + resultSource])), firstDay);
+  assert.deepEqual(JSON.parse(git(stats.remote, ['show', 'main:' + nextResultSource])), nextDay);
+  for (const file of statsBundle.files)
+    assert.equal(JSON.parse(git(stats.remote, ['show', 'main:' + file.path])).lastDate, nextDay.date);
+
+  git(stats.work, ['fetch', 'origin', 'main']);
+  git(stats.work, ['sparse-checkout', 'disable']);
+  git(stats.work, ['checkout', '--detach', statsPublished.savedSha]);
+  const diagnosticsOutput = path.join(root, 'diagnostics-after-race-stats.json');
+  write(stats.work, report, { built: true });
+  pack({ root: stats.work, stage: 'diagnostics', output: diagnosticsOutput });
+  git(stats.work, ['reset', '--hard', statsPublished.savedSha]);
+  const diagnosticsArgs = { root: stats.work, stage: 'diagnostics', baseSha: statsPublished.savedSha,
+    bundle: JSON.parse(fs.readFileSync(diagnosticsOutput)) };
+  for (const file of [nextResultSource, statsReceipt, sixFiles[0]]) {
+    write(stats.work, file, { changed: true });
+    commit(stats.work, 'move statistics source during diagnostics');
+    assert.throws(() => apply(diagnosticsArgs), /Official race statistics source changed/);
+    assert.equal(git(stats.work, ['status', '--porcelain']), '');
+    git(stats.work, ['reset', '--hard', statsPublished.savedSha]);
+  }
 
   const f = fixture('new-prediction');
   write(f.work, 'data/predictions/20261005.json', { original: true, fresh: true });
@@ -729,10 +775,12 @@ catch (error) { process.stderr.write(error.stderr || 'git failed'); process.exit
   assert.doesNotMatch(jobs.race_stats, /restore-daily-prediction|build result diagnostics/i);
   assert.match(jobs.publish_race_stats, /needs: \[race_stats, collect\]/);
   assert.match(jobs.publish_race_stats, /artifact-ids: \$\{\{ needs.race_stats.outputs.artifact_id \}\}/);
+  assert.match(jobs.publish_race_stats, /ref: \$\{\{ needs.collect.outputs.saved_sha \}\}/);
   assert.match(jobs.publish_race_stats, /BASE_SHA: \$\{\{ needs.collect.outputs.saved_sha \}\}/);
   assert.match(jobs.publish_race_stats, /result-report-checkpoint\.cjs publish race-stats/);
   assert.match(jobs.diagnostics, /needs: publish_race_stats/);
   assert.match(jobs.diagnostics, /ref: \$\{\{ needs.publish_race_stats.outputs.saved_sha \}\}/);
+  assert.match(jobs.publish_diagnostics, /ref: \$\{\{ needs.publish_race_stats.outputs.saved_sha \}\}/);
   assert.match(jobs.publish_diagnostics, /BASE_SHA: \$\{\{ needs.publish_race_stats.outputs.saved_sha \}\}/);
   assert.match(jobs.calibrate, /ref: \$\{\{ needs.publish_reports.outputs.saved_sha \}\}/);
   assert.doesNotMatch(jobs.diagnostics, /node scripts\/build-race-stats\.js/);
