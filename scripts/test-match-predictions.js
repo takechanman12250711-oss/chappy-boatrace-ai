@@ -702,6 +702,133 @@ assert.equal(
   "79.5点でも艇番不整合なら70点以上の精度母集団へ入れない"
 );
 
+function testMissingOfficialPayoutPreservesRows() {
+  const fs = require("node:fs");
+  const os = require("node:os");
+  const path = require("node:path");
+  const { spawnSync } = require("node:child_process");
+  const date = "20990110";
+  const stamp = "2000-01-02T00:00:00.000Z";
+  const official = (raceNo, payout) => ({
+    jcd: "01", raceNo, resultAvailable: true, winningMethod: "逃げ",
+    trifecta: { combination: "1-2-3", payout, popularity: 3 },
+    finishers: [{ rank: 1, boatNo: 1 }], starts: []
+  });
+  const record = raceNo => ({
+    raceKey: date + "-01-" + raceNo,
+    marker: { source: "合成予想", values: [0, null, "保持"] },
+    prediction: {
+      raceFlow: { title: "1逃げ" },
+      mainSheet: { honmei: { boatNo: 1 } },
+      practicalTickets: [{ ticket: "1-2-3", category: "本線", odds: 12 }]
+    }
+  });
+  function settledRecord() {
+    const row = record(2);
+    return {
+      ...row,
+      result: {
+        ...settlePrediction(row, official(2, 1200)), settledAt: stamp,
+        extension: { marker: "既精算の全field", nested: [false, null, { value: 7 }] }
+      }
+    };
+  }
+  function freeze(value) {
+    if (value && typeof value === "object") {
+      Object.values(value).forEach(freeze);
+      Object.freeze(value);
+    }
+    return value;
+  }
+  const input = freeze({
+    date, resultsMatchedAt: stamp,
+    predictions: [record(1), settledRecord()],
+    verificationPredictions: [record(1), settledRecord()]
+  });
+  const before = JSON.stringify(input);
+  const unavailable = [
+    ["null", null], ["missing", undefined], ["empty", ""], ["whitespace", " \t\r\n"],
+    ["unreadable", "not-a-payout"], ["NaN", NaN], ["Infinity", Infinity], ["negative-Infinity", -Infinity]
+  ];
+  for (const [label, payout] of unavailable) {
+    const results = freeze({ date, races: [official(1, payout), official(2, payout)] });
+    const resultBefore = JSON.stringify(results);
+    const output = matchPredictions(input, results);
+    for (const key of ["predictions", "verificationPredictions"]) {
+      for (let index = 0; index < input[key].length; index += 1) {
+        assert.strictEqual(output[key][index], input[key][index], label + "/" + key + ": keep the entire row");
+      }
+      assert.equal(output[key][0].result, undefined, label + ": do not fabricate a zero-payout result");
+      assert.equal(output[key][1].result.extension.marker, "既精算の全field");
+    }
+    assert.equal(output.resultsMatchedAt, stamp, label + ": skipped rows do not refresh match time");
+    assert.equal(output.resultSummary.settledCount, 1);
+    assert.equal(output.resultSummary.simulatedReturn, 1200);
+    assert.equal(output.verificationResultSummary.all.settledCount, 1);
+    assert.equal(output.verificationResultSummary.all.simulatedReturn, 1200);
+    assert.equal(JSON.stringify(input), before);
+    assert.equal(JSON.stringify(results), resultBefore);
+  }
+  const compatible = [
+    [0, 0, 0], ["0", 0, 0], [1200, 1200, 1200], [" 1200 ", 1200, 1200],
+    [false, 0, 0], [true, 1, 1], [-7, -7, 0], [12.5, 12.5, 12.5]
+  ];
+  for (const [payout, outerPayout, verifiedPayout] of compatible) {
+    const output = matchPredictions(input, freeze({ date, races: [official(1, payout), official(2, payout)] }));
+    for (const key of ["predictions", "verificationPredictions"]) {
+      assert.equal(output[key][0].result.settled, true);
+      assert.equal(output[key][0].result.payout, outerPayout);
+      assert.equal(output[key][0].result.verification.payoutPer100, verifiedPayout);
+      assert.equal(output[key][0].result.simulatedReturn, verifiedPayout);
+      assert.deepEqual(output[key][0].prediction, input[key][0].prediction, "saved tickets and odds stay unchanged");
+    }
+    const again = matchPredictions(output, { date, races: [official(1, payout), official(2, payout)] });
+    assert.deepEqual(again, output, "available payout follows the existing idempotent settlement path");
+  }
+  const mixed = matchPredictions(input, freeze({ date, races: [official(1, null), official(2, 1500)] }));
+  const recovered = matchPredictions(mixed, freeze({ date, races: [official(1, 1500), official(2, 1500)] }));
+  for (const key of ["predictions", "verificationPredictions"]) {
+    assert.strictEqual(mixed[key][0], input[key][0], "an unavailable race does not block another race");
+    assert.equal(mixed[key][1].result.payout, 1500);
+    assert.equal(recovered[key][0].result.settled, true);
+    assert.equal(recovered[key][0].result.payout, 1500);
+    assert.strictEqual(recovered[key][1], mixed[key][1], "recovery keeps already-current settlement");
+  }
+  assert.equal(JSON.stringify(input), before);
+
+  // Exercise the unchanged CLI save on a dedicated synthetic directory.
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "matcher-missing-payout-"));
+  try {
+    const predictions = path.join(root, "data/predictions");
+    const results = path.join(root, "data/results");
+    fs.mkdirSync(predictions, { recursive: true });
+    fs.mkdirSync(results, { recursive: true });
+    const output = path.join(predictions, date + ".json");
+    const resultFile = path.join(results, date + ".json");
+    const otherFile = path.join(predictions, "20990111.json");
+    const originalResults = Buffer.from(JSON.stringify({ date, races: [official(1, null), official(2, null)] }) + "\n");
+    fs.writeFileSync(output, before + "\n");
+    fs.writeFileSync(resultFile, originalResults);
+    fs.writeFileSync(otherFile, "unrelated source");
+    const run = spawnSync(process.execPath, [require.resolve("./match-predictions"), "--date=" + date], { cwd: root, encoding: "utf8" });
+    assert.ifError(run.error);
+    assert.equal(run.status, 0, run.stderr);
+    const saved = JSON.parse(fs.readFileSync(output, "utf8"));
+    assert.deepEqual(saved.predictions, input.predictions);
+    assert.deepEqual(saved.verificationPredictions, input.verificationPredictions);
+    assert.equal(saved.resultsMatchedAt, stamp);
+    assert.equal(saved.resultSummary.settledCount, 1);
+    assert.equal(saved.resultSummary.simulatedReturn, 1200);
+    assert.match(run.stdout, /結果照合完了：1\/2R、的中1R/);
+    assert.deepEqual(fs.readFileSync(resultFile), originalResults);
+    assert.equal(fs.readFileSync(otherFile, "utf8"), "unrelated source");
+    assert.deepEqual(fs.readdirSync(predictions).sort(), [date + ".json", "20990111.json"].sort());
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+  console.log("matcher missing payout fixtures: passed (8 unavailable inputs, 8 finite controls, mixed recovery, saved rows)");
+}
+
 function testAtomicMatcherSave() {
   const fs = require("node:fs");
   const os = require("node:os");
@@ -863,5 +990,6 @@ function testAtomicMatcherSave() {
   console.log("matcher atomic save fixtures: passed (bytes, partial write, rename, mode, cleanup error, readonly, collision, unchanged CLI boundaries)");
 }
 
+testMissingOfficialPayoutPreservesRows();
 testAtomicMatcherSave();
 console.log("自動予想・公式結果照合テスト: 合格");

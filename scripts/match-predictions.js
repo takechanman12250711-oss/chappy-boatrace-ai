@@ -552,6 +552,14 @@ function matchPredictions(predictionData, resultData) {
     }
     const result = resultMap.get(prediction.raceKey);
     if (!result?.resultAvailable) return prediction;
+    const payout = result?.trifecta?.payout;
+    if (
+      payout == null ||
+      (typeof payout === "string" && !payout.trim()) ||
+      !Number.isFinite(Number(payout))
+    ) {
+      return prediction;
+    }
     const officialTicket =
       normalizeTicket(
         result?.trifecta
