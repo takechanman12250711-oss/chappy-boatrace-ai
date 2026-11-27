@@ -67,8 +67,11 @@ assert.ok(save.indexOf('result-source-checkpoint.cjs guard-push') < save.indexOf
   "push直前に公式原本・code・receiptの競合を確認する");
 assert.doesNotMatch(workflow, /git pull --rebase/, "検査後の再fetchで競合検査を迂回しない");
 
-assert.equal((workflow.match(/result-report-checkpoint.cjs publish /g) || []).length, 2,
-  "診断と校正は元blobの比較を通して保存する");
+const publishedStages = [...workflow.matchAll(/result-report-checkpoint\.cjs publish ([a-z-]+) /g)]
+  .map(([, stage]) => stage)
+  .sort();
+assert.deepEqual(publishedStages, ["calibration", "diagnostics", "race-stats"],
+  "先行の公式集計・診断・校正は元blobの比較を通して保存する");
 const diagnostics = step(
   "Restore saved result sources",
   "Build Local Water V2 post-adoption monitor",

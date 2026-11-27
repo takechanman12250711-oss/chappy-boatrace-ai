@@ -53,6 +53,7 @@ on:
       - "scripts/prepare-daily-prediction-git-save.js"
       - "scripts/test-daily-prediction-source-archive.js"
       - "scripts/test-result-source-archive-order.js"
+      - "scripts/build-race-stats.js"
       - "scripts/result-report-checkpoint.cjs"
       - "scripts/test-result-report-checkpoint.cjs"
       - "scripts/build-result-review.js"
@@ -511,8 +512,88 @@ jobs:
 
           echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
-  diagnostics:
+  race_stats:
     needs: collect
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    outputs:
+      artifact_id: ${{ steps.stats.outputs.artifact-id }}
+    steps:
+      - name: Checkout saved official results
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.collect.outputs.saved_sha }}
+          fetch-depth: 1
+          persist-credentials: false
+          sparse-checkout: |
+            /scripts/build-race-stats.js
+            /scripts/result-report-checkpoint.cjs
+            /data/results/
+            /data/stats/
+          sparse-checkout-cone-mode: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Build and verify official race statistics
+        run: |
+          node scripts/build-race-stats.js
+          node scripts/result-report-checkpoint.cjs pack race-stats "$RUNNER_TEMP/race-stats/checkpoint.json"
+
+      - name: Upload verified race statistics
+        id: stats
+        uses: actions/upload-artifact@v4
+        with:
+          name: result-race-stats-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/race-stats/checkpoint.json
+          retention-days: 3
+          if-no-files-found: error
+
+  publish_race_stats:
+    needs: [race_stats, collect]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    concurrency:
+      group: chappy-main-data-writers
+      queue: max
+      cancel-in-progress: false
+    outputs:
+      saved_sha: ${{ steps.save_stats.outputs.sha }}
+    steps:
+      - name: Checkout publisher from saved results
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.collect.outputs.saved_sha }}
+          fetch-depth: 1
+          sparse-checkout: |
+            /scripts/result-report-checkpoint.cjs
+            /data/stats/
+          sparse-checkout-cone-mode: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Download verified race statistics
+        uses: actions/download-artifact@v4
+        with:
+          artifact-ids: ${{ needs.race_stats.outputs.artifact_id }}
+          path: ${{ runner.temp }}/race-stats
+          merge-multiple: true
+
+      - name: Publish one official race statistics batch
+        id: save_stats
+        env:
+          BASE_SHA: ${{ needs.collect.outputs.saved_sha }}
+        run: node scripts/result-report-checkpoint.cjs publish race-stats "$RUNNER_TEMP/race-stats/checkpoint.json" "$BASE_SHA"
+
+  diagnostics:
+    needs: publish_race_stats
     runs-on: ubuntu-latest
     # Full-history diagnostics grow with saved data: about 60 minutes earlier,
     # 75-85 minutes by 2026-10-28, when runs started hitting the old 90-minute cap.
@@ -524,7 +605,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
-          ref: ${{ needs.collect.outputs.saved_sha }}
+          ref: ${{ needs.publish_race_stats.outputs.saved_sha }}
           fetch-depth: 1
 
       - name: Setup Node.js
@@ -537,7 +618,6 @@ jobs:
 
       - name: Build result diagnostics
         run: |
-          node scripts/build-race-stats.js
           node scripts/monitor-three-course-escape-rescue.js
           node scripts/monitor-four-kado-escape-rescue.js
           node scripts/build-frame-rise-sink-stats.js
@@ -595,7 +675,7 @@ jobs:
           if-no-files-found: error
 
   publish_diagnostics:
-    needs: [diagnostics, collect]
+    needs: [diagnostics, publish_race_stats]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -607,10 +687,10 @@ jobs:
     outputs:
       saved_sha: ${{ steps.save_reports.outputs.sha }}
     steps:
-      - name: Checkout repository
+      - name: Checkout publisher from saved race statistics
         uses: actions/checkout@v4
         with:
-          ref: main
+          ref: ${{ needs.publish_race_stats.outputs.saved_sha }}
           fetch-depth: 1
           sparse-checkout: |
             scripts
@@ -636,7 +716,7 @@ jobs:
       - name: Save derived result reports before calibration
         id: save_reports
         env:
-          BASE_SHA: ${{ needs.collect.outputs.saved_sha }}
+          BASE_SHA: ${{ needs.publish_race_stats.outputs.saved_sha }}
         run: node scripts/result-report-checkpoint.cjs publish diagnostics "$RUNNER_TEMP/result-reports/checkpoint.json" "$BASE_SHA"
 
   publish_reports:
