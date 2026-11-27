@@ -565,10 +565,10 @@ jobs:
     outputs:
       saved_sha: ${{ steps.save_stats.outputs.sha }}
     steps:
-      - name: Checkout current publisher
+      - name: Checkout publisher from saved results
         uses: actions/checkout@v4
         with:
-          ref: main
+          ref: ${{ needs.collect.outputs.saved_sha }}
           fetch-depth: 1
           sparse-checkout: |
             /scripts/result-report-checkpoint.cjs
@@ -687,10 +687,10 @@ jobs:
     outputs:
       saved_sha: ${{ steps.save_reports.outputs.sha }}
     steps:
-      - name: Checkout repository
+      - name: Checkout publisher from saved race statistics
         uses: actions/checkout@v4
         with:
-          ref: main
+          ref: ${{ needs.publish_race_stats.outputs.saved_sha }}
           fetch-depth: 1
           sparse-checkout: |
             scripts
