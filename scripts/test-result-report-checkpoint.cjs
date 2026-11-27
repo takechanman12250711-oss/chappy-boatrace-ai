@@ -437,6 +437,156 @@ try {
     assert.equal(lostAckAttempts, 1, 'remote readback recognizes the accepted commit');
   } finally { process.env.PATH = previousPath; }
 
+  // An independent data writer may advance main after an accepted push but
+  // before its lost acknowledgement is read back. Keep all races in tiny bare
+  // repositories; the publisher itself must not fetch additional history.
+  function readbackRace(name, { accept = true, children = 1, preload = false, merge = false, bodyParent = false,
+    oversized = false, invalidMetadata = false } = {}) {
+    const f = auditFixture(`audit-readback-${name}`);
+    const companion = path.join(root, `readback-${name}-writer`);
+    git(root, ['clone', 'file://' + f.remote, companion]);
+    git(companion, ['config', 'user.name', 'test']);
+    git(companion, ['config', 'user.email', 'test@example.invalid']);
+    const shim = path.join(root, `readback-${name}-bin`); fs.mkdirSync(shim);
+    const recordFile = path.join(root, `readback-${name}-record.json`);
+    const options = { realGit, companion, caller: f.work, recordFile, accept, children, preload, merge, bodyParent, oversized, invalidMetadata };
+    fs.writeFileSync(path.join(shim, 'git'), `#!/usr/bin/env node
+const fs = require('node:fs'), path = require('node:path');
+const { execFileSync } = require('node:child_process');
+const options = ${JSON.stringify(options)};
+const args = process.argv.slice(2);
+const record = fs.existsSync(options.recordFile) ? JSON.parse(fs.readFileSync(options.recordFile)) : { pushes: 0, fetches: 0 };
+const git = (cwd, argv) => execFileSync(options.realGit, argv, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
+if (options.invalidMetadata && args[0] === 'cat-file' && args[1] === 'commit' && args[2] === record.remoteSha) {
+  process.stdout.write('tree invalid\\nparent invalid\\n\\ninvalid metadata\\n'); process.exit(0);
+}
+if (args[0] === 'fetch') { record.fetches++; fs.writeFileSync(options.recordFile, JSON.stringify(record)); }
+if (args[0] === 'push') {
+  record.pushes++;
+  if (record.pushes === 1) {
+    record.firstSavedSha = git(process.cwd(), ['rev-parse', 'HEAD']);
+    record.latest = git(process.cwd(), ['rev-parse', 'HEAD^']);
+    if (options.accept) git(process.cwd(), args);
+    git(options.companion, ['fetch', '--depth=1', 'origin', 'main']);
+    git(options.companion, ['reset', '--hard', 'FETCH_HEAD']);
+    for (let index = 0; index < options.children; index++) {
+      const file = path.join(options.companion, 'data/results/20261005.json');
+      fs.mkdirSync(path.dirname(file), { recursive: true });
+      fs.writeFileSync(file, JSON.stringify({ independentWriter: index + 1 }) + '\\n');
+      git(options.companion, ['add', '--', 'data/results/20261005.json']);
+      const message = options.oversized ? 'x'.repeat(16 * 1024) : options.bodyParent ? 'parent ' + record.firstSavedSha : 'independent data';
+      git(options.companion, ['commit', '-m', 'independent data ' + index, '-m', message]);
+    }
+    if (options.merge) {
+      const firstParent = options.merge.startsWith?.('missing-first') ? git(options.companion, ['rev-parse', 'HEAD']) : record.latest;
+      let secondParent = record.firstSavedSha;
+      if (options.merge === 'missing-first-known-child') {
+        secondParent = execFileSync(options.realGit, ['commit-tree', 'HEAD^{tree}', '-p', record.firstSavedSha],
+          { cwd: options.companion, encoding: 'utf8', input: 'known local data child\\n', stdio: ['pipe', 'pipe', 'pipe'] }).trim();
+        const metadata = git(options.companion, ['cat-file', 'commit', secondParent]) + '\\n';
+        record.knownChildSha = execFileSync(options.realGit, ['hash-object', '-t', 'commit', '-w', '--stdin'],
+          { cwd: options.caller, encoding: 'utf8', input: metadata, stdio: ['pipe', 'pipe', 'pipe'] }).trim();
+        if (record.knownChildSha !== secondParent) throw new Error('synthetic commit metadata changed');
+      }
+      const sha = execFileSync(options.realGit, ['commit-tree', 'HEAD^{tree}', '-p', firstParent, '-p', secondParent],
+        { cwd: options.companion, encoding: 'utf8', input: 'independent data merge\\n', stdio: ['pipe', 'pipe', 'pipe'] }).trim();
+      git(options.companion, ['reset', '--hard', sha]);
+    }
+    git(options.companion, ['push', 'origin', 'main']);
+    record.remoteSha = git(options.companion, ['rev-parse', 'HEAD']);
+    record.remoteParent = git(options.companion, ['rev-parse', 'HEAD^']);
+    // Populate only this synthetic history to exercise the metadata walk cap.
+    if (options.preload) git(options.caller, ['fetch', '--unshallow', 'origin', 'main']);
+    fs.writeFileSync(options.recordFile, JSON.stringify(record));
+    process.exit(1);
+  }
+  fs.writeFileSync(options.recordFile, JSON.stringify(record));
+}
+try { process.stdout.write(execFileSync(options.realGit, args, { cwd: process.cwd(), encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] })); }
+catch (error) { process.stderr.write(error.stderr || 'git failed'); process.exit(1); }
+`, { mode: 0o755 });
+    let result, error, attempts = 0;
+    const originalPath = process.env.PATH;
+    try {
+      process.env.PATH = shim + path.delimiter + originalPath;
+      result = publish({ ...f, root: f.work, beforePush() { attempts++; } });
+    } catch (caught) { error = caught; }
+    finally { process.env.PATH = originalPath; }
+    const record = JSON.parse(fs.readFileSync(recordFile));
+    assert.equal(git(f.remote, ['rev-parse', 'main']), result && !accept ? result.savedSha : record.remoteSha);
+    assert.equal(JSON.parse(git(f.remote, ['show', `main:${f.auditReport}`])).generation, 'built');
+    const receipt = JSON.parse(git(f.remote, ['show', `main:data/stats/audit-checkpoints/${f.stage}.json`]));
+    assert.equal(receipt.sourceSha, f.baseSha);
+    assert.equal(receipt.builtAt, f.bundle.createdAt);
+    assert.deepEqual(JSON.parse(git(f.remote, ['show', 'main:data/predictions/20261005.json'])), { original: true });
+    assert.equal(JSON.parse(git(f.remote, ['show', 'main:data/results/20261005.json'])).independentWriter, children);
+    assert.equal(git(f.work, ['rev-parse', 'HEAD']), f.baseSha, 'caller branch stays at its input');
+    assert.equal(git(f.work, ['status', '--porcelain']), '', 'caller remains clean');
+    assert.equal(git(f.work, ['worktree', 'list', '--porcelain']).match(/^worktree /gm).length, 1);
+    return { ...f, result, error, attempts, record };
+  }
+  const descendantAck = readbackRace('accepted-child');
+  assert.ifError(descendantAck.error);
+  assert.equal(descendantAck.result.savedSha, descendantAck.record.firstSavedSha, 'return our accepted SHA, not the later main');
+  assert.equal(descendantAck.record.remoteParent, descendantAck.result.savedSha);
+  assert.notEqual(descendantAck.record.remoteSha, descendantAck.result.savedSha);
+  assert.equal(git(descendantAck.remote, ['rev-parse', 'main']), descendantAck.record.remoteSha);
+  assert.equal(descendantAck.attempts, 1);
+  assert.equal(descendantAck.record.pushes, 1);
+  assert.equal(descendantAck.record.fetches, 3, 'readback adds no history or network fetch');
+  assert.throws(() => git(descendantAck.work, ['merge-base', '--is-ancestor', descendantAck.result.savedSha, descendantAck.record.remoteSha]),
+    'depth-one shallow boundary hides the known raw parent from merge-base');
+
+  const mergeAck = readbackRace('accepted-merge', { merge: true });
+  assert.ifError(mergeAck.error);
+  assert.equal(mergeAck.result.savedSha, mergeAck.record.firstSavedSha, 'a negative first-parent frontier does not hide another accepted branch');
+  assert.equal(mergeAck.record.remoteParent, mergeAck.baseSha);
+  assert.equal(mergeAck.attempts, 1);
+  assert.equal(mergeAck.record.pushes, 1);
+  assert.equal(mergeAck.record.fetches, 3);
+
+  const missingMergeAck = readbackRace('accepted-merge-missing-first', { merge: 'missing-first-parent' });
+  assert.ifError(missingMergeAck.error);
+  assert.equal(missingMergeAck.result.savedSha, missingMergeAck.record.firstSavedSha,
+    'the known accepted parent proves success before an unavailable sibling branch');
+  assert.throws(() => git(missingMergeAck.work, ['cat-file', 'commit', missingMergeAck.record.remoteParent]),
+    'the independent first parent is absent from the depth-one local readback');
+  assert.equal(missingMergeAck.attempts, 1);
+  assert.equal(missingMergeAck.record.pushes, 1);
+  assert.equal(missingMergeAck.record.fetches, 3);
+
+  const knownChildAck = readbackRace('accepted-known-child-missing-sibling', { merge: 'missing-first-known-child' });
+  assert.ifError(knownChildAck.error);
+  assert.equal(knownChildAck.result.savedSha, knownChildAck.record.firstSavedSha,
+    'an unavailable sibling cannot negate the known child path to our accepted SHA');
+  assert.throws(() => git(knownChildAck.work, ['cat-file', 'commit', knownChildAck.record.remoteParent]));
+  assert.match(git(knownChildAck.work, ['cat-file', 'commit', knownChildAck.record.knownChildSha]),
+    new RegExp('^parent ' + knownChildAck.record.firstSavedSha + '$', 'm'));
+  assert.equal(knownChildAck.attempts, 1);
+  assert.equal(knownChildAck.record.pushes, 1);
+  assert.equal(knownChildAck.record.fetches, 3);
+
+  const rejectedAck = readbackRace('rejected-unrelated', { accept: false, bodyParent: true });
+  assert.ifError(rejectedAck.error);
+  assert.notEqual(rejectedAck.result.savedSha, rejectedAck.record.firstSavedSha, 'an unaccepted first push is not mistaken for success');
+  assert.equal(rejectedAck.attempts, 2);
+  assert.equal(rejectedAck.record.pushes, 2);
+  assert.equal(rejectedAck.record.fetches, 4);
+
+  for (const [name, options, message] of [
+    ['missing-parent', { children: 2 }, /Push acceptance unknown: local commit metadata unavailable/],
+    ['walk-limit', { children: 33, preload: true }, /Push acceptance unknown: local commit readback limit exceeded/],
+    ['oversized-metadata', { oversized: true }, /Push acceptance unknown: local commit metadata unavailable/],
+    ['invalid-metadata', { invalidMetadata: true }, /Push acceptance unknown: invalid local commit parents/],
+  ]) {
+    const uncertain = readbackRace(name, options);
+    assert.match(uncertain.error.message, message);
+    assert.equal(uncertain.result, undefined, 'unproved acceptance is never successful');
+    assert.equal(uncertain.attempts, 1, 'unknown acceptance stops before any retry');
+    assert.equal(uncertain.record.pushes, 1);
+    assert.equal(uncertain.record.fetches, 3);
+  }
+
   for (const stage of auditStages) {
     const workflow = fs.readFileSync(`.github/workflows/check-${stage}.yml`, 'utf8');
     const [top, jobs] = workflow.split('\njobs:\n');

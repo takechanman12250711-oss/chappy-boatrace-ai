@@ -182,6 +182,46 @@ function apply({ root, bundle, stage, baseSha }) {
   if (staged.some(file => !savePaths.includes(file))) throw new Error('Unexpected staged file');
   return receipt;
 }
+function acceptedPush(root, remote, savedSha, latest) {
+  // The depth-one readback marks remote shallow, so merge-base alone cannot
+  // recognize even its immediate parent. Inspect only existing commit objects:
+  // at most 32 objects / 16 KiB each, without history or lazy promisor fetches.
+  const pending = [remote], seen = new Set();
+  let unresolved;
+  while (pending.length) {
+    const sha = pending.shift();
+    if (sha === savedSha) return true;
+    // Our new commit cannot occur in its own pre-push parent or that history.
+    if (sha === latest || seen.has(sha)) continue;
+    if (seen.size >= 32) {
+      unresolved ||= new Error('Push acceptance unknown: local commit readback limit exceeded; do not retry automatically');
+      break;
+    }
+    seen.add(sha);
+    let content;
+    try {
+      content = execFileSync('git', ['cat-file', 'commit', sha], { cwd: root, encoding: 'utf8',
+        maxBuffer: 16 * 1024, env: { ...process.env, GIT_NO_LAZY_FETCH: '1' }, stdio: ['ignore', 'pipe', 'pipe'] });
+    } catch {
+      unresolved ||= new Error('Push acceptance unknown: local commit metadata unavailable; do not retry automatically');
+      continue; // An unavailable branch does not disprove another known branch.
+    }
+    if (Buffer.byteLength(content) > 16 * 1024 || !content.includes('\n\n')) {
+      unresolved ||= new Error('Push acceptance unknown: invalid local commit metadata; do not retry automatically');
+      continue;
+    }
+    const header = content.split('\n\n', 1)[0].split('\n');
+    if (!/^tree [a-f0-9]{40}$/.test(header[0]) || header.some(line => line.startsWith('parent ') && !/^parent [a-f0-9]{40}$/.test(line))) {
+      unresolved ||= new Error('Push acceptance unknown: invalid local commit parents; do not retry automatically');
+      continue;
+    }
+    const parents = header.filter(line => line.startsWith('parent ')).map(line => line.slice(7));
+    if (parents.includes(savedSha)) return true;
+    pending.push(...parents);
+  }
+  if (unresolved) throw unresolved;
+  return false;
+}
 function publish({ root = process.cwd(), bundle, stage, baseSha, beforePush = () => {} }) {
   validate(bundle, { stage, baseSha });
   // A disposable worktree protects the caller's branch and any local changes.
@@ -207,7 +247,7 @@ function publish({ root = process.cwd(), bundle, stage, baseSha, beforePush = ()
       } catch (error) {
         git(root, ['fetch', '--no-tags', '--depth=1', 'origin', 'main']);
         const remote = git(root, ['rev-parse', 'FETCH_HEAD']);
-        if (remote === savedSha) return { savedSha, receipt }; // accepted push with lost acknowledgement
+        if (acceptedPush(root, remote, savedSha, latest)) return { savedSha, receipt }; // accepted push with lost acknowledgement
         if (remote === latest || attempt === 3) throw error;
         // Recheck the complete batch against the new main; never force push or
         // merge stale JSON text. The expensive builders are not run in this lock.
