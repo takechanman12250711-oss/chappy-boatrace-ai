@@ -949,7 +949,96 @@ function testConflictingSourcesStopBeforeSaving() {
   }
 }
 
-testResultUrlFailurePreservesKnownResult().then(testUnresolvedRefreshPreservesKnownVoid).then(testMismatchedDocumentDatesDoNotOverwriteSavedResults).then(testRowDateMismatchStopsBeforeSaving).then(testConflictingSourcesStopBeforeSaving).then(() => {
+function testDuplicateRaceKeysStopBeforeSaving() {
+  const date = "20990109";
+  const saved = mergeOfficialResults(null, {
+    schemaVersion: 1, source: "boatrace-official", date,
+    collectedAt: "2099-01-09T03:00:00.000Z",
+    venues: [{ jcd: "01", place: "合成場" }],
+    races: [
+      { ...race("01", 1, { resultAvailable: true, trifecta: { combination: "1-2-3", payout: 1230 } }), date },
+      { ...race("01", 2, { status: "void", void: true, trifecta: null }), date },
+      { ...race("01", 3), date }
+    ]
+  });
+  const correctedRace = { ...saved.races[0], jcd: "1", trifecta: { combination: "2-1-3", payout: 4320 } };
+  const refreshed = { ...saved, collectedAt: "2099-01-09T03:15:00.000Z", races: [correctedRace] };
+  function freeze(value) {
+    if (value && typeof value === "object") {
+      Object.values(value).forEach(freeze);
+      Object.freeze(value);
+    }
+    return value;
+  }
+  freeze(saved);
+  freeze(refreshed);
+  const savedBytes = JSON.stringify(saved);
+  const refreshedBytes = JSON.stringify(refreshed);
+  const duplicates = {
+    "conflict-ab": [...saved.races, correctedRace],
+    "conflict-ba": [correctedRace, ...saved.races.slice(1), saved.races[0]],
+    identical: [...saved.races, { ...saved.races[0] }],
+    alias: [...saved.races, { ...saved.races[0], jcd: "1" }]
+  };
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), "collect-results-duplicate-"));
+  const output = path.join(directory, `${date}.json`);
+  try {
+    for (const location of ["saved", "collected"]) {
+      for (const [kind, races] of Object.entries(duplicates)) {
+        const duplicate = freeze({ ...saved, races });
+        const prior = location === "saved" ? duplicate : saved;
+        const next = location === "collected" ? duplicate : refreshed;
+        const priorBytes = JSON.stringify(prior);
+        const nextBytes = JSON.stringify(next);
+        writeJsonAtomic(output, prior);
+        const before = fs.readFileSync(output);
+        const loaded = freeze(readExistingResults(output));
+        const loadedBytes = JSON.stringify(loaded);
+        let error;
+        let result;
+        let writes = 0;
+        try {
+          // Match the collector's load -> merge -> atomic save boundary.
+          result = mergeOfficialResults(loaded, next);
+          writes += 1;
+          writeJsonAtomic(output, result);
+        } catch (caught) {
+          error = caught;
+        }
+        assert.ok(error, `${location}/${kind}: duplicate race keys must stop before save; observed ${JSON.stringify({
+          outputRows: result?.races.length, writes, savedBytesChanged: !fs.readFileSync(output).equals(before)
+        })}`);
+        assert.equal(error.message, "公式結果の同じ文書内でレースが重複しています：01-1");
+        assert.equal(writes, 0);
+        assert.deepEqual(fs.readFileSync(output), before, "rejection preserves all saved UTF-8 bytes");
+        assert.deepEqual(fs.readdirSync(directory), [`${date}.json`], "rejection leaves no temporary files");
+        assert.equal(JSON.stringify(loaded), loadedBytes);
+        assert.equal(JSON.stringify(prior), priorBytes);
+        assert.equal(JSON.stringify(next), nextBytes);
+      }
+    }
+    for (const [previous, next, payout] of [[saved, refreshed, 4320], [refreshed, saved, 1230]]) {
+      const corrected = mergeOfficialResults(previous, next);
+      assert.equal(corrected.races[0].trifecta.payout, payout, "one row per document permits an official correction in either direction");
+      assert.deepEqual(corrected.races.slice(1), saved.races.slice(1), "retain distinct void and pending rows");
+      assert.deepEqual(corrected.races.map(item => item.raceNo), [1, 2, 3], "keep race ordering");
+      assert.deepEqual({
+        completed: corrected.completedRaces, void: corrected.voidRaces, resolved: corrected.resolvedRaces,
+        pending: corrected.pendingRaces, failed: corrected.failedRaces, complete: corrected.complete
+      }, { completed: 1, void: 1, resolved: 2, pending: 1, failed: 0, complete: false });
+      writeJsonAtomic(output, corrected);
+      assert.deepEqual(readExistingResults(output), JSON.parse(JSON.stringify(corrected)));
+    }
+    const ignored = freeze({ ...saved, races: [...saved.races, { raceNo: 0 }, { raceNo: 0 }] });
+    assert.deepEqual(mergeOfficialResults(null, ignored).races, saved.races, "repeated empty keys retain their existing ignored behavior");
+    assert.equal(JSON.stringify(saved), savedBytes);
+    assert.equal(JSON.stringify(refreshed), refreshedBytes);
+  } finally {
+    fs.rmSync(directory, { recursive: true, force: true });
+  }
+}
+
+testResultUrlFailurePreservesKnownResult().then(testUnresolvedRefreshPreservesKnownVoid).then(testMismatchedDocumentDatesDoNotOverwriteSavedResults).then(testRowDateMismatchStopsBeforeSaving).then(testConflictingSourcesStopBeforeSaving).then(testDuplicateRaceKeysStopBeforeSaving).then(() => {
   console.log(
     "公式結果の部分取得保持・不成立分類テスト: 合格"
   );

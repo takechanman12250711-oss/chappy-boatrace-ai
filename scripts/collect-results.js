@@ -245,6 +245,17 @@ function mergeOfficialResults(
         "公式結果の行日付が文書の日付と一致しません"
       );
     }
+    const raceKeys = new Set();
+    for (const race of Array.isArray(document.races) ? document.races : []) {
+      const key = resultRaceKey(race);
+      if (!key) continue;
+      if (raceKeys.has(key)) {
+        throw new Error(
+          `公式結果の同じ文書内でレースが重複しています：${key}`
+        );
+      }
+      raceKeys.add(key);
+    }
   }
   const raceMap =
     new Map();
