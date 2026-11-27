@@ -166,7 +166,7 @@ function validate(bundle, { stage, baseSha }) {
     seen.add(file.path);
     const stats = JSON.parse(file.content);
     if (stage !== RACE_STATS_STAGE) continue;
-    if (stats?.source !== 'boatrace-official' || !/^\d{8}$/.test(stats.lastDate))
+    if (stats?.source !== 'boatrace-official' || typeof stats.lastDate !== 'string' || !/^\d{8}$/.test(stats.lastDate))
       throw new Error(`Invalid official race statistics: ${file.path}`);
     raceStatsDates.add(stats.lastDate);
     if (WORKBOOK_RACE_STATS.has(file.path)) {
@@ -188,6 +188,10 @@ function apply({ root, bundle, stage, baseSha }) {
     throw new Error('Builder code changed after source checkpoint; rebuild from current main');
   if (stage === RACE_STATS_STAGE && git(root, ['diff', '--name-only', baseSha, 'HEAD', '--', 'data/results']))
     throw new Error('Official results changed after race statistics were built');
+  if (stage === 'diagnostics' && blob(root, baseSha, receiptPath(RACE_STATS_STAGE)) &&
+      git(root, ['diff', '--name-only', baseSha, 'HEAD', '--',
+        'data/results', receiptPath(RACE_STATS_STAGE), ...RACE_STATS_REPORTS]))
+    throw new Error('Official race statistics source changed after diagnostics were built');
   const receiptFile = receiptPath(stage);
   if (FIXED_STAGES.has(stage)) {
     if (blob(root, baseSha, receiptFile) !== bundle.receiptBaseBlob)
