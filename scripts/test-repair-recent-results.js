@@ -15,7 +15,8 @@ const {
   refreshOfficialResultFile
 } = require("./repair-recent-results");
 const {
-  verificationInputFingerprint
+  verificationInputFingerprint,
+  matchPredictions
 } = require("./match-predictions");
 
 assert.equal(normalizeDateKey("2026-07-22"), "20260722");
@@ -341,6 +342,101 @@ assert.equal(
   "公式訂正と保存済み照合結果の差を再照合対象にする"
 );
 
+// A valid ticket alone cannot trigger work that the matcher must defer.
+// Keep the matcher's existing Number conversion, including explicit zero.
+{
+  const makePrediction = (state, raceNo = 11) => {
+    const prediction = {
+      raceKey: `20260720-24-${raceNo}`,
+      prediction: { practicalTickets: [{ ticket: "1-2-3" }] }
+    };
+    if (state !== "fresh") {
+      prediction.result = {
+        settled: true, resultTicket: "1-2-3", payout: 1230,
+        popularity: 4, winningMethod: "逃げ", finishers: [], starts: [],
+        matchedAt: "preserve-existing-match"
+      };
+      prediction.result.verificationInputFingerprint = state === "stale-fingerprint"
+        ? "old-fingerprint" : verificationInputFingerprint(prediction);
+    }
+    return prediction;
+  };
+  const makeOfficial = (payout, raceNo = 11) => ({
+    jcd: "24", raceNo, resultAvailable: true,
+    trifecta: { combination: "1-2-3", payout, popularity: 4 },
+    winningMethod: "逃げ", finishers: [], starts: [],
+    payout: 9999, officialPayout: 9999
+  });
+  const writeInputs = (key, prediction, races) => {
+    fs.writeFileSync(predictionPath, JSON.stringify({ [key]: [prediction] }));
+    fs.writeFileSync(resultPath, JSON.stringify({ date: "20260720", races }));
+  };
+  const deferred = [undefined, null, "", " \t\n", "unreadable", "NaN", "Infinity", "-Infinity"];
+  const finite = [1230, 0, "0", " 1230 ", true, false, -4, 12.5, "12.5"];
+  let payoutCases = 0;
+  for (const key of ["predictions", "verificationPredictions"]) {
+    for (const state of ["fresh", "settled", "stale-fingerprint"]) {
+      for (const payout of [...deferred, ...finite]) {
+        const prediction = makePrediction(state);
+        writeInputs(key, prediction, [makeOfficial(payout)]);
+        const before = [predictionPath, resultPath].map(file => fs.readFileSync(file, "utf8"));
+        const shouldDefer = deferred.includes(payout);
+        const expected = !shouldDefer && (
+          state !== "settled" || Number(payout) !== 1230
+        );
+        const label = `${key}/${state}/${JSON.stringify(payout)}`;
+        assert.equal(hasPredictionsNeedingResultUpdate(predictionPath, resultPath), expected, label);
+        assert.equal(hasMatchableUnsettledPredictions(predictionPath, resultPath), expected, label + "/alias");
+        const source = JSON.parse(before[0]);
+        const official = JSON.parse(before[1]);
+        const matched = matchPredictions(source, official);
+        if (shouldDefer) {
+          assert.deepEqual(matched[key][0], source[key][0], label + "/matcher holds saved row");
+        } else {
+          assert.equal(matched[key][0].result.settled, true, label + "/finite settles");
+          assert.equal(matched[key][0].result.payout, Number(payout), label + "/Number conversion");
+        }
+        assert.deepEqual([predictionPath, resultPath].map(file => fs.readFileSync(file, "utf8")), before,
+          label + "/predicate and in-memory matcher preserve synthetic input files");
+        payoutCases += 1;
+      }
+    }
+
+    const prediction = makePrediction("stale-fingerprint");
+    const missing = makeOfficial(null);
+    missing.finishers = [{ rank: 1, boatNo: 1 }];
+    missing.starts = [{ boatNo: 1, st: 0.12 }];
+    writeInputs(key, prediction, [missing]);
+    assert.equal(hasPredictionsNeedingResultUpdate(predictionPath, resultPath), false,
+      key + "/details and old fingerprint cannot bypass missing canonical payout");
+    writeInputs(key, prediction, [makeOfficial("1230")]);
+    assert.equal(hasPredictionsNeedingResultUpdate(predictionPath, resultPath), true,
+      key + "/later payout restores fingerprint correction");
+
+    writeInputs(key, makePrediction("fresh"), [makeOfficial(1230), makeOfficial(null)]);
+    assert.equal(hasPredictionsNeedingResultUpdate(predictionPath, resultPath), false,
+      key + "/later missing duplicate must not expose earlier finite payout");
+    writeInputs(key, makePrediction("fresh"), [makeOfficial(null), makeOfficial(0)]);
+    assert.equal(hasPredictionsNeedingResultUpdate(predictionPath, resultPath), true,
+      key + "/later finite duplicate remains matchable");
+
+    const otherKey = key === "predictions" ? "verificationPredictions" : "predictions";
+    fs.writeFileSync(predictionPath, JSON.stringify({
+      [key]: [makePrediction("fresh")], [otherKey]: [makePrediction("fresh", 12)]
+    }));
+    fs.writeFileSync(resultPath, JSON.stringify({
+      date: "20260720", races: [makeOfficial(null), makeOfficial(0, 12)]
+    }));
+    assert.equal(hasPredictionsNeedingResultUpdate(predictionPath, resultPath), true,
+      key + "/finite sibling in the other array keeps matching available");
+    const source = JSON.parse(fs.readFileSync(predictionPath, "utf8"));
+    const matched = matchPredictions(source, JSON.parse(fs.readFileSync(resultPath, "utf8")));
+    assert.deepEqual(matched[key][0], source[key][0], key + "/mixed missing row stays unchanged");
+    assert.equal(matched[otherKey][0].result.settled, true, key + "/mixed finite sibling settles");
+  }
+  console.log(`払戻の照合起動契約：${payoutCases} 合成例と後着・同一キー・混在境界に合格しました`);
+}
+
 // Exercise the real entrypoint with a local collector fixture. sources-only
 // must still collect all dates, while standalone repair keeps its derived work.
 const { execFileSync } = require("node:child_process");
@@ -398,7 +494,7 @@ for (const sourcesOnly of [true, false]) {
     for (const name of ['matched.txt', 'collector-called.txt']) fs.rmSync(path.join(root, name), { force: true });
     for (const date of dates) {
       fs.writeFileSync(path.join(root, `data/results/${date}.json`), JSON.stringify({
-        date, source:'boatrace-official', races:[{jcd:'01',raceNo:1,resultAvailable:true,trifecta:{combination:'1-2-3'}}]
+        date, source:'boatrace-official', races:[{jcd:'01',raceNo:1,resultAvailable:true,trifecta:{combination:'1-2-3',payout:1230}}]
       }));
       fs.writeFileSync(path.join(root, `data/predictions/${date}.json`), JSON.stringify({
         predictions:[{raceKey:`${date}-01-1`,currentMain:true,result:null,tickets:['1-2-3'],unknown:{result:'keep'}}]
@@ -447,7 +543,8 @@ for (const sourcesOnly of [true, false]) {
   const output = run().toString();
   assert.deepEqual(calls(), [], 'shape-valid empty/incomplete results remain allowed');
   assert.deepEqual(dataBytes(), incompleteBefore);
-  assert.ok(output.includes('直近3日間の公式結果・予想照合はすべて完成済みです'), 'existing no-match early return stays intact');
+  assert.ok(output.includes('直近3日間の公式結果・予想照合に、今回反映できる更新はありません'), 'empty/incomplete input reports no applicable update');
+  assert.equal(output.includes('直近3日間の公式結果・予想照合はすべて完成済みです'), false);
 
   reset();
   run([...bothFlags, '--date=20260301'], { COLLECT_DATE: '20261231' });
@@ -463,6 +560,92 @@ for (const sourcesOnly of [true, false]) {
     'the existing per-date recheck still rejects a result changed after preflight');
   assert.deepEqual(calls(), [dates[0]], 'preflight does not replace per-date checks or claim a writer lock');
   console.log(`公式結果入力preflight境界：${boundaryCases} CLI合成例に合格しました`);
+}
+
+// Use the actual repair entrypoint and matcher ingestion with local child-script
+// stubs. Missing-only input must not save or launch standalone derived work.
+for (const sourcesOnly of [true, false]) {
+  const root = path.join(tempDirectory, sourcesOnly ? "payout-sources-only" : "payout-standalone");
+  for (const directory of ["scripts", "data/results", "data/predictions"]) {
+    fs.mkdirSync(path.join(root, directory), { recursive: true });
+  }
+  const dates = ["20260718", "20260719", "20260720"];
+  const derived = ["build-prediction-index-shards.js", "build-prediction-calibration.js", "build-improvement-review.js", "build-race-stats.js"];
+  fs.writeFileSync(path.join(root, "scripts/collect-results.js"), "throw Error('collector must not run in match-only');");
+  fs.writeFileSync(path.join(root, "scripts/match-predictions.js"), `
+    const fs = require('node:fs');
+    const date = process.argv.find(value => value.startsWith('--date=')).slice(7);
+    fs.appendFileSync('matched.txt', date + '\\n');
+    require('node:child_process').execFileSync(process.execPath,
+      [${JSON.stringify(require.resolve("./match-predictions"))}, '--date=' + date], { stdio: 'inherit' });
+  `);
+  for (const script of derived) fs.writeFileSync(path.join(root, "scripts", script),
+    `require('node:fs').appendFileSync('derived.txt', ${JSON.stringify(script + "\n")});`);
+  const official = payout => ({
+    jcd: "24", raceNo: 11, resultAvailable: true,
+    trifecta: { combination: "1-2-3", payout: payout, popularity: 4 }
+  });
+  const writeResults = races => fs.writeFileSync(path.join(root, "data/results/20260720.json"),
+    JSON.stringify({ date: dates[2], source: "boatrace-official", races }, null, 2) + "\n");
+  for (const date of dates) {
+    fs.writeFileSync(path.join(root, `data/results/${date}.json`),
+      JSON.stringify({ date, source: "boatrace-official", races: [] }, null, 2) + "\n");
+  }
+  writeResults([official(null)]);
+  const savedPath = path.join(root, "data/predictions/20260720.json");
+  fs.writeFileSync(savedPath, JSON.stringify({
+    predictions: [{ raceKey: "20260720-24-11", prediction: { practicalTickets: [{ ticket: "1-2-3" }] } }],
+    verificationPredictions: [{ raceKey: "20260720-24-11", result: {
+      settled: true, resultTicket: "1-2-3", payout: 1230, verificationInputFingerprint: "old-fingerprint",
+      matchedAt: "preserve-existing-match"
+    } }],
+    preservedUnknown: { marker: true }
+  }, null, 2) + "\n");
+  const dataBytes = () => Object.fromEntries(["results", "predictions"].flatMap(directory =>
+    fs.readdirSync(path.join(root, "data", directory)).sort().map(name =>
+      [`${directory}/${name}`, fs.readFileSync(path.join(root, "data", directory, name), "utf8")])));
+  const run = () => execFileSync(process.execPath, [path.join(__dirname, "repair-recent-results.js"),
+    "--date=20260720", "--match-only", ...(sourcesOnly ? ["--sources-only"] : [])],
+  { cwd: root, stdio: "pipe" }).toString();
+  const calls = file => fs.existsSync(path.join(root, file))
+    ? fs.readFileSync(path.join(root, file), "utf8").trim().split("\n") : [];
+  const before = dataBytes();
+  const missingOutput = run() + run();
+  assert.deepEqual(calls("matched.txt"), [], "repeated missing-only input does not call matcher");
+  assert.deepEqual(calls("derived.txt"), [], "missing-only input does not launch derived scripts");
+  assert.deepEqual(dataBytes(), before, "missing-only synthetic source bytes remain unchanged");
+  assert.ok(missingOutput.includes("直近3日間の公式結果・予想照合に、今回反映できる更新はありません"));
+  assert.equal(missingOutput.includes("自動照合完了"), false);
+  assert.equal(missingOutput.includes("直近3日間の公式結果・予想照合はすべて完成済みです"), false);
+
+  const sibling = JSON.parse(fs.readFileSync(savedPath, "utf8"));
+  sibling.predictions.push({ raceKey: "20260720-24-12", prediction: { practicalTickets: [{ ticket: "1-2-3" }] } });
+  fs.writeFileSync(savedPath, JSON.stringify(sibling));
+  const siblingOfficial = official(0);
+  siblingOfficial.raceNo = 12;
+  writeResults([official(null), siblingOfficial]);
+  const mixedResultBytes = fs.readFileSync(path.join(root, "data/results/20260720.json"), "utf8");
+  const mixedOutput = run();
+  assert.deepEqual(calls("matched.txt"), [dates[2]], "finite sibling still calls matcher once");
+  const mixed = JSON.parse(fs.readFileSync(savedPath, "utf8"));
+  assert.deepEqual(mixed.predictions[0], sibling.predictions[0]);
+  assert.deepEqual(mixed.verificationPredictions[0], sibling.verificationPredictions[0]);
+  assert.equal(mixed.predictions[1].result.settled, true);
+  assert.equal(mixed.predictions[1].result.payout, 0);
+  assert.equal(fs.readFileSync(path.join(root, "data/results/20260720.json"), "utf8"), mixedResultBytes);
+  assert.ok(mixedOutput.includes(`事前予想の自動照合完了：${dates[2]}`));
+  assert.deepEqual(calls("derived.txt"), sourcesOnly ? [] : derived);
+
+  writeResults([official("1230"), siblingOfficial]);
+  const recoveredOutput = run();
+  assert.deepEqual(calls("matched.txt"), [dates[2], dates[2]], "later finite payout restores matcher invocation");
+  const recovered = JSON.parse(fs.readFileSync(savedPath, "utf8"));
+  for (const key of ["predictions", "verificationPredictions"]) {
+    assert.equal(recovered[key][0].result.settled, true);
+    assert.equal(recovered[key][0].result.payout, 1230);
+  }
+  assert.ok(recoveredOutput.includes(`事前予想の自動照合完了：${dates[2]}`));
+  assert.deepEqual(calls("derived.txt"), sourcesOnly ? [] : [...derived, ...derived]);
 }
 fs.rmSync(tempDirectory, { recursive: true, force: true });
 
