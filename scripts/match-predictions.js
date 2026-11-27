@@ -723,6 +723,33 @@ function matchPredictions(predictionData, resultData) {
   };
 }
 
+function saveMatchedPrediction(filePath, serialized) {
+  // A writable parent must not bypass the old read-only destination failure.
+  fs.accessSync(filePath, fs.constants.W_OK);
+  const mode = fs.statSync(filePath).mode;
+  const temporaryPath = `${filePath}.${process.pid}.${crypto.randomUUID()}.tmp`;
+  let descriptor;
+  let ownsTemporary = false;
+  try {
+    descriptor = fs.openSync(temporaryPath, "wx", mode);
+    ownsTemporary = true;
+    fs.writeFileSync(descriptor, serialized, "utf8");
+    fs.fchmodSync(descriptor, mode & 0o7777);
+    fs.closeSync(descriptor);
+    descriptor = undefined;
+    fs.renameSync(temporaryPath, filePath);
+  } catch (error) {
+    // Cleanup is best effort; preserve the original write/rename exception.
+    if (descriptor !== undefined) {
+      try { fs.closeSync(descriptor); } catch {}
+    }
+    if (ownsTemporary) {
+      try { fs.unlinkSync(temporaryPath); } catch {}
+    }
+    throw error;
+  }
+}
+
 function main() {
   const date = getTargetDate();
   const predictionPath = path.join(
@@ -745,10 +772,9 @@ function main() {
   const resultData = JSON.parse(fs.readFileSync(resultPath, "utf8"));
   const matched = matchPredictions(predictionData, resultData);
 
-  fs.writeFileSync(
+  saveMatchedPrediction(
     predictionPath,
-    JSON.stringify(matched, null, 2) + "\n",
-    "utf8"
+    JSON.stringify(matched, null, 2) + "\n"
   );
 
   console.log(
