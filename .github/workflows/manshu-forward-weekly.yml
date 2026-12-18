@@ -14,6 +14,8 @@ on:
       - ".github/workflows/manshu-forward-weekly.yml"
       - "scripts/manshu-forward.cjs"
       - "scripts/manshu-forward-report.cjs"
+      - "scripts/manshu-forward-summary.cjs"
+      - "scripts/test-manshu-forward.cjs"
 
 permissions:
   contents: read
@@ -33,9 +35,11 @@ jobs:
           fetch-depth: 1
           filter: blob:none
           sparse-checkout-cone-mode: false
-          # 計算に使うのは scripts と、開始日以降の保存原稿・公式結果だけ
+          # readable-v10/v11 の復元にはアプリと共通の表示・購入判断も必要。
           sparse-checkout: |
             /scripts/
+            /js/forecast-reader-contract.js
+            /js/practical-selection.js
             /data/results/2026102[89]*
             /data/results/2026103*
             /data/results/20261[12]*
@@ -47,6 +51,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "20"
+      - name: Check reconstruction dependencies and comparison scope
+        run: node scripts/test-manshu-forward.cjs
       - name: Fetch note-published tags
         # 公開記録のタグ（receipt.json だけの小さなコミット）を取得する
         run: git fetch -q --no-tags --depth=1 --filter=blob:limit=10m origin '+refs/tags/note-published/*:refs/tags/note-published/*'
