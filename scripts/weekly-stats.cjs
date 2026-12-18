@@ -83,8 +83,15 @@ function evDay(dir, date) {
   return races.filter((r) => r && typeof r === 'object');
 }
 
+function yenAmount(value) {
+  const amount = typeof value === 'string' && /^\d+$/.test(value) ? Number(value) : value;
+  return Number.isSafeInteger(amount) && amount >= 0 ? amount : null;
+}
+
 function evSummary(dir, dates) {
   const groups = { 本線: [], 中穴: [], 大穴: [] };
+  const incompleteByGroup = { 本線: 0, 中穴: 0, 大穴: 0 };
+  let incompleteRaces = 0;
   let filesFound = 0;
   let predictedRaces = 0;
   let pendingRaces = 0;
@@ -98,14 +105,27 @@ function evSummary(dir, dates) {
       predictedRaces += 1;
       const res = race.result;
       if (!res) { pendingRaces += 1; continue; }
-      if (race.picks && race.picks.length && res.stake > 0) groups.本線.push({ stake: res.stake, ret: res.return || 0 });
-      for (const name of ['中穴', '大穴']) {
-        const r = res.romans && res.romans[name];
-        if (r && r.stake > 0) groups[name].push({ stake: r.stake, ret: r.return || 0 });
+      // 結果待ちと金額の欠損は別に数え、同じレースの確定済みの枠は残す。
+      let incomplete = false;
+      for (const name of Object.keys(groups)) {
+        const main = name === '本線';
+        const item = main ? res : res.romans?.[name];
+        // 旧記録では中穴・大穴の金額が結果側だけに残る場合も集計する。
+        if (main ? !race.picks?.length : !race.romans?.[name] && !item) continue;
+        const stake = yenAmount(item?.stake);
+        const ret = yenAmount(item?.return);
+        if (stake === 0 && ret === 0) continue;
+        if (!stake || ret === null) {
+          incompleteByGroup[name] += 1;
+          incomplete = true;
+          continue;
+        }
+        groups[name].push({ stake, ret });
       }
+      if (incomplete) incompleteRaces += 1;
     }
   }
-  const out = { days: dates.length, filesFound, predictedRaces, pendingRaces };
+  const out = { days: dates.length, filesFound, predictedRaces, pendingRaces, incompleteRaces, incompleteByGroup };
   for (const [name, items] of Object.entries(groups)) {
     const stake = items.reduce((a, b) => a + b.stake, 0);
     const ret = items.reduce((a, b) => a + b.ret, 0);
@@ -195,6 +215,10 @@ function buildMarkdown(r) {
     for (const [label, s] of [['先週', e.week], ['通算（10/28〜）', e.cumulative]]) {
       L.push('');
       L.push(`**${label}**（予想したレース ${s.predictedRaces}、結果待ち ${s.pendingRaces}）`);
+      if (s.incompleteRaces) {
+        const counts = Object.entries(s.incompleteByGroup).map(([name, n]) => `${name} ${n}`).join('、');
+        L.push('', `要確認：金額未確定 ${s.incompleteRaces}レース。該当する枠だけを集計から除外しました（${counts}）。`);
+      }
       L.push('');
       L.push('| 枠 | レース | 購入 | 払戻 | 回収率 | 的中 | 平均配当 |');
       L.push('|---|---|---|---|---|---|---|');
