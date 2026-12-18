@@ -162,3 +162,65 @@ test('小合成CLIの週次JSONとcommentにmetadataを保存し、元入力は�
   assert.deepStrictEqual(fs.readFileSync(ledgerFile), original[0]);
   assert.deepStrictEqual(fs.readFileSync(forwardFile), original[1]);
 });
+test('払戻未記録を外れにせず、同じレースの確定枠と明示された0円を残す', t => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'weekly-incomplete-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const picks = [{ stake: 100 }];
+  const main = { picks, romans: { 中穴: {}, 大穴: {} } };
+  const races = [
+    { ...main, result: { stake: 100, romans: { 中穴: { stake: 100, return: 0 } } } },
+    { ...main, result: { stake: 100, return: 0, romans: {
+      中穴: { stake: 100, return: null }, 大穴: { stake: 100, return: 900 } } } },
+    { picks, result: { stake: 100, return: 400 } },
+    { picks },
+  ];
+  const file = path.join(dir, '20261102.json');
+  const source = JSON.stringify({ races });
+  fs.writeFileSync(file, source);
+  const s = evSummary(dir, ['20261102']);
+  assert.equal(s.predictedRaces, 4);
+  assert.equal(s.pendingRaces, 1);
+  assert.equal(s.incompleteRaces, 2);
+  assert.deepStrictEqual(s.incompleteByGroup, { 本線: 1, 中穴: 1, 大穴: 1 });
+  assert.equal(s.本線.races, 2);
+  assert.equal(s.本線.stakeYen, 200);
+  assert.equal(s.本線.roi, 200);
+  assert.deepStrictEqual(s.本線.roiCi95, bootstrapRoi([{ stake: 100, ret: 0 }, { stake: 100, ret: 400 }]));
+  assert.equal(s.中穴.races, 1);
+  assert.equal(s.中穴.roi, 0);
+  assert.equal(s.大穴.roi, 900);
+  const md = buildMarkdown({ week: { from: '20261102', to: '20261108' },
+    chappy: { error: 'fixture' }, holdPickupForward: { error: 'fixture' },
+    boatraceEv: { week: s, cumulative: s } });
+  assert.equal((md.match(/金額未確定 2レース/g) || []).length, 2);
+  assert.match(md, /本線 1、中穴 1、大穴 1/);
+  assert.equal(fs.readFileSync(file, 'utf8'), source);
+});
+
+test('金額が不正な枠は集計せず、数値文字列を連結しない', t => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'weekly-yen-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const races = [
+    ...[null, false, '', ' ', -1, 1.5, '100円', Number.MAX_SAFE_INTEGER + 1].map(value => ({ stake: 100, return: value })),
+    { stake: -1, return: 0 }, { stake: null, return: 0 },
+    { stake: '100', return: '0' }, { stake: '200', return: '600' },
+  ].map(result => ({ picks: [{}], result }));
+  fs.writeFileSync(path.join(dir, '20261102.json'), JSON.stringify({ races }));
+  const s = evSummary(dir, ['20261102']);
+  assert.equal(s.incompleteRaces, 10);
+  assert.equal(s.本線.stakeYen, 300);
+  assert.equal(s.本線.returnYen, 600);
+  assert.equal(s.本線.roi, 200);
+});
+
+test('結果側にのみ残る中穴の確定額と購入なしの枠を区別する', t => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'weekly-legacy-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const races = [{ picks: [{}], result: { stake: 100, return: 0,
+    romans: { 中穴: { stake: 100, return: 200 }, 大穴: { stake: 0, return: 0 } } } }];
+  fs.writeFileSync(path.join(dir, '20261102.json'), JSON.stringify({ races }));
+  const s = evSummary(dir, ['20261102']);
+  assert.equal(s.中穴.roi, 200);
+  assert.equal(s.大穴.races, 0);
+  assert.equal(s.incompleteRaces, 0);
+});
