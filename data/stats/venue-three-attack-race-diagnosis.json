@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "analysisId": "venue-three-attack-race-diagnosis-v1",
-  "generatedAt": "2026-11-23T12:47:51.145Z",
-  "sourceGeneratedAt": "2026-11-23T12:47:49.271Z",
+  "generatedAt": "2026-12-19T21:34:46.041Z",
+  "sourceGeneratedAt": "2026-12-19T21:34:43.976Z",
   "source": "official pre-deadline predictions joined to official results",
   "analysisInputContract": "official-pre-deadline-cohort-v1",
   "targetScenario": {
@@ -21,21 +21,21 @@
     "payoutDependence": "的中払戻のうち最高1件の寄与率と、その1件を除いた診断上の回収率"
   },
   "diagnostics": {
-    "canonicalPredictionCount": 5852,
-    "preDeadlinePredictionCount": 5833,
+    "canonicalPredictionCount": 6101,
+    "preDeadlinePredictionCount": 6082,
     "excludedPredictionCount": 19,
     "excludedReasons": {
       "captured-at-or-after-deadline": 6,
       "source-fetched-at-or-after-deadline": 6,
       "timestamp-missing": 7
     },
-    "officialResultCount": 5792,
-    "settledJoinCount": 5792,
+    "officialResultCount": 6029,
+    "settledJoinCount": 6029,
     "deduplication": "predictions-preferred-over-verificationPredictions",
     "sourceFiles": "data/predictions/YYYYMMDD.json + data/results/YYYYMMDD.json"
   },
   "focusVenueCount": 3,
-  "raceCount": 171,
+  "raceCount": 177,
   "venues": [
     {
       "jcd": "06",
@@ -2827,13 +2827,13 @@
       "jcd": "16",
       "place": "児島",
       "role": "loss-focus",
-      "raceCount": 54,
-      "hitCount": 4,
-      "hitRate": 7.4,
-      "stake": 51200,
-      "return": 8030,
-      "profit": -43170,
-      "recoveryRate": 15.7,
+      "raceCount": 58,
+      "hitCount": 7,
+      "hitRate": 12.1,
+      "stake": 55100,
+      "return": 10070,
+      "profit": -45030,
+      "recoveryRate": 18.3,
       "ticketCount": {
         "minimum": 7,
         "maximum": 10,
@@ -2841,20 +2841,20 @@
         "average": 9.5
       },
       "payoutDependence": {
-        "hitPayoutMedian": 1540,
+        "hitPayoutMedian": 1030,
         "highestHit": {
           "raceKey": "20260820-16-7",
           "ticket": "1-2-3",
           "payout": 4340
         },
-        "highestHitReturnShare": 54,
-        "recoveryRateWithoutHighestHit": 7.2,
+        "highestHitReturnShare": 43.1,
+        "recoveryRateWithoutHighestHit": 10.4,
         "noHitReturn": false
       },
       "actualHeads": [
         {
           "key": "1",
-          "count": 25
+          "count": 28
         },
         {
           "key": "3",
@@ -2874,13 +2874,17 @@
         },
         {
           "key": "6",
-          "count": 1
+          "count": 2
         }
       ],
       "hitTickets": [
         {
           "key": "1-2-3",
-          "count": 3
+          "count": 5
+        },
+        {
+          "key": "1-3-4",
+          "count": 1
         },
         {
           "key": "3-1-5",
@@ -2890,7 +2894,7 @@
       "winningMethods": [
         {
           "key": "逃げ",
-          "count": 24
+          "count": 26
         },
         {
           "key": "まくり",
@@ -2898,27 +2902,27 @@
         },
         {
           "key": "まくり差し",
-          "count": 10
-        },
-        {
-          "key": "差し",
-          "count": 2
+          "count": 11
         },
         {
           "key": "抜き",
+          "count": 3
+        },
+        {
+          "key": "差し",
           "count": 2
         }
       ],
       "boat3Finish": {
         "first": 13,
-        "second": 10,
-        "third": 10,
+        "second": 12,
+        "third": 12,
         "outsideTop3": 21
       },
       "firstDivergence": [
         {
           "key": "SECOND_POSITION",
-          "count": 25
+          "count": 26
         },
         {
           "key": "HEAD_POSITION",
@@ -2930,27 +2934,27 @@
         },
         {
           "key": "HIT",
-          "count": 4
+          "count": 7
         }
       ],
       "theoryClaims": [
         {
           "theoryKey": "flow",
           "label": "展開",
-          "raceCount": 54,
-          "hitRaceCount": 4,
-          "missRaceCount": 50,
-          "formalRaceCount": 54,
-          "hitRate": 7.4
+          "raceCount": 58,
+          "hitRaceCount": 7,
+          "missRaceCount": 51,
+          "formalRaceCount": 58,
+          "hitRate": 12.1
         },
         {
           "theoryKey": "holdPickup",
           "label": "残し・拾い",
-          "raceCount": 54,
-          "hitRaceCount": 4,
-          "missRaceCount": 50,
-          "formalRaceCount": 54,
-          "hitRate": 7.4
+          "raceCount": 58,
+          "hitRaceCount": 7,
+          "missRaceCount": 51,
+          "formalRaceCount": 58,
+          "hitRate": 12.1
         }
       ],
       "races": [
@@ -5275,6 +5279,178 @@
               "formal": true
             }
           ]
+        },
+        {
+          "raceKey": "20261219-16-1",
+          "date": "20261219",
+          "jcd": "16",
+          "place": "児島",
+          "raceNo": 1,
+          "scenarioKey": "threeAttack",
+          "scenarioLabel": "3コース攻め",
+          "actualTicket": "1-2-3",
+          "winningMethod": "逃げ",
+          "payout": 330,
+          "ticketCount": 10,
+          "stake": 1000,
+          "return": 330,
+          "hit": true,
+          "actualHead": "1",
+          "actualSecond": "2",
+          "actualThird": "3",
+          "boat3Finish": 3,
+          "firstDivergence": "HIT",
+          "positionCovered": [
+            true,
+            true,
+            true
+          ],
+          "prefixCovered": [
+            true,
+            true,
+            true
+          ],
+          "theoryClaims": [
+            {
+              "theoryKey": "flow",
+              "label": "展開",
+              "formal": true
+            },
+            {
+              "theoryKey": "holdPickup",
+              "label": "残し・拾い",
+              "formal": true
+            }
+          ]
+        },
+        {
+          "raceKey": "20261219-16-12",
+          "date": "20261219",
+          "jcd": "16",
+          "place": "児島",
+          "raceNo": 12,
+          "scenarioKey": "threeAttack",
+          "scenarioLabel": "3コース攻め",
+          "actualTicket": "1-3-4",
+          "winningMethod": "逃げ",
+          "payout": 1030,
+          "ticketCount": 9,
+          "stake": 900,
+          "return": 1030,
+          "hit": true,
+          "actualHead": "1",
+          "actualSecond": "3",
+          "actualThird": "4",
+          "boat3Finish": 2,
+          "firstDivergence": "HIT",
+          "positionCovered": [
+            true,
+            true,
+            true
+          ],
+          "prefixCovered": [
+            true,
+            true,
+            true
+          ],
+          "theoryClaims": [
+            {
+              "theoryKey": "flow",
+              "label": "展開",
+              "formal": true
+            },
+            {
+              "theoryKey": "holdPickup",
+              "label": "残し・拾い",
+              "formal": true
+            }
+          ]
+        },
+        {
+          "raceKey": "20261219-16-2",
+          "date": "20261219",
+          "jcd": "16",
+          "place": "児島",
+          "raceNo": 2,
+          "scenarioKey": "threeAttack",
+          "scenarioLabel": "3コース攻め",
+          "actualTicket": "1-2-3",
+          "winningMethod": "抜き",
+          "payout": 680,
+          "ticketCount": 10,
+          "stake": 1000,
+          "return": 680,
+          "hit": true,
+          "actualHead": "1",
+          "actualSecond": "2",
+          "actualThird": "3",
+          "boat3Finish": 3,
+          "firstDivergence": "HIT",
+          "positionCovered": [
+            true,
+            true,
+            true
+          ],
+          "prefixCovered": [
+            true,
+            true,
+            true
+          ],
+          "theoryClaims": [
+            {
+              "theoryKey": "flow",
+              "label": "展開",
+              "formal": true
+            },
+            {
+              "theoryKey": "holdPickup",
+              "label": "残し・拾い",
+              "formal": true
+            }
+          ]
+        },
+        {
+          "raceKey": "20261219-16-5",
+          "date": "20261219",
+          "jcd": "16",
+          "place": "児島",
+          "raceNo": 5,
+          "scenarioKey": "threeAttack",
+          "scenarioLabel": "3コース攻め",
+          "actualTicket": "6-3-2",
+          "winningMethod": "まくり差し",
+          "payout": 11290,
+          "ticketCount": 10,
+          "stake": 1000,
+          "return": 0,
+          "hit": false,
+          "actualHead": "6",
+          "actualSecond": "3",
+          "actualThird": "2",
+          "boat3Finish": 2,
+          "firstDivergence": "SECOND_POSITION",
+          "positionCovered": [
+            true,
+            true,
+            true
+          ],
+          "prefixCovered": [
+            true,
+            false,
+            false
+          ],
+          "theoryClaims": [
+            {
+              "theoryKey": "flow",
+              "label": "展開",
+              "formal": true
+            },
+            {
+              "theoryKey": "holdPickup",
+              "label": "残し・拾い",
+              "formal": true
+            }
+          ]
         }
       ]
     },
@@ -5282,13 +5458,13 @@
       "jcd": "20",
       "place": "若松",
       "role": "positive-control",
-      "raceCount": 55,
+      "raceCount": 57,
       "hitCount": 19,
-      "hitRate": 34.5,
-      "stake": 51200,
+      "hitRate": 33.3,
+      "stake": 53200,
       "return": 85660,
-      "profit": 34460,
-      "recoveryRate": 167.3,
+      "profit": 32460,
+      "recoveryRate": 161,
       "ticketCount": {
         "minimum": 6,
         "maximum": 10,
@@ -5303,7 +5479,7 @@
           "payout": 28220
         },
         "highestHitReturnShare": 32.9,
-        "recoveryRateWithoutHighestHit": 112.2,
+        "recoveryRateWithoutHighestHit": 108,
         "noHitReturn": false
       },
       "actualHeads": [
@@ -5317,11 +5493,11 @@
         },
         {
           "key": "4",
-          "count": 6
+          "count": 7
         },
         {
           "key": "2",
-          "count": 5
+          "count": 6
         },
         {
           "key": "5",
@@ -5385,11 +5561,11 @@
         },
         {
           "key": "差し",
-          "count": 7
+          "count": 8
         },
         {
           "key": "まくり差し",
-          "count": 6
+          "count": 7
         },
         {
           "key": "抜き",
@@ -5400,7 +5576,7 @@
         "first": 11,
         "second": 13,
         "third": 12,
-        "outsideTop3": 19
+        "outsideTop3": 21
       },
       "firstDivergence": [
         {
@@ -5413,7 +5589,7 @@
         },
         {
           "key": "HEAD_POSITION",
-          "count": 12
+          "count": 14
         },
         {
           "key": "THIRD_POSITION",
@@ -5424,20 +5600,20 @@
         {
           "theoryKey": "flow",
           "label": "展開",
-          "raceCount": 51,
+          "raceCount": 53,
           "hitRaceCount": 19,
-          "missRaceCount": 32,
-          "formalRaceCount": 51,
-          "hitRate": 37.3
+          "missRaceCount": 34,
+          "formalRaceCount": 53,
+          "hitRate": 35.8
         },
         {
           "theoryKey": "holdPickup",
           "label": "残し・拾い",
-          "raceCount": 51,
+          "raceCount": 53,
           "hitRaceCount": 19,
-          "missRaceCount": 32,
-          "formalRaceCount": 51,
-          "hitRate": 37.3
+          "missRaceCount": 34,
+          "formalRaceCount": 53,
+          "hitRate": 35.8
         }
       ],
       "races": [
@@ -7761,6 +7937,92 @@
               "formal": true
             }
           ]
+        },
+        {
+          "raceKey": "20261126-20-1",
+          "date": "20261126",
+          "jcd": "20",
+          "place": "若松",
+          "raceNo": 1,
+          "scenarioKey": "threeAttack",
+          "scenarioLabel": "3コース攻め",
+          "actualTicket": "2-1-6",
+          "winningMethod": "差し",
+          "payout": 1530,
+          "ticketCount": 10,
+          "stake": 1000,
+          "return": 0,
+          "hit": false,
+          "actualHead": "2",
+          "actualSecond": "1",
+          "actualThird": "6",
+          "boat3Finish": null,
+          "firstDivergence": "HEAD_POSITION",
+          "positionCovered": [
+            false,
+            true,
+            true
+          ],
+          "prefixCovered": [
+            false,
+            false,
+            false
+          ],
+          "theoryClaims": [
+            {
+              "theoryKey": "flow",
+              "label": "展開",
+              "formal": true
+            },
+            {
+              "theoryKey": "holdPickup",
+              "label": "残し・拾い",
+              "formal": true
+            }
+          ]
+        },
+        {
+          "raceKey": "20261126-20-3",
+          "date": "20261126",
+          "jcd": "20",
+          "place": "若松",
+          "raceNo": 3,
+          "scenarioKey": "threeAttack",
+          "scenarioLabel": "3コース攻め",
+          "actualTicket": "4-6-2",
+          "winningMethod": "まくり差し",
+          "payout": 10420,
+          "ticketCount": 10,
+          "stake": 1000,
+          "return": 0,
+          "hit": false,
+          "actualHead": "4",
+          "actualSecond": "6",
+          "actualThird": "2",
+          "boat3Finish": null,
+          "firstDivergence": "HEAD_POSITION",
+          "positionCovered": [
+            false,
+            true,
+            true
+          ],
+          "prefixCovered": [
+            false,
+            false,
+            false
+          ],
+          "theoryClaims": [
+            {
+              "theoryKey": "flow",
+              "label": "展開",
+              "formal": true
+            },
+            {
+              "theoryKey": "holdPickup",
+              "label": "残し・拾い",
+              "formal": true
+            }
+          ]
         }
       ]
     }
@@ -7768,14 +8030,14 @@
   "positiveControl": {
     "jcd": "20",
     "place": "若松",
-    "raceCount": 55,
-    "hitRate": 34.5,
-    "recoveryRate": 167.3,
+    "raceCount": 57,
+    "hitRate": 33.3,
+    "recoveryRate": 161,
     "medianTicketCount": 10,
     "highestHitReturnShare": 32.9,
-    "recoveryRateWithoutHighestHit": 112.2,
-    "boat3FirstRate": 20,
-    "headDivergenceRate": 21.8
+    "recoveryRateWithoutHighestHit": 108,
+    "boat3FirstRate": 19.3,
+    "headDivergenceRate": 24.6
   },
   "comparisons": [
     {
@@ -7794,52 +8056,52 @@
       "control": {
         "jcd": "20",
         "place": "若松",
-        "raceCount": 55,
-        "hitRate": 34.5,
-        "recoveryRate": 167.3,
+        "raceCount": 57,
+        "hitRate": 33.3,
+        "recoveryRate": 161,
         "medianTicketCount": 10,
         "highestHitReturnShare": 32.9,
-        "recoveryRateWithoutHighestHit": 112.2,
-        "boat3FirstRate": 20,
-        "headDivergenceRate": 21.8
+        "recoveryRateWithoutHighestHit": 108,
+        "boat3FirstRate": 19.3,
+        "headDivergenceRate": 24.6
       },
       "deltaVsControl": {
-        "hitRate": -20,
-        "recoveryRate": -137,
+        "hitRate": -18.8,
+        "recoveryRate": -130.7,
         "medianTicketCount": 0,
-        "boat3FirstRate": -7.1
+        "boat3FirstRate": -6.4
       }
     },
     {
       "venue": {
         "jcd": "16",
         "place": "児島",
-        "raceCount": 54,
-        "hitRate": 7.4,
-        "recoveryRate": 15.7,
+        "raceCount": 58,
+        "hitRate": 12.1,
+        "recoveryRate": 18.3,
         "medianTicketCount": 10,
-        "highestHitReturnShare": 54,
-        "recoveryRateWithoutHighestHit": 7.2,
-        "boat3FirstRate": 24.1,
-        "headDivergenceRate": 24.1
+        "highestHitReturnShare": 43.1,
+        "recoveryRateWithoutHighestHit": 10.4,
+        "boat3FirstRate": 22.4,
+        "headDivergenceRate": 22.4
       },
       "control": {
         "jcd": "20",
         "place": "若松",
-        "raceCount": 55,
-        "hitRate": 34.5,
-        "recoveryRate": 167.3,
+        "raceCount": 57,
+        "hitRate": 33.3,
+        "recoveryRate": 161,
         "medianTicketCount": 10,
         "highestHitReturnShare": 32.9,
-        "recoveryRateWithoutHighestHit": 112.2,
-        "boat3FirstRate": 20,
-        "headDivergenceRate": 21.8
+        "recoveryRateWithoutHighestHit": 108,
+        "boat3FirstRate": 19.3,
+        "headDivergenceRate": 24.6
       },
       "deltaVsControl": {
-        "hitRate": -27.1,
-        "recoveryRate": -151.6,
+        "hitRate": -21.2,
+        "recoveryRate": -142.7,
         "medianTicketCount": 0,
-        "boat3FirstRate": 4.1
+        "boat3FirstRate": 3.1
       }
     }
   ],
