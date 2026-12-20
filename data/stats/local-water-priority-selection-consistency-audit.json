@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
   "version": "local-water-priority-selection-consistency-audit-v1",
-  "generatedAt": "2026-11-23T14:06:12.260Z",
+  "generatedAt": "2026-12-20T01:45:29.579Z",
   "productionChanged": false,
   "automaticApplication": false,
   "usableForPrediction": false,
   "methodology": "当地・水面の同一確定コホートで、実5・6号艇勝ちが同じ保存済み候補配列内で最終頭以上のpriorityScoreを持ちながら未選択だった例だけを対象に、締切前保存済みの選択フラグ・除外理由・配列順・役割・重複信号を監査する。",
   "sourceVersion": "local-water-outer-head-priority-score-audit-v1",
-  "sourceGeneratedAt": "2026-11-23T13:23:07.847Z",
+  "sourceGeneratedAt": "2026-12-20T00:23:03.924Z",
   "sourceNextStep": "audit-local-water-priority-selection-consistency",
   "applicable": true,
   "fixedDecisionRules": {
@@ -20,41 +20,41 @@
     "explicitRejectionCountForContractAudit": 5
   },
   "metrics": {
-    "sourceComparableCount": 263,
-    "targetCount": 80,
-    "predictionMatchedCount": 80,
-    "resolvedPairCount": 80,
-    "strictInversionCount": 9,
-    "tiedCount": 71,
+    "sourceComparableCount": 270,
+    "targetCount": 82,
+    "predictionMatchedCount": 82,
+    "resolvedPairCount": 82,
+    "strictInversionCount": 10,
+    "tiedCount": 72,
     "explicitWinnerRejectionCount": 0,
     "explicitWinnerSelectedCount": 0,
     "explicitFinalSelectedCount": 0,
-    "duplicateSignalCount": 32,
-    "tieFinalEarlierCount": 71,
+    "duplicateSignalCount": 34,
+    "tieFinalEarlierCount": 72,
     "tieWinnerEarlierCount": 0,
     "tieSameIndexCount": 0,
     "winnerRoleLowerPriorityCount": 0,
     "resolvedPairCoverageRate": 100,
-    "strictInversionRate": 11.3,
-    "tiedRate": 88.8,
-    "duplicateSignalShare": 40,
+    "strictInversionRate": 12.2,
+    "tiedRate": 87.8,
+    "duplicateSignalShare": 41.5,
     "tieFinalEarlierShare": 100,
     "winnerRoleLowerPriorityShare": 0
   },
   "classifications": {
-    "tie-final-earlier-order": 71,
-    "winner-ahead-selector-inversion": 9
+    "tie-final-earlier-order": 72,
+    "winner-ahead-selector-inversion": 10
   },
   "signalCounts": {
-    "same-role-class": 80,
-    "final-earlier": 79,
-    "priority-score-tied": 71,
-    "duplicate-overlap": 32,
-    "winner-score-ahead": 9,
+    "same-role-class": 82,
+    "final-earlier": 81,
+    "priority-score-tied": 72,
+    "duplicate-overlap": 34,
+    "winner-score-ahead": 10,
     "winner-earlier": 1
   },
   "comparisonPathCounts": {
-    "practicalSelection.frameRiseFallReplayBasis.raceScenarios.mainScenario.branches": 32,
+    "practicalSelection.frameRiseFallReplayBasis.raceScenarios.mainScenario.branches": 34,
     "practicalSelection.targetDecisions[1].candidateDecisions": 16,
     "practicalSelection.targetDecisions[0].candidateDecisions": 13,
     "practicalSelection.targetDecisions[4].candidateDecisions": 7,
@@ -63,7 +63,7 @@
     "practicalSelection.targetDecisions[3].candidateDecisions": 2
   },
   "nextStep": "build-local-water-priority-selector-shadow-replay",
-  "decisionReason": "勝ち艇のpriorityScoreが上なのに未選択が9Rあり、固定条件2R以上を満たした。",
+  "decisionReason": "勝ち艇のpriorityScoreが上なのに未選択が10Rあり、固定条件2R以上を満たした。",
   "cases": [
     {
       "date": "20260818",
@@ -3576,6 +3576,100 @@
       ],
       "finalReasons": [
         "最有力展開は3コース攻め。3号艇を1着軸に、2着残しは1・2号艇、3着拾いは5・6号艇を評価する。 / 6号艇のpickup・97点・荒れ水面で当地・道中重視 / 6コース最内差し・道中拾い / 道中指数上位 / 水面荒れで拾い上昇 / 既存フォーメーションに同一買い目あり"
+      ],
+      "classification": "tie-final-earlier-order",
+      "signals": [
+        "priority-score-tied",
+        "duplicate-overlap",
+        "final-earlier",
+        "same-role-class"
+      ]
+    },
+    {
+      "date": "20261124",
+      "jcd": "13",
+      "raceNo": 10,
+      "actualHead": 5,
+      "finalHead": 1,
+      "comparisonPath": "practicalSelection.frameRiseFallReplayBasis.raceScenarios.mainScenario.branches",
+      "upstreamWinnerScore": 85,
+      "upstreamFinalScore": 84,
+      "upstreamGap": -1,
+      "upstreamWinnerAhead": true,
+      "upstreamTied": false,
+      "upstreamDuplicateReason": true,
+      "resolved": true,
+      "rankingArrayLength": 254,
+      "resolvedWinnerScore": 85,
+      "resolvedFinalScore": 84,
+      "resolvedGap": -1,
+      "winnerIndex": 115,
+      "finalIndex": 3,
+      "orderRelation": "final-earlier",
+      "winnerRole": "unclassified",
+      "finalRole": "unclassified",
+      "winnerSelectionState": {
+        "selected": false,
+        "rejected": false,
+        "duplicate": true
+      },
+      "finalSelectionState": {
+        "selected": false,
+        "rejected": false,
+        "duplicate": true
+      },
+      "winnerReasons": [
+        "最有力展開は1号艇逃げ。1号艇を1着軸に、2着残しは2・4・3号艇、3着拾いは3・4・5・6号艇を評価する。 / 5号艇のalternate-head・85点・5号艇 浜本 裕己 は🔥攻め艇 / 🌊展開艇 / 💣外コース妙味。総合79点。プラス材料はまくり差し・展開拾い、A2安定、ST安定 .15。マイナス材料は当地勝率下位 5.28。 / 既存フォーメーションに同一買い目あり"
+      ],
+      "finalReasons": [
+        "最有力展開は1号艇逃げ。1号艇を1着軸に、2着残しは2・4・3号艇、3着拾いは3・4・5・6号艇を評価する。 / 3号艇のpickup・84点・最有力展開連動40/40 / 差し場・空き水面12/25 / 実進入・位置関係25/15 / バック・2マーク到達7/15 / 取得信頼度0/5 / 既存フォーメーションに同一買い目あり"
+      ],
+      "classification": "winner-ahead-selector-inversion",
+      "signals": [
+        "winner-score-ahead",
+        "duplicate-overlap",
+        "final-earlier",
+        "same-role-class"
+      ]
+    },
+    {
+      "date": "20261127",
+      "jcd": "23",
+      "raceNo": 11,
+      "actualHead": 5,
+      "finalHead": 1,
+      "comparisonPath": "practicalSelection.frameRiseFallReplayBasis.raceScenarios.mainScenario.branches",
+      "upstreamWinnerScore": 99,
+      "upstreamFinalScore": 99,
+      "upstreamGap": 0,
+      "upstreamWinnerAhead": false,
+      "upstreamTied": true,
+      "upstreamDuplicateReason": true,
+      "resolved": true,
+      "rankingArrayLength": 183,
+      "resolvedWinnerScore": 99,
+      "resolvedFinalScore": 99,
+      "resolvedGap": 0,
+      "winnerIndex": 124,
+      "finalIndex": 1,
+      "orderRelation": "final-earlier",
+      "winnerRole": "unclassified",
+      "finalRole": "unclassified",
+      "winnerSelectionState": {
+        "selected": false,
+        "rejected": false,
+        "duplicate": true
+      },
+      "finalSelectionState": {
+        "selected": false,
+        "rejected": false,
+        "duplicate": true
+      },
+      "winnerReasons": [
+        "最有力展開は1号艇逃げ。1号艇を1着軸に、2着残しは2・4・3号艇、3着拾いは3・4・5・6号艇を評価する。 / 1号艇のhold・99点・実1コースからの内残り / 既存フォーメーションに同一買い目あり"
+      ],
+      "finalReasons": [
+        "最有力展開は1号艇逃げ。1号艇を1着軸に、2着残しは2・4・3号艇、3着拾いは3・4・5・6号艇を評価する。 / 1号艇のhead・99点・最有力展開は1号艇逃げ。1号艇を1着軸に、2着残しは2・4・3号艇、3着拾いは3・4・5・6号艇を評価する。 / 既存フォーメーションに同一買い目あり"
       ],
       "classification": "tie-final-earlier-order",
       "signals": [
