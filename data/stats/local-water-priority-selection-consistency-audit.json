@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
   "version": "local-water-priority-selection-consistency-audit-v1",
-  "generatedAt": "2026-12-20T01:45:29.579Z",
+  "generatedAt": "2026-12-20T07:55:18.524Z",
   "productionChanged": false,
   "automaticApplication": false,
   "usableForPrediction": false,
   "methodology": "当地・水面の同一確定コホートで、実5・6号艇勝ちが同じ保存済み候補配列内で最終頭以上のpriorityScoreを持ちながら未選択だった例だけを対象に、締切前保存済みの選択フラグ・除外理由・配列順・役割・重複信号を監査する。",
   "sourceVersion": "local-water-outer-head-priority-score-audit-v1",
-  "sourceGeneratedAt": "2026-12-20T00:23:03.924Z",
+  "sourceGeneratedAt": "2026-12-20T06:37:16.147Z",
   "sourceNextStep": "audit-local-water-priority-selection-consistency",
   "applicable": true,
   "fixedDecisionRules": {
@@ -20,35 +20,35 @@
     "explicitRejectionCountForContractAudit": 5
   },
   "metrics": {
-    "sourceComparableCount": 270,
-    "targetCount": 82,
-    "predictionMatchedCount": 82,
-    "resolvedPairCount": 82,
+    "sourceComparableCount": 271,
+    "targetCount": 83,
+    "predictionMatchedCount": 83,
+    "resolvedPairCount": 83,
     "strictInversionCount": 10,
-    "tiedCount": 72,
+    "tiedCount": 73,
     "explicitWinnerRejectionCount": 0,
     "explicitWinnerSelectedCount": 0,
     "explicitFinalSelectedCount": 0,
     "duplicateSignalCount": 34,
-    "tieFinalEarlierCount": 72,
+    "tieFinalEarlierCount": 73,
     "tieWinnerEarlierCount": 0,
     "tieSameIndexCount": 0,
     "winnerRoleLowerPriorityCount": 0,
     "resolvedPairCoverageRate": 100,
-    "strictInversionRate": 12.2,
-    "tiedRate": 87.8,
-    "duplicateSignalShare": 41.5,
+    "strictInversionRate": 12,
+    "tiedRate": 88,
+    "duplicateSignalShare": 41,
     "tieFinalEarlierShare": 100,
     "winnerRoleLowerPriorityShare": 0
   },
   "classifications": {
-    "tie-final-earlier-order": 72,
+    "tie-final-earlier-order": 73,
     "winner-ahead-selector-inversion": 10
   },
   "signalCounts": {
-    "same-role-class": 82,
-    "final-earlier": 81,
-    "priority-score-tied": 72,
+    "same-role-class": 83,
+    "final-earlier": 82,
+    "priority-score-tied": 73,
     "duplicate-overlap": 34,
     "winner-score-ahead": 10,
     "winner-earlier": 1
@@ -57,8 +57,8 @@
     "practicalSelection.frameRiseFallReplayBasis.raceScenarios.mainScenario.branches": 34,
     "practicalSelection.targetDecisions[1].candidateDecisions": 16,
     "practicalSelection.targetDecisions[0].candidateDecisions": 13,
+    "practicalSelection.targetDecisions[2].candidateDecisions": 7,
     "practicalSelection.targetDecisions[4].candidateDecisions": 7,
-    "practicalSelection.targetDecisions[2].candidateDecisions": 6,
     "practicalSelection.targetDecisions[5].candidateDecisions": 4,
     "practicalSelection.targetDecisions[3].candidateDecisions": 2
   },
@@ -3675,6 +3675,48 @@
       "signals": [
         "priority-score-tied",
         "duplicate-overlap",
+        "final-earlier",
+        "same-role-class"
+      ]
+    },
+    {
+      "date": "20261220",
+      "jcd": "21",
+      "raceNo": 1,
+      "actualHead": 5,
+      "finalHead": 3,
+      "comparisonPath": "practicalSelection.targetDecisions[2].candidateDecisions",
+      "upstreamWinnerScore": 95,
+      "upstreamFinalScore": 95,
+      "upstreamGap": 0,
+      "upstreamWinnerAhead": false,
+      "upstreamTied": true,
+      "upstreamDuplicateReason": false,
+      "resolved": true,
+      "rankingArrayLength": 5,
+      "resolvedWinnerScore": 95,
+      "resolvedFinalScore": 95,
+      "resolvedGap": 0,
+      "winnerIndex": 3,
+      "finalIndex": 1,
+      "orderRelation": "final-earlier",
+      "winnerRole": "unclassified",
+      "finalRole": "unclassified",
+      "winnerSelectionState": {
+        "selected": false,
+        "rejected": false,
+        "duplicate": false
+      },
+      "finalSelectionState": {
+        "selected": false,
+        "rejected": false,
+        "duplicate": false
+      },
+      "winnerReasons": [],
+      "finalReasons": [],
+      "classification": "tie-final-earlier-order",
+      "signals": [
+        "priority-score-tied",
         "final-earlier",
         "same-role-class"
       ]
