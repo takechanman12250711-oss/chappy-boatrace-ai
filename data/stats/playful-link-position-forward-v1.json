@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "analysisId": "playful-link-position-forward-v1",
-  "generatedAt": "2026-12-19T16:17:54.707Z",
+  "generatedAt": "2026-12-20T00:04:02.047Z",
   "productionChanged": false,
   "automaticApplication": false,
   "preregistration": {
@@ -24,48 +24,48 @@
     "rookieInferenceEnabled": false
   },
   "diagnostics": {
-    "canonicalPredictionCount": 5444,
-    "preDeadlinePredictionCount": 5425,
+    "canonicalPredictionCount": 5445,
+    "preDeadlinePredictionCount": 5426,
     "excludedPredictionCount": 19,
     "excludedReasons": {
       "captured-at-or-after-deadline": 6,
       "source-fetched-at-or-after-deadline": 6,
       "timestamp-missing": 7
     },
-    "officialResultCount": 5334,
-    "settledJoinCount": 5334,
+    "officialResultCount": 5373,
+    "settledJoinCount": 5373,
     "deduplication": "predictions-preferred-over-verificationPredictions",
     "sourceFiles": "data/predictions/YYYYMMDD.json + data/results/YYYYMMDD.json",
     "beforeRegistration": 2569,
     "missingBase": 0,
-    "noAddedLinkCandidate": 2653,
-    "eligibleForwardRows": 112
+    "noAddedLinkCandidate": 2691,
+    "eligibleForwardRows": 113
   },
   "baseline": {
-    "races": 112,
-    "tickets": 956,
+    "races": 113,
+    "tickets": 966,
     "hits": 34,
-    "hitRate": 30.36,
-    "stakeYen": 95600,
+    "hitRate": 30.09,
+    "stakeYen": 96600,
     "returnYen": 72650,
-    "profitYen": -22950,
-    "roi": 75.99
+    "profitYen": -23950,
+    "roi": 75.21
   },
   "candidate": {
-    "races": 112,
-    "tickets": 1279,
+    "races": 113,
+    "tickets": 1292,
     "hits": 39,
-    "hitRate": 34.82,
-    "stakeYen": 127900,
+    "hitRate": 34.51,
+    "stakeYen": 129200,
     "returnYen": 85080,
-    "profitYen": -42820,
-    "roi": 66.52
+    "profitYen": -44120,
+    "roi": 65.85
   },
   "delta": {
     "hits": 5,
-    "hitRatePoint": 4.46,
-    "profitYen": -19870,
-    "roiPoint": -9.47,
+    "hitRatePoint": 4.42,
+    "profitYen": -20170,
+    "roiPoint": -9.36,
     "newHits": 5
   },
   "rows": [
@@ -4194,6 +4194,46 @@
       "payout": 900,
       "baseHit": true,
       "candidateHit": true
+    },
+    {
+      "raceKey": "20261219-05-6",
+      "selectedAt": "2026-12-19T03:43:00.550Z",
+      "base": [
+        "4-1-5",
+        "4-5-6",
+        "4-3-5",
+        "1-2-3",
+        "1-2-4",
+        "4-1-6",
+        "4-1-2",
+        "6-1-2",
+        "4-2-1",
+        "4-2-3"
+      ],
+      "candidate": [
+        "4-1-5",
+        "4-5-6",
+        "4-3-5",
+        "1-2-3",
+        "1-2-4",
+        "4-1-6",
+        "4-1-2",
+        "6-1-2",
+        "4-2-1",
+        "4-2-3",
+        "4-5-2",
+        "4-5-1",
+        "4-5-3"
+      ],
+      "added": [
+        "4-5-2",
+        "4-5-1",
+        "4-5-3"
+      ],
+      "actual": "4-6-5",
+      "payout": 2100,
+      "baseHit": false,
+      "candidateHit": false
     }
   ]
 }
