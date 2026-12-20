@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "version": "wall-established-attacker2-skip-ab-v1-prospective",
-  "generatedAt": "2026-12-20T00:15:45.534Z",
+  "generatedAt": "2026-12-20T06:39:56.053Z",
   "source": "post-preregistration saved predictions + official results",
   "productionChanged": false,
   "automaticApplication": false,
@@ -26,35 +26,35 @@
     "ruleB": "対象条件のレースだけ購入見送り"
   },
   "diagnostics": {
-    "selectedRecordCount": 496,
-    "verificationRecordCount": 6102,
-    "prospectiveRecordCountBeforeDedup": 4417,
-    "prospectiveRaceCountAfterDedup": 4092,
-    "targetRaceCount": 492,
+    "selectedRecordCount": 499,
+    "verificationRecordCount": 6127,
+    "prospectiveRecordCountBeforeDedup": 4445,
+    "prospectiveRaceCountAfterDedup": 4117,
+    "targetRaceCount": 496,
     "excludedVoidTargetRaceCount": 2,
-    "targetSettledRaceCount": 490,
-    "targetUnsettledRaceCount": 2,
-    "targetSettledBetRaceCount": 490,
+    "targetSettledRaceCount": 491,
+    "targetUnsettledRaceCount": 5,
+    "targetSettledBetRaceCount": 491,
     "targetSettledNoTicketRaceCount": 0,
-    "distinctSettledDates": 88
+    "distinctSettledDates": 89
   },
   "a": {
     "label": "current-production-A",
-    "settledCount": 490,
-    "betRaceCount": 490,
+    "settledCount": 491,
+    "betRaceCount": 491,
     "noTicketRaceCount": 0,
-    "hitCount": 130,
-    "hitRate": 26.5,
-    "stake": 438000,
-    "return": 337480,
-    "profit": -100520,
-    "recoveryRate": 77.1
+    "hitCount": 131,
+    "hitRate": 26.7,
+    "stake": 438800,
+    "return": 340900,
+    "profit": -97900,
+    "recoveryRate": 77.7
   },
   "b": {
     "label": "skip-wall-established-attacker2-B",
-    "settledCount": 490,
+    "settledCount": 491,
     "betRaceCount": 0,
-    "skippedRaceCount": 490,
+    "skippedRaceCount": 491,
     "noTicketRaceCount": 0,
     "hitCount": 0,
     "hitRate": null,
@@ -64,32 +64,32 @@
     "recoveryRate": null
   },
   "delta": {
-    "stake": -438000,
-    "return": -337480,
-    "profit": 100520,
-    "avoidedLoss": 100520,
-    "missedHitCount": 130,
-    "missedPayout": 337480
+    "stake": -438800,
+    "return": -340900,
+    "profit": 97900,
+    "avoidedLoss": 97900,
+    "missedHitCount": 131,
+    "missedPayout": 340900
   },
   "robustness": {
     "chronologicalSplit": {
       "firstHalf": {
-        "raceCount": 245,
+        "raceCount": 246,
         "a": {
-          "settledCount": 245,
-          "betRaceCount": 245,
+          "settledCount": 246,
+          "betRaceCount": 246,
           "noTicketRaceCount": 0,
           "hitCount": 59,
-          "hitRate": 24.1,
-          "stake": 221600,
+          "hitRate": 24,
+          "stake": 222300,
           "return": 143000,
-          "profit": -78600,
-          "recoveryRate": 64.5
+          "profit": -79300,
+          "recoveryRate": 64.3
         },
         "b": {
-          "settledCount": 245,
+          "settledCount": 246,
           "betRaceCount": 0,
-          "skippedRaceCount": 245,
+          "skippedRaceCount": 246,
           "noTicketRaceCount": 0,
           "hitCount": 0,
           "hitRate": null,
@@ -99,10 +99,10 @@
           "recoveryRate": null
         },
         "delta": {
-          "stake": -221600,
+          "stake": -222300,
           "return": -143000,
-          "profit": 78600,
-          "avoidedLoss": 78600,
+          "profit": 79300,
+          "avoidedLoss": 79300,
           "missedHitCount": 59,
           "missedPayout": 143000
         }
@@ -113,12 +113,12 @@
           "settledCount": 245,
           "betRaceCount": 245,
           "noTicketRaceCount": 0,
-          "hitCount": 71,
-          "hitRate": 29,
-          "stake": 216400,
-          "return": 194480,
-          "profit": -21920,
-          "recoveryRate": 89.9
+          "hitCount": 72,
+          "hitRate": 29.4,
+          "stake": 216500,
+          "return": 197900,
+          "profit": -18600,
+          "recoveryRate": 91.4
         },
         "b": {
           "settledCount": 245,
@@ -133,20 +133,20 @@
           "recoveryRate": null
         },
         "delta": {
-          "stake": -216400,
-          "return": -194480,
-          "profit": 21920,
-          "avoidedLoss": 21920,
-          "missedHitCount": 71,
-          "missedPayout": 194480
+          "stake": -216500,
+          "return": -197900,
+          "profit": 18600,
+          "avoidedLoss": 18600,
+          "missedHitCount": 72,
+          "missedPayout": 197900
         }
       }
     },
     "leaveOneOut": {
       "evaluated": true,
-      "raceCount": 490,
-      "minimumRemainingAvoidedLoss": 99520,
-      "maximumRemainingAvoidedLoss": 124510,
+      "raceCount": 491,
+      "minimumRemainingAvoidedLoss": 96900,
+      "maximumRemainingAvoidedLoss": 121890,
       "worstRemovedRaceKey": "20260903-02-2",
       "bestRemovedRaceKey": "20261122-04-2"
     }
@@ -169,42 +169,42 @@
       "checks": [
         {
           "name": "aRecoveryRate",
-          "actual": 77.1,
+          "actual": 77.7,
           "operator": "atMost",
           "threshold": 80,
           "passed": true
         },
         {
           "name": "avoidedLoss",
-          "actual": 100520,
+          "actual": 97900,
           "operator": "atLeast",
           "threshold": 10000,
           "passed": true
         },
         {
           "name": "distinctDates",
-          "actual": 88,
+          "actual": 89,
           "operator": "atLeast",
           "threshold": 10,
           "passed": true
         },
         {
           "name": "firstHalfAvoidedLoss",
-          "actual": 78600,
+          "actual": 79300,
           "operator": "atLeast",
           "threshold": 0,
           "passed": true
         },
         {
           "name": "secondHalfAvoidedLoss",
-          "actual": 21920,
+          "actual": 18600,
           "operator": "atLeast",
           "threshold": 0,
           "passed": true
         },
         {
           "name": "leaveOneOutMinimumAvoidedLoss",
-          "actual": 99520,
+          "actual": 96900,
           "operator": "atLeast",
           "threshold": 0,
           "passed": true
@@ -227,42 +227,42 @@
       "checks": [
         {
           "name": "aRecoveryRate",
-          "actual": 77.1,
+          "actual": 77.7,
           "operator": "atMost",
           "threshold": 80,
           "passed": true
         },
         {
           "name": "avoidedLoss",
-          "actual": 100520,
+          "actual": 97900,
           "operator": "atLeast",
           "threshold": 25000,
           "passed": true
         },
         {
           "name": "distinctDates",
-          "actual": 88,
+          "actual": 89,
           "operator": "atLeast",
           "threshold": 20,
           "passed": true
         },
         {
           "name": "firstHalfAvoidedLoss",
-          "actual": 78600,
+          "actual": 79300,
           "operator": "atLeast",
           "threshold": 0,
           "passed": true
         },
         {
           "name": "secondHalfAvoidedLoss",
-          "actual": 21920,
+          "actual": 18600,
           "operator": "atLeast",
           "threshold": 0,
           "passed": true
         },
         {
           "name": "leaveOneOutMinimumAvoidedLoss",
-          "actual": 99520,
+          "actual": 96900,
           "operator": "atLeast",
           "threshold": 0,
           "passed": true
