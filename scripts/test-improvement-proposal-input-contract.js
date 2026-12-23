@@ -180,6 +180,11 @@ try {
     },
     officialResultCount: 2,
     settledJoinCount: 2,
+    unjoinedPredictionCount: 1,
+    unjoinedPredictionReasonCounts: {
+      "unsupported-result-source": 1
+    },
+    unjoinedResultStatusCounts: {},
     deduplication:
       "predictions-preferred-over-verificationPredictions",
     sourceFiles:
