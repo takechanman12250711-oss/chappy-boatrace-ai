@@ -251,6 +251,15 @@ function hasPredictionsNeedingResultUpdate(
           return false;
         }
 
+        const payout = official?.trifecta?.payout;
+        if (
+          payout == null ||
+          (typeof payout === "string" && !payout.trim()) ||
+          !Number.isFinite(Number(payout))
+        ) {
+          return false;
+        }
+
         const stored =
           prediction?.result;
         if (
@@ -470,7 +479,7 @@ function main() {
   }
 
   if (!repairedDates.length && !matchedDates.length) {
-    console.log("直近3日間の公式結果・予想照合はすべて完成済みです");
+    console.log("直近3日間の公式結果・予想照合に、今回反映できる更新はありません");
     return;
   }
 
