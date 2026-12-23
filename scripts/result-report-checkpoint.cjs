@@ -29,9 +29,30 @@ const WALL_REPORTS = [
   'data/stats/theory-validation-phase6-prospective.json',
   'data/stats/theory-validation-phase7-lifecycle.json',
 ];
-const FIXED_STAGES = new Set([...AUDIT_PROFILES.keys(), WALL_STAGE]);
+const WORKBOOK_RACE_STATS = new Set([
+  'data/stats/race-patterns.json',
+  'data/stats/racer-skill-patterns.json',
+  'data/stats/racer-venue-starts.json',
+]);
+const RACE_STATS_STAGE = 'race-stats';
+const RACE_STATS_REPORTS = [
+  ...WORKBOOK_RACE_STATS,
+  'data/stats/course-structure-patterns.json',
+  'data/stats/trifecta-by-venue-race.json',
+  'data/stats/venue-race-patterns.json',
+];
+const RACE_STATS_CODE = [
+  'scripts/build-race-stats.js',
+  'scripts/result-report-checkpoint.cjs',
+  '.github/workflows/collect-results.yml',
+];
+const FIXED_STAGES = new Set([...AUDIT_PROFILES.keys(), WALL_STAGE, RACE_STATS_STAGE]);
 const STAGES = new Set(['diagnostics', 'calibration', ...FIXED_STAGES]);
-const fixedPaths = stage => stage === WALL_STAGE ? WALL_REPORTS : [AUDIT_PROFILES.get(stage)];
+function fixedPaths(stage) {
+  if (stage === WALL_STAGE) return WALL_REPORTS;
+  if (stage === RACE_STATS_STAGE) return RACE_STATS_REPORTS;
+  return [AUDIT_PROFILES.get(stage)];
+}
 // These existing builder outputs are derived reports, despite their directory.
 // Only the calibration stage may publish them; daily/source prediction data is
 // never permitted through this report checkpoint.
@@ -52,19 +73,23 @@ const INDEPENDENT_HANDOFF = 'scripts/ai-staff-handoff.cjs';
 const CODE_PATHS = ['scripts', 'js', 'api', 'config', '.github/workflows/collect-results.yml'];
 const sha256 = value => createHash('sha256').update(value).digest('hex');
 const git = (cwd, args) => execFileSync('git', args, { cwd, encoding: 'utf8', maxBuffer: 128 * 1024 * 1024, stdio: ['ignore', 'pipe', 'pipe'] }).trimEnd();
-const receiptPath = stage => FIXED_STAGES.has(stage)
+const receiptPath = stage => FIXED_STAGES.has(stage) && stage !== RACE_STATS_STAGE
   ? `data/stats/audit-checkpoints/${stage}.json` : `data/stats/result-${stage}-checkpoint.json`;
 // Phase7 also reads the workflow inventory to detect duplicate wall collectors.
-const codePaths = stage => stage === WALL_STAGE
-  ? [...CODE_PATHS, '.github/workflows',
-    'data/experiments/wall-established-attacker2-skip-preregistration.json']
-  : AUDIT_PROFILES.has(stage) ? [...CODE_PATHS, `.github/workflows/check-${stage}.yml`] : CODE_PATHS;
+function codePaths(stage) {
+  // The race statistics builder reads official results using only Node built-ins.
+  if (stage === RACE_STATS_STAGE) return RACE_STATS_CODE;
+  if (stage === WALL_STAGE) return [...CODE_PATHS, '.github/workflows',
+    'data/experiments/wall-established-attacker2-skip-preregistration.json'];
+  return AUDIT_PROFILES.has(stage) ? [...CODE_PATHS, `.github/workflows/check-${stage}.yml`] : CODE_PATHS;
+}
 const validBlob = value => value === null || (typeof value === 'string' && /^[a-f0-9]{40}$/.test(value));
 function allowed(file, stage) {
   // Saved phase8 has one owner: persist-theory-validation-cycle.cjs. Never
   // accept a precomputed phase8 artifact from diagnostics or the wall collector.
   if (file === PHASE8_REPORT) return false;
   if (FIXED_STAGES.has(stage)) return fixedPaths(stage).includes(file);
+  if (RACE_STATS_REPORTS.includes(file) || file === receiptPath(RACE_STATS_STAGE)) return false;
   return (/^data\/stats\/[a-z0-9][a-z0-9.-]*\.json$/.test(file) &&
     !/^data\/stats\/result-(diagnostics|calibration)-checkpoint\.json$/.test(file)) ||
     file === 'data/analysis/reference-tag-effectiveness.json' ||
@@ -113,11 +138,12 @@ function pack({ root = process.cwd(), stage, output }) {
     const absolute = path.join(root, file);
     if (!fs.existsSync(absolute) || !fs.lstatSync(absolute).isFile()) throw new Error(`Deleted/nonregular report: ${file}`);
     const content = fs.readFileSync(absolute, 'utf8');
-    JSON.parse(content);
+    if (stage !== RACE_STATS_STAGE) JSON.parse(content);
     return { path: file, baseBlob: blob(root, baseSha, file), sha256: sha256(content), content };
   });
   const bundle = { version: VERSION, stage, baseSha, createdAt: new Date().toISOString(), files };
   if (audit) bundle.receiptBaseBlob = blob(root, baseSha, receiptPath(stage));
+  if (stage === RACE_STATS_STAGE) validate(bundle, { stage, baseSha });
   fs.mkdirSync(path.dirname(output), { recursive: true });
   fs.writeFileSync(output, JSON.stringify(bundle) + '\n');
   return { stage, baseSha, files: files.length };
@@ -131,13 +157,27 @@ function validate(bundle, { stage, baseSha }) {
       Object.keys(bundle).some(key => !['version', 'stage', 'baseSha', 'createdAt', 'files', 'receiptBaseBlob'].includes(key))))
     throw new Error('Invalid audit checkpoint identity');
   const seen = new Set();
+  const raceStatsDates = new Set();
+  const workbookRaceCounts = new Set();
   for (const file of bundle.files) {
     if (!allowed(file.path, stage) || seen.has(file.path) || typeof file.content !== 'string' ||
         !(file.baseBlob === null || /^[a-f0-9]{40}$/.test(file.baseBlob)) || sha256(file.content) !== file.sha256)
       throw new Error('Invalid checkpoint file');
     seen.add(file.path);
-    JSON.parse(file.content);
+    const stats = JSON.parse(file.content);
+    if (stage !== RACE_STATS_STAGE) continue;
+    if (stats?.source !== 'boatrace-official' || typeof stats.lastDate !== 'string' || !/^\d{8}$/.test(stats.lastDate))
+      throw new Error(`Invalid official race statistics: ${file.path}`);
+    raceStatsDates.add(stats.lastDate);
+    if (WORKBOOK_RACE_STATS.has(file.path)) {
+      if (stats.schemaVersion !== 1 || !Number.isSafeInteger(stats.raceCount) || stats.raceCount < 1 ||
+          !stats.racers || typeof stats.racers !== 'object' || Array.isArray(stats.racers) || !Object.keys(stats.racers).length)
+        throw new Error(`Invalid racer workbook source: ${file.path}`);
+      workbookRaceCounts.add(stats.raceCount);
+    }
   }
+  if (raceStatsDates.size > 1 || workbookRaceCounts.size > 1)
+    throw new Error('Race statistics cutoff or workbook race count mismatch');
 }
 function apply({ root, bundle, stage, baseSha }) {
   validate(bundle, { stage, baseSha });
@@ -146,6 +186,12 @@ function apply({ root, bundle, stage, baseSha }) {
     .split('\0').filter(file => file && file !== INDEPENDENT_HANDOFF);
   if (changedCode.length)
     throw new Error('Builder code changed after source checkpoint; rebuild from current main');
+  if (stage === RACE_STATS_STAGE && git(root, ['diff', '--name-only', baseSha, 'HEAD', '--', 'data/results']))
+    throw new Error('Official results changed after race statistics were built');
+  if (stage === 'diagnostics' && blob(root, baseSha, receiptPath(RACE_STATS_STAGE)) &&
+      git(root, ['diff', '--name-only', baseSha, 'HEAD', '--',
+        'data/results', receiptPath(RACE_STATS_STAGE), ...RACE_STATS_REPORTS]))
+    throw new Error('Official race statistics source changed after diagnostics were built');
   const receiptFile = receiptPath(stage);
   if (FIXED_STAGES.has(stage)) {
     if (blob(root, baseSha, receiptFile) !== bundle.receiptBaseBlob)
