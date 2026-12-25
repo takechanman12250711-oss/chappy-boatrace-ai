@@ -207447,6 +207447,1895 @@
         "automaticApplication": false,
         "productionPredictionChanged": false,
         "productionTicketSelectionChanged": false
+      },
+      "result": {
+        "schemaVersion": 5,
+        "settled": true,
+        "resultTicket": "1-2-3",
+        "winningMethod": "逃げ",
+        "scenarioTitle": "1号艇逃げ",
+        "expectedMethod": "逃げ",
+        "scenarioMatched": true,
+        "marks": [
+          {
+            "key": "honmei",
+            "symbol": "◎",
+            "label": "本命",
+            "boatNo": 1,
+            "finish": 1,
+            "finishLabel": "1着"
+          },
+          {
+            "key": "taikou",
+            "symbol": "○",
+            "label": "対抗",
+            "boatNo": 2,
+            "finish": 2,
+            "finishLabel": "2着"
+          },
+          {
+            "key": "ana",
+            "symbol": "▲",
+            "label": "穴",
+            "boatNo": 3,
+            "finish": 3,
+            "finishLabel": "3着"
+          },
+          {
+            "key": "osae",
+            "symbol": "△",
+            "label": "押さえ",
+            "boatNo": 4,
+            "finish": 4,
+            "finishLabel": "4着以下"
+          }
+        ],
+        "practicalRows": [
+          {
+            "ticket": "1-2-3",
+            "category": "本線",
+            "categories": [
+              "本線"
+            ],
+            "selectionTier": "",
+            "roleClaims": [
+              {
+                "role": "attack",
+                "boatNo": 1,
+                "expectedPositions": [
+                  1
+                ]
+              },
+              {
+                "role": "hold",
+                "boatNo": 2,
+                "expectedPositions": [
+                  2
+                ]
+              },
+              {
+                "role": "continuation",
+                "boatNo": 2,
+                "expectedPositions": [
+                  2
+                ]
+              },
+              {
+                "role": "pickup",
+                "boatNo": 3,
+                "expectedPositions": [
+                  3
+                ]
+              }
+            ],
+            "theoryClaims": [
+              {
+                "theoryKey": "flow",
+                "label": "展開",
+                "version": "evaluated-scenarios-v1",
+                "formal": true,
+                "source": "structured-purchase-branch"
+              },
+              {
+                "theoryKey": "holdPickup",
+                "label": "残し・拾い",
+                "version": "structured-role-evidence-v1",
+                "formal": true,
+                "source": "structured-role-claim"
+              }
+            ]
+          },
+          {
+            "ticket": "1-4-3",
+            "category": "本線",
+            "categories": [
+              "本線"
+            ],
+            "selectionTier": "",
+            "roleClaims": [
+              {
+                "role": "attack",
+                "boatNo": 1,
+                "expectedPositions": [
+                  1
+                ]
+              },
+              {
+                "role": "hold",
+                "boatNo": 4,
+                "expectedPositions": [
+                  2
+                ]
+              },
+              {
+                "role": "pickup",
+                "boatNo": 3,
+                "expectedPositions": [
+                  3
+                ]
+              }
+            ],
+            "theoryClaims": [
+              {
+                "theoryKey": "flow",
+                "label": "展開",
+                "version": "evaluated-scenarios-v1",
+                "formal": true,
+                "source": "structured-purchase-branch"
+              },
+              {
+                "theoryKey": "holdPickup",
+                "label": "残し・拾い",
+                "version": "structured-role-evidence-v1",
+                "formal": true,
+                "source": "structured-role-claim"
+              }
+            ]
+          },
+          {
+            "ticket": "1-3-4",
+            "category": "本線",
+            "categories": [
+              "本線"
+            ],
+            "selectionTier": "",
+            "roleClaims": [
+              {
+                "role": "attack",
+                "boatNo": 1,
+                "expectedPositions": [
+                  1
+                ]
+              },
+              {
+                "role": "hold",
+                "boatNo": 3,
+                "expectedPositions": [
+                  2
+                ]
+              },
+              {
+                "role": "pickup",
+                "boatNo": 4,
+                "expectedPositions": [
+                  3
+                ]
+              }
+            ],
+            "theoryClaims": [
+              {
+                "theoryKey": "flow",
+                "label": "展開",
+                "version": "evaluated-scenarios-v1",
+                "formal": true,
+                "source": "structured-purchase-branch"
+              },
+              {
+                "theoryKey": "holdPickup",
+                "label": "残し・拾い",
+                "version": "structured-role-evidence-v1",
+                "formal": true,
+                "source": "structured-role-claim"
+              }
+            ]
+          },
+          {
+            "ticket": "1-2-4",
+            "category": "流し",
+            "categories": [
+              "流し"
+            ],
+            "selectionTier": "",
+            "roleClaims": [
+              {
+                "role": "attack",
+                "boatNo": 1,
+                "expectedPositions": [
+                  1
+                ]
+              },
+              {
+                "role": "hold",
+                "boatNo": 2,
+                "expectedPositions": [
+                  2
+                ]
+              },
+              {
+                "role": "continuation",
+                "boatNo": 2,
+                "expectedPositions": [
+                  2
+                ]
+              },
+              {
+                "role": "pickup",
+                "boatNo": 4,
+                "expectedPositions": [
+                  3
+                ]
+              }
+            ],
+            "theoryClaims": [
+              {
+                "theoryKey": "flow",
+                "label": "展開",
+                "version": "evaluated-scenarios-v1",
+                "formal": true,
+                "source": "structured-purchase-branch"
+              },
+              {
+                "theoryKey": "holdPickup",
+                "label": "残し・拾い",
+                "version": "structured-role-evidence-v1",
+                "formal": true,
+                "source": "structured-role-claim"
+              }
+            ]
+          },
+          {
+            "ticket": "1-2-5",
+            "category": "流し",
+            "categories": [
+              "流し"
+            ],
+            "selectionTier": "",
+            "roleClaims": [
+              {
+                "role": "attack",
+                "boatNo": 1,
+                "expectedPositions": [
+                  1
+                ]
+              },
+              {
+                "role": "hold",
+                "boatNo": 2,
+                "expectedPositions": [
+                  2
+                ]
+              },
+              {
+                "role": "continuation",
+                "boatNo": 2,
+                "expectedPositions": [
+                  2
+                ]
+              },
+              {
+                "role": "pickup",
+                "boatNo": 5,
+                "expectedPositions": [
+                  3
+                ]
+              }
+            ],
+            "theoryClaims": [
+              {
+                "theoryKey": "flow",
+                "label": "展開",
+                "version": "evaluated-scenarios-v1",
+                "formal": true,
+                "source": "structured-purchase-branch"
+              },
+              {
+                "theoryKey": "holdPickup",
+                "label": "残し・拾い",
+                "version": "structured-role-evidence-v1",
+                "formal": true,
+                "source": "structured-role-claim"
+              }
+            ]
+          },
+          {
+            "ticket": "1-4-2",
+            "category": "独立展開",
+            "categories": [
+              "独立展開"
+            ],
+            "selectionTier": "1逃げ相手補正",
+            "roleClaims": [
+              {
+                "role": "attack",
+                "boatNo": 1,
+                "expectedPositions": [
+                  1
+                ]
+              },
+              {
+                "role": "hold",
+                "boatNo": 4,
+                "expectedPositions": [
+                  2
+                ]
+              },
+              {
+                "role": "pickup",
+                "boatNo": 2,
+                "expectedPositions": [
+                  3
+                ]
+              }
+            ],
+            "theoryClaims": [
+              {
+                "theoryKey": "flow",
+                "label": "展開",
+                "version": "evaluated-scenarios-v1",
+                "formal": true,
+                "source": "structured-purchase-branch"
+              },
+              {
+                "theoryKey": "holdPickup",
+                "label": "残し・拾い",
+                "version": "structured-role-evidence-v1",
+                "formal": true,
+                "source": "structured-role-claim"
+              }
+            ]
+          },
+          {
+            "ticket": "1-3-2",
+            "category": "その他",
+            "categories": [
+              "その他"
+            ],
+            "selectionTier": "候補補完",
+            "roleClaims": [
+              {
+                "role": "attack",
+                "boatNo": 1,
+                "expectedPositions": [
+                  1
+                ]
+              },
+              {
+                "role": "hold",
+                "boatNo": 3,
+                "expectedPositions": [
+                  2
+                ]
+              },
+              {
+                "role": "pickup",
+                "boatNo": 2,
+                "expectedPositions": [
+                  3
+                ]
+              }
+            ],
+            "theoryClaims": [
+              {
+                "theoryKey": "flow",
+                "label": "展開",
+                "version": "evaluated-scenarios-v1",
+                "formal": true,
+                "source": "structured-purchase-branch"
+              },
+              {
+                "theoryKey": "holdPickup",
+                "label": "残し・拾い",
+                "version": "structured-role-evidence-v1",
+                "formal": true,
+                "source": "structured-role-claim"
+              }
+            ]
+          },
+          {
+            "ticket": "1-3-5",
+            "category": "その他",
+            "categories": [
+              "その他"
+            ],
+            "selectionTier": "候補補完",
+            "roleClaims": [
+              {
+                "role": "attack",
+                "boatNo": 1,
+                "expectedPositions": [
+                  1
+                ]
+              },
+              {
+                "role": "hold",
+                "boatNo": 3,
+                "expectedPositions": [
+                  2
+                ]
+              },
+              {
+                "role": "pickup",
+                "boatNo": 5,
+                "expectedPositions": [
+                  3
+                ]
+              }
+            ],
+            "theoryClaims": [
+              {
+                "theoryKey": "flow",
+                "label": "展開",
+                "version": "evaluated-scenarios-v1",
+                "formal": true,
+                "source": "structured-purchase-branch"
+              },
+              {
+                "theoryKey": "holdPickup",
+                "label": "残し・拾い",
+                "version": "structured-role-evidence-v1",
+                "formal": true,
+                "source": "structured-role-claim"
+              }
+            ]
+          }
+        ],
+        "practicalTickets": [
+          "1-2-3",
+          "1-4-3",
+          "1-3-4",
+          "1-2-4",
+          "1-2-5",
+          "1-4-2",
+          "1-3-2",
+          "1-3-5"
+        ],
+        "practicalPointCount": 8,
+        "practicalHit": true,
+        "hitCategory": "本線",
+        "hitCategories": [
+          "本線"
+        ],
+        "missType": "的中",
+        "payoutPer100": 400,
+        "popularity": 1,
+        "simulatedStake": 800,
+        "simulatedReturn": 400,
+        "simulatedProfit": -400,
+        "simulatedRecoveryRate": 50,
+        "scenarioVerification": {
+          "status": "matched",
+          "structured": true,
+          "label": "1号艇逃げ",
+          "expectedWinner": 1,
+          "actualWinner": 1,
+          "expectedMethods": [
+            "逃げ"
+          ],
+          "winningMethod": "逃げ",
+          "positionMatched": true,
+          "methodMatched": true
+        },
+        "roleResults": [
+          {
+            "role": "attack",
+            "boatNo": 1,
+            "expectedPositions": [
+              1
+            ],
+            "label": "攻め・頭",
+            "actualFinish": 1,
+            "status": "matched",
+            "matched": true,
+            "top3": true
+          },
+          {
+            "role": "hold",
+            "boatNo": 2,
+            "expectedPositions": [
+              2
+            ],
+            "label": "残し",
+            "actualFinish": 2,
+            "status": "matched",
+            "matched": true,
+            "top3": true
+          },
+          {
+            "role": "continuation",
+            "boatNo": 2,
+            "expectedPositions": [
+              2
+            ],
+            "label": "追走・続行",
+            "actualFinish": 2,
+            "status": "matched",
+            "matched": true,
+            "top3": true
+          },
+          {
+            "role": "pickup",
+            "boatNo": 3,
+            "expectedPositions": [
+              3
+            ],
+            "label": "拾い",
+            "actualFinish": 3,
+            "status": "matched",
+            "matched": true,
+            "top3": true
+          },
+          {
+            "role": "hold",
+            "boatNo": 4,
+            "expectedPositions": [
+              2
+            ],
+            "label": "残し",
+            "actualFinish": 4,
+            "status": "missed",
+            "matched": false,
+            "top3": false
+          },
+          {
+            "role": "hold",
+            "boatNo": 3,
+            "expectedPositions": [
+              2
+            ],
+            "label": "残し",
+            "actualFinish": 3,
+            "status": "missed",
+            "matched": false,
+            "top3": true
+          },
+          {
+            "role": "pickup",
+            "boatNo": 4,
+            "expectedPositions": [
+              3
+            ],
+            "label": "拾い",
+            "actualFinish": 4,
+            "status": "missed",
+            "matched": false,
+            "top3": false
+          },
+          {
+            "role": "pickup",
+            "boatNo": 5,
+            "expectedPositions": [
+              3
+            ],
+            "label": "拾い",
+            "actualFinish": 4,
+            "status": "missed",
+            "matched": false,
+            "top3": false
+          },
+          {
+            "role": "pickup",
+            "boatNo": 2,
+            "expectedPositions": [
+              3
+            ],
+            "label": "拾い",
+            "actualFinish": 2,
+            "status": "missed",
+            "matched": false,
+            "top3": true
+          }
+        ],
+        "ticketCategoryResults": [
+          {
+            "label": "本線",
+            "attempted": true,
+            "matched": true,
+            "status": "matched",
+            "ticketCount": 3
+          },
+          {
+            "label": "流し",
+            "attempted": true,
+            "matched": false,
+            "status": "missed",
+            "ticketCount": 2
+          },
+          {
+            "label": "独立展開",
+            "attempted": true,
+            "matched": false,
+            "status": "missed",
+            "ticketCount": 1
+          },
+          {
+            "label": "その他",
+            "attempted": true,
+            "matched": false,
+            "status": "missed",
+            "ticketCount": 2
+          }
+        ],
+        "supportIdentity": {
+          "roleSchemaVersion": 1,
+          "theorySchemaVersion": 1,
+          "theorySetFingerprint": "structured-ticket-support-v1:flow+holdPickup",
+          "generation": {
+            "logicFingerprint": "evaluated-scenarios-v1",
+            "confidenceDefinitionVersion": "internal-score-v1",
+            "ticketPolicyVersion": "practical-5-7-10-grounded-flow2-candidate90-strongescape-prioritygate-v5-coursefailclosed1|escape-role-partner-v1.3"
+          },
+          "evaluator": "shadow-selection-v2",
+          "evaluatorVersion": "shadow-selection-v2.0.1-boat-identity",
+          "selectorCohortKey": "43bcca47a674719fc464:108b3f77d07bb16d434c:shadow-selection-v2.0.1-boat-identity:56aff9d6:prediction-v1.0.2-course-fail-closed:ai-core-v4.8.8-adjacent-start-rank",
+          "logicFingerprint": "43bcca47a674719fc464",
+          "theoryInputVersion": "theory-input-v1.0.2-st-history-fallback"
+        },
+        "calibrationKey": {
+          "logicFingerprint": "evaluated-scenarios-v1",
+          "confidenceDefinitionVersion": "internal-score-v1",
+          "ticketPolicyVersion": "practical-5-7-10-grounded-flow2-candidate90-strongescape-prioritygate-v5-coursefailclosed1|escape-role-partner-v1.3"
+        },
+        "internalEvaluation": {
+          "mode": "main",
+          "label": "本線信頼度",
+          "score": 100,
+          "probability": false
+        },
+        "usagePolicy": "検証表示のみ。予想ロジック・重み・買い目は自動変更しない",
+        "priorityReview": {
+          "primaryStage": "的中",
+          "primaryEvidence": "中心の買い目が公式結果と一致しました。",
+          "stages": [
+            {
+              "stage": "展開",
+              "status": "対象外",
+              "evidence": "的中のため原因判定なし"
+            },
+            {
+              "stage": "コース",
+              "status": "対象外",
+              "evidence": "的中のため原因判定なし"
+            },
+            {
+              "stage": "ST・スリット",
+              "status": "対象外",
+              "evidence": "的中のため原因判定なし"
+            },
+            {
+              "stage": "展示・足",
+              "status": "対象外",
+              "evidence": "的中のため原因判定なし"
+            },
+            {
+              "stage": "残し・拾い",
+              "status": "対象外",
+              "evidence": "的中のため原因判定なし"
+            },
+            {
+              "stage": "当地・水面",
+              "status": "対象外",
+              "evidence": "的中のため原因判定なし"
+            },
+            {
+              "stage": "技量",
+              "status": "対象外",
+              "evidence": "的中のため原因判定なし"
+            },
+            {
+              "stage": "モーター",
+              "status": "対象外",
+              "evidence": "的中のため原因判定なし"
+            }
+          ]
+        },
+        "verificationInputFingerprint": "0b5ac5a9a00766316f158152830e6cdb",
+        "settledAt": "2026-12-25T00:21:28.525Z",
+        "payout": 400,
+        "finishers": [
+          {
+            "rank": 1,
+            "boat": 1,
+            "registerNo": "4953",
+            "racerName": "尾上雅也",
+            "raceTime": "1'49\"0"
+          },
+          {
+            "rank": 2,
+            "boat": 2,
+            "registerNo": "4992",
+            "racerName": "廣瀬篤哉",
+            "raceTime": "1'50\"3"
+          },
+          {
+            "rank": 3,
+            "boat": 3,
+            "registerNo": "5301",
+            "racerName": "岩下巧斗",
+            "raceTime": "1'51\"7"
+          },
+          {
+            "rank": 4,
+            "boat": 4,
+            "registerNo": "3710",
+            "racerName": "吉永泰弘",
+            "raceTime": "1'52\"4"
+          },
+          {
+            "rank": 5,
+            "boat": 6,
+            "registerNo": "4151",
+            "racerName": "下河誉史",
+            "raceTime": "1'53\"0"
+          },
+          {
+            "rank": 6,
+            "boat": 5,
+            "registerNo": "4840",
+            "racerName": "鈴木秀茉",
+            "raceTime": "1'56\"9"
+          }
+        ],
+        "starts": [
+          {
+            "course": 1,
+            "boat": 1,
+            "st": 0.09,
+            "marker": "",
+            "falseStart": false,
+            "lateStart": false,
+            "raw": ".09 逃げ"
+          },
+          {
+            "course": 2,
+            "boat": 2,
+            "st": 0.11,
+            "marker": "",
+            "falseStart": false,
+            "lateStart": false,
+            "raw": ".11"
+          },
+          {
+            "course": 3,
+            "boat": 3,
+            "st": 0.11,
+            "marker": "",
+            "falseStart": false,
+            "lateStart": false,
+            "raw": ".11"
+          },
+          {
+            "course": 4,
+            "boat": 4,
+            "st": 0.14,
+            "marker": "",
+            "falseStart": false,
+            "lateStart": false,
+            "raw": ".14"
+          },
+          {
+            "course": 5,
+            "boat": 5,
+            "st": 0.1,
+            "marker": "",
+            "falseStart": false,
+            "lateStart": false,
+            "raw": ".10"
+          },
+          {
+            "course": 6,
+            "boat": 6,
+            "st": 0.09,
+            "marker": "",
+            "falseStart": false,
+            "lateStart": false,
+            "raw": ".09"
+          }
+        ],
+        "honmeiBoat": "1",
+        "honmeiFirst": true,
+        "scenarioLikelihoodV5Verification": {
+          "comparable": true,
+          "actualScenario": {
+            "key": "inEscape",
+            "label": "1逃げ"
+          },
+          "predictedLeader": {
+            "key": "inEscape",
+            "label": "1号艇逃げ",
+            "relativeLikelihood": 68.2
+          },
+          "predictedRunnerUp": {
+            "key": "course2Sashi",
+            "label": "2コース差し",
+            "relativeLikelihood": 18
+          },
+          "actualRelativeLikelihood": 68.2,
+          "leaderHit": true,
+          "top2Hit": true,
+          "likelihoodGap": 50.2,
+          "ambiguity": "clear",
+          "status": "shadow-verification"
+        },
+        "scenarioLikelihoodV5AbVerification": {
+          "comparable": true,
+          "status": "shadow-only",
+          "actualScenario": "1逃げ",
+          "actualScenarioKey": "inEscape",
+          "changed": true,
+          "winner": "b",
+          "a": {
+            "leaderScenario": "1号艇逃げ",
+            "runnerUpScenario": "2コース差し",
+            "leaderHit": true,
+            "topTwoHit": true,
+            "actualLikelihood": 68.2,
+            "ambiguity": "clear"
+          },
+          "b": {
+            "leaderScenario": "1号艇逃げ",
+            "runnerUpScenario": "2コース差し",
+            "leaderHit": true,
+            "topTwoHit": true,
+            "actualLikelihood": 76.2,
+            "ambiguity": "clear"
+          },
+          "usableForPrediction": false,
+          "automaticApplication": false
+        },
+        "verification": {
+          "schemaVersion": 5,
+          "settled": true,
+          "resultTicket": "1-2-3",
+          "winningMethod": "逃げ",
+          "scenarioTitle": "1号艇逃げ",
+          "expectedMethod": "逃げ",
+          "scenarioMatched": true,
+          "marks": [
+            {
+              "key": "honmei",
+              "symbol": "◎",
+              "label": "本命",
+              "boatNo": 1,
+              "finish": 1,
+              "finishLabel": "1着"
+            },
+            {
+              "key": "taikou",
+              "symbol": "○",
+              "label": "対抗",
+              "boatNo": 2,
+              "finish": 2,
+              "finishLabel": "2着"
+            },
+            {
+              "key": "ana",
+              "symbol": "▲",
+              "label": "穴",
+              "boatNo": 3,
+              "finish": 3,
+              "finishLabel": "3着"
+            },
+            {
+              "key": "osae",
+              "symbol": "△",
+              "label": "押さえ",
+              "boatNo": 4,
+              "finish": 4,
+              "finishLabel": "4着以下"
+            }
+          ],
+          "practicalRows": [
+            {
+              "ticket": "1-2-3",
+              "category": "本線",
+              "categories": [
+                "本線"
+              ],
+              "selectionTier": "",
+              "roleClaims": [
+                {
+                  "role": "attack",
+                  "boatNo": 1,
+                  "expectedPositions": [
+                    1
+                  ]
+                },
+                {
+                  "role": "hold",
+                  "boatNo": 2,
+                  "expectedPositions": [
+                    2
+                  ]
+                },
+                {
+                  "role": "continuation",
+                  "boatNo": 2,
+                  "expectedPositions": [
+                    2
+                  ]
+                },
+                {
+                  "role": "pickup",
+                  "boatNo": 3,
+                  "expectedPositions": [
+                    3
+                  ]
+                }
+              ],
+              "theoryClaims": [
+                {
+                  "theoryKey": "flow",
+                  "label": "展開",
+                  "version": "evaluated-scenarios-v1",
+                  "formal": true,
+                  "source": "structured-purchase-branch"
+                },
+                {
+                  "theoryKey": "holdPickup",
+                  "label": "残し・拾い",
+                  "version": "structured-role-evidence-v1",
+                  "formal": true,
+                  "source": "structured-role-claim"
+                }
+              ]
+            },
+            {
+              "ticket": "1-4-3",
+              "category": "本線",
+              "categories": [
+                "本線"
+              ],
+              "selectionTier": "",
+              "roleClaims": [
+                {
+                  "role": "attack",
+                  "boatNo": 1,
+                  "expectedPositions": [
+                    1
+                  ]
+                },
+                {
+                  "role": "hold",
+                  "boatNo": 4,
+                  "expectedPositions": [
+                    2
+                  ]
+                },
+                {
+                  "role": "pickup",
+                  "boatNo": 3,
+                  "expectedPositions": [
+                    3
+                  ]
+                }
+              ],
+              "theoryClaims": [
+                {
+                  "theoryKey": "flow",
+                  "label": "展開",
+                  "version": "evaluated-scenarios-v1",
+                  "formal": true,
+                  "source": "structured-purchase-branch"
+                },
+                {
+                  "theoryKey": "holdPickup",
+                  "label": "残し・拾い",
+                  "version": "structured-role-evidence-v1",
+                  "formal": true,
+                  "source": "structured-role-claim"
+                }
+              ]
+            },
+            {
+              "ticket": "1-3-4",
+              "category": "本線",
+              "categories": [
+                "本線"
+              ],
+              "selectionTier": "",
+              "roleClaims": [
+                {
+                  "role": "attack",
+                  "boatNo": 1,
+                  "expectedPositions": [
+                    1
+                  ]
+                },
+                {
+                  "role": "hold",
+                  "boatNo": 3,
+                  "expectedPositions": [
+                    2
+                  ]
+                },
+                {
+                  "role": "pickup",
+                  "boatNo": 4,
+                  "expectedPositions": [
+                    3
+                  ]
+                }
+              ],
+              "theoryClaims": [
+                {
+                  "theoryKey": "flow",
+                  "label": "展開",
+                  "version": "evaluated-scenarios-v1",
+                  "formal": true,
+                  "source": "structured-purchase-branch"
+                },
+                {
+                  "theoryKey": "holdPickup",
+                  "label": "残し・拾い",
+                  "version": "structured-role-evidence-v1",
+                  "formal": true,
+                  "source": "structured-role-claim"
+                }
+              ]
+            },
+            {
+              "ticket": "1-2-4",
+              "category": "流し",
+              "categories": [
+                "流し"
+              ],
+              "selectionTier": "",
+              "roleClaims": [
+                {
+                  "role": "attack",
+                  "boatNo": 1,
+                  "expectedPositions": [
+                    1
+                  ]
+                },
+                {
+                  "role": "hold",
+                  "boatNo": 2,
+                  "expectedPositions": [
+                    2
+                  ]
+                },
+                {
+                  "role": "continuation",
+                  "boatNo": 2,
+                  "expectedPositions": [
+                    2
+                  ]
+                },
+                {
+                  "role": "pickup",
+                  "boatNo": 4,
+                  "expectedPositions": [
+                    3
+                  ]
+                }
+              ],
+              "theoryClaims": [
+                {
+                  "theoryKey": "flow",
+                  "label": "展開",
+                  "version": "evaluated-scenarios-v1",
+                  "formal": true,
+                  "source": "structured-purchase-branch"
+                },
+                {
+                  "theoryKey": "holdPickup",
+                  "label": "残し・拾い",
+                  "version": "structured-role-evidence-v1",
+                  "formal": true,
+                  "source": "structured-role-claim"
+                }
+              ]
+            },
+            {
+              "ticket": "1-2-5",
+              "category": "流し",
+              "categories": [
+                "流し"
+              ],
+              "selectionTier": "",
+              "roleClaims": [
+                {
+                  "role": "attack",
+                  "boatNo": 1,
+                  "expectedPositions": [
+                    1
+                  ]
+                },
+                {
+                  "role": "hold",
+                  "boatNo": 2,
+                  "expectedPositions": [
+                    2
+                  ]
+                },
+                {
+                  "role": "continuation",
+                  "boatNo": 2,
+                  "expectedPositions": [
+                    2
+                  ]
+                },
+                {
+                  "role": "pickup",
+                  "boatNo": 5,
+                  "expectedPositions": [
+                    3
+                  ]
+                }
+              ],
+              "theoryClaims": [
+                {
+                  "theoryKey": "flow",
+                  "label": "展開",
+                  "version": "evaluated-scenarios-v1",
+                  "formal": true,
+                  "source": "structured-purchase-branch"
+                },
+                {
+                  "theoryKey": "holdPickup",
+                  "label": "残し・拾い",
+                  "version": "structured-role-evidence-v1",
+                  "formal": true,
+                  "source": "structured-role-claim"
+                }
+              ]
+            },
+            {
+              "ticket": "1-4-2",
+              "category": "独立展開",
+              "categories": [
+                "独立展開"
+              ],
+              "selectionTier": "1逃げ相手補正",
+              "roleClaims": [
+                {
+                  "role": "attack",
+                  "boatNo": 1,
+                  "expectedPositions": [
+                    1
+                  ]
+                },
+                {
+                  "role": "hold",
+                  "boatNo": 4,
+                  "expectedPositions": [
+                    2
+                  ]
+                },
+                {
+                  "role": "pickup",
+                  "boatNo": 2,
+                  "expectedPositions": [
+                    3
+                  ]
+                }
+              ],
+              "theoryClaims": [
+                {
+                  "theoryKey": "flow",
+                  "label": "展開",
+                  "version": "evaluated-scenarios-v1",
+                  "formal": true,
+                  "source": "structured-purchase-branch"
+                },
+                {
+                  "theoryKey": "holdPickup",
+                  "label": "残し・拾い",
+                  "version": "structured-role-evidence-v1",
+                  "formal": true,
+                  "source": "structured-role-claim"
+                }
+              ]
+            },
+            {
+              "ticket": "1-3-2",
+              "category": "その他",
+              "categories": [
+                "その他"
+              ],
+              "selectionTier": "候補補完",
+              "roleClaims": [
+                {
+                  "role": "attack",
+                  "boatNo": 1,
+                  "expectedPositions": [
+                    1
+                  ]
+                },
+                {
+                  "role": "hold",
+                  "boatNo": 3,
+                  "expectedPositions": [
+                    2
+                  ]
+                },
+                {
+                  "role": "pickup",
+                  "boatNo": 2,
+                  "expectedPositions": [
+                    3
+                  ]
+                }
+              ],
+              "theoryClaims": [
+                {
+                  "theoryKey": "flow",
+                  "label": "展開",
+                  "version": "evaluated-scenarios-v1",
+                  "formal": true,
+                  "source": "structured-purchase-branch"
+                },
+                {
+                  "theoryKey": "holdPickup",
+                  "label": "残し・拾い",
+                  "version": "structured-role-evidence-v1",
+                  "formal": true,
+                  "source": "structured-role-claim"
+                }
+              ]
+            },
+            {
+              "ticket": "1-3-5",
+              "category": "その他",
+              "categories": [
+                "その他"
+              ],
+              "selectionTier": "候補補完",
+              "roleClaims": [
+                {
+                  "role": "attack",
+                  "boatNo": 1,
+                  "expectedPositions": [
+                    1
+                  ]
+                },
+                {
+                  "role": "hold",
+                  "boatNo": 3,
+                  "expectedPositions": [
+                    2
+                  ]
+                },
+                {
+                  "role": "pickup",
+                  "boatNo": 5,
+                  "expectedPositions": [
+                    3
+                  ]
+                }
+              ],
+              "theoryClaims": [
+                {
+                  "theoryKey": "flow",
+                  "label": "展開",
+                  "version": "evaluated-scenarios-v1",
+                  "formal": true,
+                  "source": "structured-purchase-branch"
+                },
+                {
+                  "theoryKey": "holdPickup",
+                  "label": "残し・拾い",
+                  "version": "structured-role-evidence-v1",
+                  "formal": true,
+                  "source": "structured-role-claim"
+                }
+              ]
+            }
+          ],
+          "practicalTickets": [
+            "1-2-3",
+            "1-4-3",
+            "1-3-4",
+            "1-2-4",
+            "1-2-5",
+            "1-4-2",
+            "1-3-2",
+            "1-3-5"
+          ],
+          "practicalPointCount": 8,
+          "practicalHit": true,
+          "hitCategory": "本線",
+          "hitCategories": [
+            "本線"
+          ],
+          "missType": "的中",
+          "payoutPer100": 400,
+          "popularity": 0,
+          "simulatedStake": 800,
+          "simulatedReturn": 400,
+          "simulatedProfit": -400,
+          "simulatedRecoveryRate": 50,
+          "scenarioVerification": {
+            "status": "matched",
+            "structured": true,
+            "label": "1号艇逃げ",
+            "expectedWinner": 1,
+            "actualWinner": 1,
+            "expectedMethods": [
+              "逃げ"
+            ],
+            "winningMethod": "逃げ",
+            "positionMatched": true,
+            "methodMatched": true
+          },
+          "roleResults": [
+            {
+              "role": "attack",
+              "boatNo": 1,
+              "expectedPositions": [
+                1
+              ],
+              "label": "攻め・頭",
+              "actualFinish": 1,
+              "status": "matched",
+              "matched": true,
+              "top3": true
+            },
+            {
+              "role": "hold",
+              "boatNo": 2,
+              "expectedPositions": [
+                2
+              ],
+              "label": "残し",
+              "actualFinish": 2,
+              "status": "matched",
+              "matched": true,
+              "top3": true
+            },
+            {
+              "role": "continuation",
+              "boatNo": 2,
+              "expectedPositions": [
+                2
+              ],
+              "label": "追走・続行",
+              "actualFinish": 2,
+              "status": "matched",
+              "matched": true,
+              "top3": true
+            },
+            {
+              "role": "pickup",
+              "boatNo": 3,
+              "expectedPositions": [
+                3
+              ],
+              "label": "拾い",
+              "actualFinish": 3,
+              "status": "matched",
+              "matched": true,
+              "top3": true
+            },
+            {
+              "role": "hold",
+              "boatNo": 4,
+              "expectedPositions": [
+                2
+              ],
+              "label": "残し",
+              "actualFinish": 4,
+              "status": "missed",
+              "matched": false,
+              "top3": false
+            },
+            {
+              "role": "hold",
+              "boatNo": 3,
+              "expectedPositions": [
+                2
+              ],
+              "label": "残し",
+              "actualFinish": 3,
+              "status": "missed",
+              "matched": false,
+              "top3": true
+            },
+            {
+              "role": "pickup",
+              "boatNo": 4,
+              "expectedPositions": [
+                3
+              ],
+              "label": "拾い",
+              "actualFinish": 4,
+              "status": "missed",
+              "matched": false,
+              "top3": false
+            },
+            {
+              "role": "pickup",
+              "boatNo": 5,
+              "expectedPositions": [
+                3
+              ],
+              "label": "拾い",
+              "actualFinish": 4,
+              "status": "missed",
+              "matched": false,
+              "top3": false
+            },
+            {
+              "role": "pickup",
+              "boatNo": 2,
+              "expectedPositions": [
+                3
+              ],
+              "label": "拾い",
+              "actualFinish": 2,
+              "status": "missed",
+              "matched": false,
+              "top3": true
+            }
+          ],
+          "ticketCategoryResults": [
+            {
+              "label": "本線",
+              "attempted": true,
+              "matched": true,
+              "status": "matched",
+              "ticketCount": 3
+            },
+            {
+              "label": "流し",
+              "attempted": true,
+              "matched": false,
+              "status": "missed",
+              "ticketCount": 2
+            },
+            {
+              "label": "独立展開",
+              "attempted": true,
+              "matched": false,
+              "status": "missed",
+              "ticketCount": 1
+            },
+            {
+              "label": "その他",
+              "attempted": true,
+              "matched": false,
+              "status": "missed",
+              "ticketCount": 2
+            }
+          ],
+          "supportIdentity": {
+            "roleSchemaVersion": 1,
+            "theorySchemaVersion": 1,
+            "theorySetFingerprint": "structured-ticket-support-v1:flow+holdPickup",
+            "generation": {
+              "logicFingerprint": "evaluated-scenarios-v1",
+              "confidenceDefinitionVersion": "internal-score-v1",
+              "ticketPolicyVersion": "practical-5-7-10-grounded-flow2-candidate90-strongescape-prioritygate-v5-coursefailclosed1|escape-role-partner-v1.3"
+            },
+            "evaluator": "shadow-selection-v2",
+            "evaluatorVersion": "shadow-selection-v2.0.1-boat-identity",
+            "selectorCohortKey": "43bcca47a674719fc464:108b3f77d07bb16d434c:shadow-selection-v2.0.1-boat-identity:56aff9d6:prediction-v1.0.2-course-fail-closed:ai-core-v4.8.8-adjacent-start-rank",
+            "logicFingerprint": "43bcca47a674719fc464",
+            "theoryInputVersion": "theory-input-v1.0.2-st-history-fallback"
+          },
+          "calibrationKey": {
+            "logicFingerprint": "evaluated-scenarios-v1",
+            "confidenceDefinitionVersion": "internal-score-v1",
+            "ticketPolicyVersion": "practical-5-7-10-grounded-flow2-candidate90-strongescape-prioritygate-v5-coursefailclosed1|escape-role-partner-v1.3"
+          },
+          "internalEvaluation": {
+            "mode": "main",
+            "label": "本線信頼度",
+            "score": 100,
+            "probability": false
+          },
+          "usagePolicy": "検証表示のみ。予想ロジック・重み・買い目は自動変更しない",
+          "priorityReview": {
+            "primaryStage": "的中",
+            "primaryEvidence": "中心の買い目が公式結果と一致しました。",
+            "stages": [
+              {
+                "stage": "展開",
+                "status": "対象外",
+                "evidence": "的中のため原因判定なし"
+              },
+              {
+                "stage": "コース",
+                "status": "対象外",
+                "evidence": "的中のため原因判定なし"
+              },
+              {
+                "stage": "ST・スリット",
+                "status": "対象外",
+                "evidence": "的中のため原因判定なし"
+              },
+              {
+                "stage": "展示・足",
+                "status": "対象外",
+                "evidence": "的中のため原因判定なし"
+              },
+              {
+                "stage": "残し・拾い",
+                "status": "対象外",
+                "evidence": "的中のため原因判定なし"
+              },
+              {
+                "stage": "当地・水面",
+                "status": "対象外",
+                "evidence": "的中のため原因判定なし"
+              },
+              {
+                "stage": "技量",
+                "status": "対象外",
+                "evidence": "的中のため原因判定なし"
+              },
+              {
+                "stage": "モーター",
+                "status": "対象外",
+                "evidence": "的中のため原因判定なし"
+              }
+            ]
+          },
+          "verificationInputFingerprint": "0b5ac5a9a00766316f158152830e6cdb"
+        },
+        "review": {
+          "schemaVersion": 1,
+          "generatedAt": "2026-12-25T00:24:11.065Z",
+          "resultTicket": "1-2-3",
+          "practicalHit": true,
+          "missType": "的中",
+          "scenarioMatch": true,
+          "strengths": [
+            "実戦厳選買い目が公式結果を捉えた",
+            "◎本命艇が1着",
+            "中心展開の読みが結果と一致",
+            "相手印から2・3号艇を拾えていた"
+          ],
+          "weaknesses": [],
+          "causeCodes": [
+            "ticket.hit",
+            "mark.honmei.first",
+            "scenario.hit",
+            "mark.opponent.supported"
+          ],
+          "summary": "的中。実戦厳選買い目が公式結果を捉えた。◎本命艇が1着。中心展開の読みが結果と一致。相手印から2・3号艇を拾えていた。"
+        },
+        "missCauseAnalysis": {
+          "schemaVersion": 1,
+          "engineVersion": "miss-cause-analysis-phase2-20260823-flow-match-guard",
+          "status": "hit-no-miss-analysis",
+          "practicalHit": true,
+          "practicalTicketCount": 8,
+          "candidates": [],
+          "causeCount": 0,
+          "causalClaim": false,
+          "usableForPrediction": false,
+          "automaticApplication": false,
+          "uiVisible": false
+        }
+      },
+      "theoryEvaluationSnapshot": {
+        "schemaVersion": 1,
+        "engineVersion": "theory-evaluation-phase1-20260806",
+        "status": "evaluated",
+        "catalogSize": 12,
+        "evaluatedCount": 5,
+        "matchedCount": 5,
+        "evaluations": [
+          {
+            "theoryKey": "race-flow",
+            "label": "展開理論",
+            "status": "evaluated",
+            "used": true,
+            "matched": true,
+            "sourceTheoryKeys": [
+              "flow"
+            ],
+            "tickets": [
+              "1-2-3",
+              "1-4-3",
+              "1-3-4",
+              "1-2-4",
+              "1-2-5",
+              "1-4-2",
+              "1-3-2",
+              "1-3-5"
+            ],
+            "actualTicket": "1-2-3",
+            "evidenceCount": 1
+          },
+          {
+            "theoryKey": "course",
+            "label": "コース理論",
+            "status": "evaluated",
+            "used": true,
+            "matched": true,
+            "sourceTheoryKeys": [
+              "course"
+            ],
+            "tickets": [
+              "1-2-3",
+              "1-2-4",
+              "1-2-5"
+            ],
+            "actualTicket": "1-2-3",
+            "evidenceCount": 1
+          },
+          {
+            "theoryKey": "start",
+            "label": "ST・スリット理論",
+            "status": "not-used",
+            "used": false,
+            "matched": null,
+            "sourceTheoryKeys": [],
+            "tickets": [],
+            "actualTicket": "1-2-3",
+            "evidenceCount": 0
+          },
+          {
+            "theoryKey": "exhibition",
+            "label": "展示・足理論",
+            "status": "not-used",
+            "used": false,
+            "matched": null,
+            "sourceTheoryKeys": [],
+            "tickets": [],
+            "actualTicket": "1-2-3",
+            "evidenceCount": 0
+          },
+          {
+            "theoryKey": "remain-pickup",
+            "label": "残し・拾い理論",
+            "status": "evaluated",
+            "used": true,
+            "matched": true,
+            "sourceTheoryKeys": [
+              "holdPickup"
+            ],
+            "tickets": [
+              "1-2-3",
+              "1-4-3",
+              "1-3-4",
+              "1-2-4",
+              "1-2-5",
+              "1-4-2",
+              "1-3-2",
+              "1-3-5"
+            ],
+            "actualTicket": "1-2-3",
+            "evidenceCount": 1
+          },
+          {
+            "theoryKey": "local-water",
+            "label": "当地・水面理論",
+            "status": "not-used",
+            "used": false,
+            "matched": null,
+            "sourceTheoryKeys": [],
+            "tickets": [],
+            "actualTicket": "1-2-3",
+            "evidenceCount": 0
+          },
+          {
+            "theoryKey": "skill",
+            "label": "技量理論",
+            "status": "evaluated",
+            "used": true,
+            "matched": true,
+            "sourceTheoryKeys": [
+              "skill"
+            ],
+            "tickets": [
+              "1-2-3",
+              "1-4-3",
+              "1-3-4",
+              "1-2-4",
+              "1-2-5",
+              "1-4-2",
+              "1-3-2",
+              "1-3-5"
+            ],
+            "actualTicket": "1-2-3",
+            "evidenceCount": 1
+          },
+          {
+            "theoryKey": "motor",
+            "label": "モーター理論",
+            "status": "not-used",
+            "used": false,
+            "matched": null,
+            "sourceTheoryKeys": [],
+            "tickets": [],
+            "actualTicket": "1-2-3",
+            "evidenceCount": 0
+          },
+          {
+            "theoryKey": "wall-boat",
+            "label": "壁艇理論",
+            "status": "not-used",
+            "used": false,
+            "matched": null,
+            "sourceTheoryKeys": [],
+            "tickets": [],
+            "actualTicket": "1-2-3",
+            "evidenceCount": 0
+          },
+          {
+            "theoryKey": "frame-rise-fall",
+            "label": "枠別浮沈率",
+            "status": "evaluated",
+            "used": true,
+            "matched": true,
+            "sourceTheoryKeys": [
+              "frameRiseSink"
+            ],
+            "tickets": [
+              "1-2-3",
+              "1-4-3",
+              "1-3-4",
+              "1-2-4",
+              "1-2-5",
+              "1-4-2",
+              "1-3-2",
+              "1-3-5"
+            ],
+            "actualTicket": "1-2-3",
+            "evidenceCount": 1
+          },
+          {
+            "theoryKey": "double-time",
+            "label": "ダブルタイム",
+            "status": "not-used",
+            "used": false,
+            "matched": null,
+            "sourceTheoryKeys": [],
+            "tickets": [],
+            "actualTicket": "1-2-3",
+            "evidenceCount": 0
+          },
+          {
+            "theoryKey": "new-engine",
+            "label": "新エンジン理論",
+            "status": "not-used",
+            "used": false,
+            "matched": null,
+            "sourceTheoryKeys": [],
+            "tickets": [],
+            "actualTicket": "1-2-3",
+            "evidenceCount": 0
+          }
+        ],
+        "usableForPrediction": false,
+        "automaticApplication": false,
+        "uiVisible": false
+      },
+      "scenarioAiV6Verification": {
+        "version": "6.1.0-verification",
+        "logicFingerprint": "scenario-ai-v6-multi-candidate-v2-actual-course",
+        "snapshotVersion": "6.1.1-shadow",
+        "inputSourceKind": "live-verification-evidence",
+        "status": "verified",
+        "scenarioCount": 4,
+        "exactCount": 0,
+        "firstHitCount": 1,
+        "topCandidateExact": false,
+        "topCandidateFirstHit": true,
+        "exactWithinCandidates": false,
+        "firstHitWithinCandidates": true,
+        "matchedRank": 1,
+        "actualOrder": [
+          1,
+          2,
+          3
+        ],
+        "winningMethod": "逃げ",
+        "scenarios": [
+          {
+            "rank": 1,
+            "scenarioType": "escape",
+            "likelihood": 33.8,
+            "predictedOrder": [
+              1,
+              2,
+              4
+            ],
+            "actualOrder": [
+              1,
+              2,
+              3
+            ],
+            "status": "first-hit",
+            "exact": false,
+            "firstHit": true,
+            "top2Hit": true,
+            "winningMethod": "逃げ",
+            "winningMethodMatch": true,
+            "breakReasons": [
+              "相手または着順が想定と異なった"
+            ]
+          },
+          {
+            "rank": 2,
+            "scenarioType": "sashi",
+            "likelihood": 25.1,
+            "predictedOrder": [
+              2,
+              1,
+              4
+            ],
+            "actualOrder": [
+              1,
+              2,
+              3
+            ],
+            "status": "top2-boats",
+            "exact": false,
+            "firstHit": false,
+            "top2Hit": true,
+            "winningMethod": "逃げ",
+            "winningMethodMatch": false,
+            "breakReasons": [
+              "想定頭2号艇が1着ではなかった",
+              "決まり手が想定展開と不一致（実際：逃げ）"
+            ]
+          },
+          {
+            "rank": 3,
+            "scenarioType": "threeAttack",
+            "likelihood": 24.7,
+            "predictedOrder": [
+              3,
+              1,
+              4
+            ],
+            "actualOrder": [
+              1,
+              2,
+              3
+            ],
+            "status": "miss",
+            "exact": false,
+            "firstHit": false,
+            "top2Hit": false,
+            "winningMethod": "逃げ",
+            "winningMethodMatch": null,
+            "breakReasons": [
+              "想定頭3号艇が1着ではなかった"
+            ]
+          },
+          {
+            "rank": 4,
+            "scenarioType": "fourAttack",
+            "likelihood": 16.400000000000006,
+            "predictedOrder": [
+              4,
+              1,
+              2
+            ],
+            "actualOrder": [
+              1,
+              2,
+              3
+            ],
+            "status": "miss",
+            "exact": false,
+            "firstHit": false,
+            "top2Hit": false,
+            "winningMethod": "逃げ",
+            "winningMethodMatch": null,
+            "breakReasons": [
+              "想定頭4号艇が1着ではなかった"
+            ]
+          }
+        ],
+        "usableForPrediction": false,
+        "automaticApplication": false
       }
     },
     {
@@ -1490963,14 +1492852,3060 @@
     "automaticApplication": false
   },
   "scenarioAiV6VerificationSummary": {
-    "verifiedCount": 0,
+    "verifiedCount": 1,
     "exactWithinCandidatesCount": 0,
     "exactWithinCandidatesRate": 0,
     "topCandidateExactCount": 0,
     "topCandidateExactRate": 0,
-    "firstHitWithinCandidatesCount": 0,
-    "firstHitWithinCandidatesRate": 0,
+    "firstHitWithinCandidatesCount": 1,
+    "firstHitWithinCandidatesRate": 100,
     "usableForPrediction": false,
     "automaticApplication": false
-  }
+  },
+  "resultSummary": {
+    "schemaVersion": 3,
+    "predictionCount": 0,
+    "sourcePredictionCount": 0,
+    "quarantinedCount": 0,
+    "settledCount": 0,
+    "practicalHits": 0,
+    "practicalHitRate": 0,
+    "honmeiFirstCount": 0,
+    "honmeiFirstRate": 0,
+    "scenarioComparableCount": 0,
+    "scenarioHits": 0,
+    "scenarioMatchRate": 0,
+    "structuredScenarioComparableCount": 0,
+    "structuredScenarioHits": 0,
+    "structuredScenarioMatchRate": 0,
+    "simulatedStake": 0,
+    "simulatedReturn": 0,
+    "simulatedProfit": 0,
+    "simulatedRecoveryRate": 0,
+    "categorySummary": [
+      {
+        "label": "本線",
+        "count": 0,
+        "percentage": 0
+      },
+      {
+        "label": "押さえ",
+        "count": 0,
+        "percentage": 0
+      },
+      {
+        "label": "流し",
+        "count": 0,
+        "percentage": 0
+      },
+      {
+        "label": "独立展開",
+        "count": 0,
+        "percentage": 0
+      },
+      {
+        "label": "万舟・穴",
+        "count": 0,
+        "percentage": 0
+      },
+      {
+        "label": "その他",
+        "count": 0,
+        "percentage": 0
+      }
+    ],
+    "ticketCategorySummary": [
+      {
+        "label": "本線",
+        "attempts": 0,
+        "matched": 0,
+        "hitRate": 0
+      },
+      {
+        "label": "押さえ",
+        "attempts": 0,
+        "matched": 0,
+        "hitRate": 0
+      },
+      {
+        "label": "流し",
+        "attempts": 0,
+        "matched": 0,
+        "hitRate": 0
+      },
+      {
+        "label": "独立展開",
+        "attempts": 0,
+        "matched": 0,
+        "hitRate": 0
+      },
+      {
+        "label": "万舟・穴",
+        "attempts": 0,
+        "matched": 0,
+        "hitRate": 0
+      },
+      {
+        "label": "その他",
+        "attempts": 0,
+        "matched": 0,
+        "hitRate": 0
+      }
+    ],
+    "roleSummary": [
+      {
+        "key": "attack",
+        "label": "攻め・頭",
+        "attempts": 0,
+        "matched": 0,
+        "matchRate": 0,
+        "top3": 0,
+        "top3Rate": 0
+      },
+      {
+        "key": "continuation",
+        "label": "追走・続行",
+        "attempts": 0,
+        "matched": 0,
+        "matchRate": 0,
+        "top3": 0,
+        "top3Rate": 0
+      },
+      {
+        "key": "hold",
+        "label": "残し",
+        "attempts": 0,
+        "matched": 0,
+        "matchRate": 0,
+        "top3": 0,
+        "top3Rate": 0
+      },
+      {
+        "key": "pickup",
+        "label": "拾い",
+        "attempts": 0,
+        "matched": 0,
+        "matchRate": 0,
+        "top3": 0,
+        "top3Rate": 0
+      }
+    ],
+    "rolePerformanceSummary": [],
+    "theoryPerformanceSummary": {
+      "status": "collecting_pre_race_attribution",
+      "rows": [],
+      "omittedCount": 0,
+      "description": "予想時点の理論帰属が保存されたレースから集計します。旧履歴を結果後に推測して補完しません。",
+      "supportCohort": true,
+      "overlappingCohort": true,
+      "notAdditive": true
+    },
+    "markSummary": [
+      {
+        "key": "honmei",
+        "symbol": "◎",
+        "label": "本命",
+        "count": 0,
+        "first": 0,
+        "firstRate": 0,
+        "top3": 0,
+        "top3Rate": 0
+      },
+      {
+        "key": "taikou",
+        "symbol": "○",
+        "label": "対抗",
+        "count": 0,
+        "first": 0,
+        "firstRate": 0,
+        "top3": 0,
+        "top3Rate": 0
+      },
+      {
+        "key": "ana",
+        "symbol": "▲",
+        "label": "穴",
+        "count": 0,
+        "first": 0,
+        "firstRate": 0,
+        "top3": 0,
+        "top3Rate": 0
+      },
+      {
+        "key": "osae",
+        "symbol": "△",
+        "label": "押さえ",
+        "count": 0,
+        "first": 0,
+        "firstRate": 0,
+        "top3": 0,
+        "top3Rate": 0
+      }
+    ],
+    "priorityStageSummary": [
+      {
+        "label": "展開",
+        "count": 0
+      },
+      {
+        "label": "コース",
+        "count": 0
+      },
+      {
+        "label": "ST・スリット",
+        "count": 0
+      },
+      {
+        "label": "展示・足",
+        "count": 0
+      },
+      {
+        "label": "残し・拾い",
+        "count": 0
+      },
+      {
+        "label": "当地・水面",
+        "count": 0
+      },
+      {
+        "label": "技量",
+        "count": 0
+      },
+      {
+        "label": "モーター",
+        "count": 0
+      }
+    ],
+    "scenarioLikelihoodV5Summary": {
+      "comparableCount": 0,
+      "leaderHits": 0,
+      "leaderHitRate": 0,
+      "top2Hits": 0,
+      "top2HitRate": 0,
+      "byAmbiguity": {}
+    },
+    "scenarioLikelihoodV5AbSummary": {
+      "version": "1.0.0",
+      "status": "shadow-only",
+      "overall": {
+        "samples": 0,
+        "changedSamples": 0,
+        "aWins": 0,
+        "bWins": 0,
+        "ties": 0,
+        "aLeaderHitRate": 0,
+        "bLeaderHitRate": 0,
+        "leaderHitImprovement": 0,
+        "aTopTwoHitRate": 0,
+        "bTopTwoHitRate": 0,
+        "degradationRate": 0,
+        "status": "collecting-data",
+        "productionCandidate": false,
+        "usableForPrediction": false,
+        "automaticApplication": false
+      },
+      "byVenue": [],
+      "byActualScenario": [],
+      "safeguards": {
+        "minimumSamples": 100,
+        "minimumChangedSamples": 30,
+        "minimumLeaderHitImprovement": 3,
+        "maximumDegradationRate": 1,
+        "requireTopTwoNonDegradation": true
+      },
+      "usableForPrediction": false,
+      "automaticApplication": false
+    }
+  },
+  "verificationResultSummary": {
+    "all": {
+      "schemaVersion": 3,
+      "predictionCount": 15,
+      "sourcePredictionCount": 15,
+      "quarantinedCount": 0,
+      "settledCount": 1,
+      "practicalHits": 1,
+      "practicalHitRate": 100,
+      "honmeiFirstCount": 1,
+      "honmeiFirstRate": 100,
+      "scenarioComparableCount": 1,
+      "scenarioHits": 1,
+      "scenarioMatchRate": 100,
+      "structuredScenarioComparableCount": 1,
+      "structuredScenarioHits": 1,
+      "structuredScenarioMatchRate": 100,
+      "simulatedStake": 800,
+      "simulatedReturn": 400,
+      "simulatedProfit": -400,
+      "simulatedRecoveryRate": 50,
+      "categorySummary": [
+        {
+          "label": "本線",
+          "count": 1,
+          "percentage": 100
+        },
+        {
+          "label": "押さえ",
+          "count": 0,
+          "percentage": 0
+        },
+        {
+          "label": "流し",
+          "count": 0,
+          "percentage": 0
+        },
+        {
+          "label": "独立展開",
+          "count": 0,
+          "percentage": 0
+        },
+        {
+          "label": "万舟・穴",
+          "count": 0,
+          "percentage": 0
+        },
+        {
+          "label": "その他",
+          "count": 0,
+          "percentage": 0
+        }
+      ],
+      "ticketCategorySummary": [
+        {
+          "label": "本線",
+          "attempts": 1,
+          "matched": 1,
+          "hitRate": 100
+        },
+        {
+          "label": "押さえ",
+          "attempts": 0,
+          "matched": 0,
+          "hitRate": 0
+        },
+        {
+          "label": "流し",
+          "attempts": 1,
+          "matched": 0,
+          "hitRate": 0
+        },
+        {
+          "label": "独立展開",
+          "attempts": 1,
+          "matched": 0,
+          "hitRate": 0
+        },
+        {
+          "label": "万舟・穴",
+          "attempts": 0,
+          "matched": 0,
+          "hitRate": 0
+        },
+        {
+          "label": "その他",
+          "attempts": 1,
+          "matched": 0,
+          "hitRate": 0
+        }
+      ],
+      "roleSummary": [
+        {
+          "key": "attack",
+          "label": "攻め・頭",
+          "attempts": 1,
+          "matched": 1,
+          "matchRate": 100,
+          "top3": 1,
+          "top3Rate": 100
+        },
+        {
+          "key": "continuation",
+          "label": "追走・続行",
+          "attempts": 1,
+          "matched": 1,
+          "matchRate": 100,
+          "top3": 1,
+          "top3Rate": 100
+        },
+        {
+          "key": "hold",
+          "label": "残し",
+          "attempts": 3,
+          "matched": 1,
+          "matchRate": 33.3,
+          "top3": 2,
+          "top3Rate": 66.7
+        },
+        {
+          "key": "pickup",
+          "label": "拾い",
+          "attempts": 4,
+          "matched": 1,
+          "matchRate": 25,
+          "top3": 2,
+          "top3Rate": 50
+        }
+      ],
+      "rolePerformanceSummary": [
+        {
+          "key": "attack",
+          "label": "攻め・頭",
+          "raceCount": 1,
+          "ticketCount": 8,
+          "hitTickets": 1,
+          "stake": 800,
+          "return": 400,
+          "profit": -400,
+          "recoveryRate": 50,
+          "supportCohort": true,
+          "overlappingCohort": true,
+          "notAdditive": true,
+          "supportIdentity": {
+            "roleSchemaVersion": 1,
+            "theorySchemaVersion": 1,
+            "theorySetFingerprint": "structured-ticket-support-v1:flow+holdPickup",
+            "generation": {
+              "logicFingerprint": "evaluated-scenarios-v1",
+              "confidenceDefinitionVersion": "internal-score-v1",
+              "ticketPolicyVersion": "practical-5-7-10-grounded-flow2-candidate90-strongescape-prioritygate-v5-coursefailclosed1|escape-role-partner-v1.3"
+            },
+            "evaluator": "shadow-selection-v2",
+            "evaluatorVersion": "shadow-selection-v2.0.1-boat-identity",
+            "selectorCohortKey": "43bcca47a674719fc464:108b3f77d07bb16d434c:shadow-selection-v2.0.1-boat-identity:56aff9d6:prediction-v1.0.2-course-fail-closed:ai-core-v4.8.8-adjacent-start-rank",
+            "logicFingerprint": "43bcca47a674719fc464",
+            "theoryInputVersion": "theory-input-v1.0.2-st-history-fallback"
+          },
+          "supportIdentityKey": "[1,1,\"structured-ticket-support-v1:flow+holdPickup\",\"evaluated-scenarios-v1\",\"internal-score-v1\",\"practical-5-7-10-grounded-flow2-candidate90-strongescape-prioritygate-v5-coursefailclosed1|escape-role-partner-v1.3\",\"shadow-selection-v2\",\"shadow-selection-v2.0.1-boat-identity\",\"43bcca47a674719fc464:108b3f77d07bb16d434c:shadow-selection-v2.0.1-boat-identity:56aff9d6:prediction-v1.0.2-course-fail-closed:ai-core-v4.8.8-adjacent-start-rank\",\"43bcca47a674719fc464\",\"theory-input-v1.0.2-st-history-fallback\"]",
+          "roleSchemaVersion": 1
+        },
+        {
+          "key": "hold",
+          "label": "残し",
+          "raceCount": 1,
+          "ticketCount": 8,
+          "hitTickets": 1,
+          "stake": 800,
+          "return": 400,
+          "profit": -400,
+          "recoveryRate": 50,
+          "supportCohort": true,
+          "overlappingCohort": true,
+          "notAdditive": true,
+          "supportIdentity": {
+            "roleSchemaVersion": 1,
+            "theorySchemaVersion": 1,
+            "theorySetFingerprint": "structured-ticket-support-v1:flow+holdPickup",
+            "generation": {
+              "logicFingerprint": "evaluated-scenarios-v1",
+              "confidenceDefinitionVersion": "internal-score-v1",
+              "ticketPolicyVersion": "practical-5-7-10-grounded-flow2-candidate90-strongescape-prioritygate-v5-coursefailclosed1|escape-role-partner-v1.3"
+            },
+            "evaluator": "shadow-selection-v2",
+            "evaluatorVersion": "shadow-selection-v2.0.1-boat-identity",
+            "selectorCohortKey": "43bcca47a674719fc464:108b3f77d07bb16d434c:shadow-selection-v2.0.1-boat-identity:56aff9d6:prediction-v1.0.2-course-fail-closed:ai-core-v4.8.8-adjacent-start-rank",
+            "logicFingerprint": "43bcca47a674719fc464",
+            "theoryInputVersion": "theory-input-v1.0.2-st-history-fallback"
+          },
+          "supportIdentityKey": "[1,1,\"structured-ticket-support-v1:flow+holdPickup\",\"evaluated-scenarios-v1\",\"internal-score-v1\",\"practical-5-7-10-grounded-flow2-candidate90-strongescape-prioritygate-v5-coursefailclosed1|escape-role-partner-v1.3\",\"shadow-selection-v2\",\"shadow-selection-v2.0.1-boat-identity\",\"43bcca47a674719fc464:108b3f77d07bb16d434c:shadow-selection-v2.0.1-boat-identity:56aff9d6:prediction-v1.0.2-course-fail-closed:ai-core-v4.8.8-adjacent-start-rank\",\"43bcca47a674719fc464\",\"theory-input-v1.0.2-st-history-fallback\"]",
+          "roleSchemaVersion": 1
+        },
+        {
+          "key": "continuation",
+          "label": "追走・続行",
+          "raceCount": 1,
+          "ticketCount": 3,
+          "hitTickets": 1,
+          "stake": 300,
+          "return": 400,
+          "profit": 100,
+          "recoveryRate": 133.3,
+          "supportCohort": true,
+          "overlappingCohort": true,
+          "notAdditive": true,
+          "supportIdentity": {
+            "roleSchemaVersion": 1,
+            "theorySchemaVersion": 1,
+            "theorySetFingerprint": "structured-ticket-support-v1:flow+holdPickup",
+            "generation": {
+              "logicFingerprint": "evaluated-scenarios-v1",
+              "confidenceDefinitionVersion": "internal-score-v1",
+              "ticketPolicyVersion": "practical-5-7-10-grounded-flow2-candidate90-strongescape-prioritygate-v5-coursefailclosed1|escape-role-partner-v1.3"
+            },
+            "evaluator": "shadow-selection-v2",
+            "evaluatorVersion": "shadow-selection-v2.0.1-boat-identity",
+            "selectorCohortKey": "43bcca47a674719fc464:108b3f77d07bb16d434c:shadow-selection-v2.0.1-boat-identity:56aff9d6:prediction-v1.0.2-course-fail-closed:ai-core-v4.8.8-adjacent-start-rank",
+            "logicFingerprint": "43bcca47a674719fc464",
+            "theoryInputVersion": "theory-input-v1.0.2-st-history-fallback"
+          },
+          "supportIdentityKey": "[1,1,\"structured-ticket-support-v1:flow+holdPickup\",\"evaluated-scenarios-v1\",\"internal-score-v1\",\"practical-5-7-10-grounded-flow2-candidate90-strongescape-prioritygate-v5-coursefailclosed1|escape-role-partner-v1.3\",\"shadow-selection-v2\",\"shadow-selection-v2.0.1-boat-identity\",\"43bcca47a674719fc464:108b3f77d07bb16d434c:shadow-selection-v2.0.1-boat-identity:56aff9d6:prediction-v1.0.2-course-fail-closed:ai-core-v4.8.8-adjacent-start-rank\",\"43bcca47a674719fc464\",\"theory-input-v1.0.2-st-history-fallback\"]",
+          "roleSchemaVersion": 1
+        },
+        {
+          "key": "pickup",
+          "label": "拾い",
+          "raceCount": 1,
+          "ticketCount": 8,
+          "hitTickets": 1,
+          "stake": 800,
+          "return": 400,
+          "profit": -400,
+          "recoveryRate": 50,
+          "supportCohort": true,
+          "overlappingCohort": true,
+          "notAdditive": true,
+          "supportIdentity": {
+            "roleSchemaVersion": 1,
+            "theorySchemaVersion": 1,
+            "theorySetFingerprint": "structured-ticket-support-v1:flow+holdPickup",
+            "generation": {
+              "logicFingerprint": "evaluated-scenarios-v1",
+              "confidenceDefinitionVersion": "internal-score-v1",
+              "ticketPolicyVersion": "practical-5-7-10-grounded-flow2-candidate90-strongescape-prioritygate-v5-coursefailclosed1|escape-role-partner-v1.3"
+            },
+            "evaluator": "shadow-selection-v2",
+            "evaluatorVersion": "shadow-selection-v2.0.1-boat-identity",
+            "selectorCohortKey": "43bcca47a674719fc464:108b3f77d07bb16d434c:shadow-selection-v2.0.1-boat-identity:56aff9d6:prediction-v1.0.2-course-fail-closed:ai-core-v4.8.8-adjacent-start-rank",
+            "logicFingerprint": "43bcca47a674719fc464",
+            "theoryInputVersion": "theory-input-v1.0.2-st-history-fallback"
+          },
+          "supportIdentityKey": "[1,1,\"structured-ticket-support-v1:flow+holdPickup\",\"evaluated-scenarios-v1\",\"internal-score-v1\",\"practical-5-7-10-grounded-flow2-candidate90-strongescape-prioritygate-v5-coursefailclosed1|escape-role-partner-v1.3\",\"shadow-selection-v2\",\"shadow-selection-v2.0.1-boat-identity\",\"43bcca47a674719fc464:108b3f77d07bb16d434c:shadow-selection-v2.0.1-boat-identity:56aff9d6:prediction-v1.0.2-course-fail-closed:ai-core-v4.8.8-adjacent-start-rank\",\"43bcca47a674719fc464\",\"theory-input-v1.0.2-st-history-fallback\"]",
+          "roleSchemaVersion": 1
+        }
+      ],
+      "theoryPerformanceSummary": {
+        "status": "available",
+        "rows": [
+          {
+            "key": "flow",
+            "label": "展開（evaluated-scenarios-v1）",
+            "raceCount": 1,
+            "ticketCount": 8,
+            "hitTickets": 1,
+            "stake": 800,
+            "return": 400,
+            "profit": -400,
+            "recoveryRate": 50,
+            "supportCohort": true,
+            "overlappingCohort": true,
+            "notAdditive": true,
+            "theoryKey": "flow",
+            "version": "evaluated-scenarios-v1",
+            "theoryVersion": "evaluated-scenarios-v1",
+            "source": "structured-purchase-branch",
+            "formal": true,
+            "supportIdentity": {
+              "roleSchemaVersion": 1,
+              "theorySchemaVersion": 1,
+              "theorySetFingerprint": "structured-ticket-support-v1:flow+holdPickup",
+              "generation": {
+                "logicFingerprint": "evaluated-scenarios-v1",
+                "confidenceDefinitionVersion": "internal-score-v1",
+                "ticketPolicyVersion": "practical-5-7-10-grounded-flow2-candidate90-strongescape-prioritygate-v5-coursefailclosed1|escape-role-partner-v1.3"
+              },
+              "evaluator": "shadow-selection-v2",
+              "evaluatorVersion": "shadow-selection-v2.0.1-boat-identity",
+              "selectorCohortKey": "43bcca47a674719fc464:108b3f77d07bb16d434c:shadow-selection-v2.0.1-boat-identity:56aff9d6:prediction-v1.0.2-course-fail-closed:ai-core-v4.8.8-adjacent-start-rank",
+              "logicFingerprint": "43bcca47a674719fc464",
+              "theoryInputVersion": "theory-input-v1.0.2-st-history-fallback"
+            },
+            "supportIdentityKey": "[1,1,\"structured-ticket-support-v1:flow+holdPickup\",\"evaluated-scenarios-v1\",\"internal-score-v1\",\"practical-5-7-10-grounded-flow2-candidate90-strongescape-prioritygate-v5-coursefailclosed1|escape-role-partner-v1.3\",\"shadow-selection-v2\",\"shadow-selection-v2.0.1-boat-identity\",\"43bcca47a674719fc464:108b3f77d07bb16d434c:shadow-selection-v2.0.1-boat-identity:56aff9d6:prediction-v1.0.2-course-fail-closed:ai-core-v4.8.8-adjacent-start-rank\",\"43bcca47a674719fc464\",\"theory-input-v1.0.2-st-history-fallback\"]",
+            "theorySchemaVersion": 1,
+            "theorySetFingerprint": "structured-ticket-support-v1:flow+holdPickup"
+          },
+          {
+            "key": "holdPickup",
+            "label": "残し・拾い（structured-role-evidence-v1）",
+            "raceCount": 1,
+            "ticketCount": 8,
+            "hitTickets": 1,
+            "stake": 800,
+            "return": 400,
+            "profit": -400,
+            "recoveryRate": 50,
+            "supportCohort": true,
+            "overlappingCohort": true,
+            "notAdditive": true,
+            "theoryKey": "holdPickup",
+            "version": "structured-role-evidence-v1",
+            "theoryVersion": "structured-role-evidence-v1",
+            "source": "structured-role-claim",
+            "formal": true,
+            "supportIdentity": {
+              "roleSchemaVersion": 1,
+              "theorySchemaVersion": 1,
+              "theorySetFingerprint": "structured-ticket-support-v1:flow+holdPickup",
+              "generation": {
+                "logicFingerprint": "evaluated-scenarios-v1",
+                "confidenceDefinitionVersion": "internal-score-v1",
+                "ticketPolicyVersion": "practical-5-7-10-grounded-flow2-candidate90-strongescape-prioritygate-v5-coursefailclosed1|escape-role-partner-v1.3"
+              },
+              "evaluator": "shadow-selection-v2",
+              "evaluatorVersion": "shadow-selection-v2.0.1-boat-identity",
+              "selectorCohortKey": "43bcca47a674719fc464:108b3f77d07bb16d434c:shadow-selection-v2.0.1-boat-identity:56aff9d6:prediction-v1.0.2-course-fail-closed:ai-core-v4.8.8-adjacent-start-rank",
+              "logicFingerprint": "43bcca47a674719fc464",
+              "theoryInputVersion": "theory-input-v1.0.2-st-history-fallback"
+            },
+            "supportIdentityKey": "[1,1,\"structured-ticket-support-v1:flow+holdPickup\",\"evaluated-scenarios-v1\",\"internal-score-v1\",\"practical-5-7-10-grounded-flow2-candidate90-strongescape-prioritygate-v5-coursefailclosed1|escape-role-partner-v1.3\",\"shadow-selection-v2\",\"shadow-selection-v2.0.1-boat-identity\",\"43bcca47a674719fc464:108b3f77d07bb16d434c:shadow-selection-v2.0.1-boat-identity:56aff9d6:prediction-v1.0.2-course-fail-closed:ai-core-v4.8.8-adjacent-start-rank\",\"43bcca47a674719fc464\",\"theory-input-v1.0.2-st-history-fallback\"]",
+            "theorySchemaVersion": 1,
+            "theorySetFingerprint": "structured-ticket-support-v1:flow+holdPickup"
+          }
+        ],
+        "omittedCount": 0,
+        "description": "各理論が予想時点で支持した買い目群の実績。行同士は重複し、全体収支へ合算しません。",
+        "supportCohort": true,
+        "overlappingCohort": true,
+        "notAdditive": true
+      },
+      "markSummary": [
+        {
+          "key": "honmei",
+          "symbol": "◎",
+          "label": "本命",
+          "count": 1,
+          "first": 1,
+          "firstRate": 100,
+          "top3": 1,
+          "top3Rate": 100
+        },
+        {
+          "key": "taikou",
+          "symbol": "○",
+          "label": "対抗",
+          "count": 1,
+          "first": 0,
+          "firstRate": 0,
+          "top3": 1,
+          "top3Rate": 100
+        },
+        {
+          "key": "ana",
+          "symbol": "▲",
+          "label": "穴",
+          "count": 1,
+          "first": 0,
+          "firstRate": 0,
+          "top3": 1,
+          "top3Rate": 100
+        },
+        {
+          "key": "osae",
+          "symbol": "△",
+          "label": "押さえ",
+          "count": 1,
+          "first": 0,
+          "firstRate": 0,
+          "top3": 0,
+          "top3Rate": 0
+        }
+      ],
+      "priorityStageSummary": [
+        {
+          "label": "展開",
+          "count": 0
+        },
+        {
+          "label": "コース",
+          "count": 0
+        },
+        {
+          "label": "ST・スリット",
+          "count": 0
+        },
+        {
+          "label": "展示・足",
+          "count": 0
+        },
+        {
+          "label": "残し・拾い",
+          "count": 0
+        },
+        {
+          "label": "当地・水面",
+          "count": 0
+        },
+        {
+          "label": "技量",
+          "count": 0
+        },
+        {
+          "label": "モーター",
+          "count": 0
+        }
+      ],
+      "scenarioLikelihoodV5Summary": {
+        "comparableCount": 1,
+        "leaderHits": 1,
+        "leaderHitRate": 100,
+        "top2Hits": 1,
+        "top2HitRate": 100,
+        "byAmbiguity": {
+          "clear": {
+            "count": 1,
+            "leaderHits": 1,
+            "top2Hits": 1,
+            "leaderHitRate": 100,
+            "top2HitRate": 100
+          }
+        }
+      },
+      "scenarioLikelihoodV5AbSummary": {
+        "version": "1.0.0",
+        "status": "shadow-only",
+        "overall": {
+          "samples": 1,
+          "changedSamples": 1,
+          "aWins": 0,
+          "bWins": 1,
+          "ties": 0,
+          "aLeaderHitRate": 100,
+          "bLeaderHitRate": 100,
+          "leaderHitImprovement": 0,
+          "aTopTwoHitRate": 100,
+          "bTopTwoHitRate": 100,
+          "degradationRate": 0,
+          "status": "collecting-data",
+          "productionCandidate": false,
+          "usableForPrediction": false,
+          "automaticApplication": false
+        },
+        "byVenue": [
+          {
+            "key": "23",
+            "samples": 1,
+            "changedSamples": 1,
+            "aWins": 0,
+            "bWins": 1,
+            "ties": 0,
+            "aLeaderHitRate": 100,
+            "bLeaderHitRate": 100,
+            "leaderHitImprovement": 0,
+            "aTopTwoHitRate": 100,
+            "bTopTwoHitRate": 100,
+            "degradationRate": 0,
+            "status": "collecting-data",
+            "productionCandidate": false,
+            "usableForPrediction": false,
+            "automaticApplication": false
+          }
+        ],
+        "byActualScenario": [
+          {
+            "key": "1逃げ",
+            "samples": 1,
+            "changedSamples": 1,
+            "aWins": 0,
+            "bWins": 1,
+            "ties": 0,
+            "aLeaderHitRate": 100,
+            "bLeaderHitRate": 100,
+            "leaderHitImprovement": 0,
+            "aTopTwoHitRate": 100,
+            "bTopTwoHitRate": 100,
+            "degradationRate": 0,
+            "status": "collecting-data",
+            "productionCandidate": false,
+            "usableForPrediction": false,
+            "automaticApplication": false
+          }
+        ],
+        "safeguards": {
+          "minimumSamples": 100,
+          "minimumChangedSamples": 30,
+          "minimumLeaderHitImprovement": 3,
+          "maximumDegradationRate": 1,
+          "requireTopTwoNonDegradation": true
+        },
+        "usableForPrediction": false,
+        "automaticApplication": false
+      }
+    },
+    "activeGenerationKey": "[\"evaluated-scenarios-v1\",\"internal-score-v1\",\"practical-5-7-10-grounded-flow2-candidate90-strongescape-prioritygate-v5-coursefailclosed1|escape-role-partner-v1.3\",\"1\",\"1\",\"structured-ticket-support-v1:flow+holdPickup\",\"shadow-selection-v2\",\"shadow-selection-v2.0.1-boat-identity\",\"43bcca47a674719fc464:108b3f77d07bb16d434c:shadow-selection-v2.0.1-boat-identity:56aff9d6:prediction-v1.0.2-course-fail-closed:ai-core-v4.8.8-adjacent-start-rank\",\"43bcca47a674719fc464\",\"theory-input-v1.0.2-st-history-fallback\",\"60\"]",
+    "score70Plus": {
+      "schemaVersion": 3,
+      "predictionCount": 0,
+      "sourcePredictionCount": 0,
+      "quarantinedCount": 0,
+      "settledCount": 0,
+      "practicalHits": 0,
+      "practicalHitRate": 0,
+      "honmeiFirstCount": 0,
+      "honmeiFirstRate": 0,
+      "scenarioComparableCount": 0,
+      "scenarioHits": 0,
+      "scenarioMatchRate": 0,
+      "structuredScenarioComparableCount": 0,
+      "structuredScenarioHits": 0,
+      "structuredScenarioMatchRate": 0,
+      "simulatedStake": 0,
+      "simulatedReturn": 0,
+      "simulatedProfit": 0,
+      "simulatedRecoveryRate": 0,
+      "categorySummary": [
+        {
+          "label": "本線",
+          "count": 0,
+          "percentage": 0
+        },
+        {
+          "label": "押さえ",
+          "count": 0,
+          "percentage": 0
+        },
+        {
+          "label": "流し",
+          "count": 0,
+          "percentage": 0
+        },
+        {
+          "label": "独立展開",
+          "count": 0,
+          "percentage": 0
+        },
+        {
+          "label": "万舟・穴",
+          "count": 0,
+          "percentage": 0
+        },
+        {
+          "label": "その他",
+          "count": 0,
+          "percentage": 0
+        }
+      ],
+      "ticketCategorySummary": [
+        {
+          "label": "本線",
+          "attempts": 0,
+          "matched": 0,
+          "hitRate": 0
+        },
+        {
+          "label": "押さえ",
+          "attempts": 0,
+          "matched": 0,
+          "hitRate": 0
+        },
+        {
+          "label": "流し",
+          "attempts": 0,
+          "matched": 0,
+          "hitRate": 0
+        },
+        {
+          "label": "独立展開",
+          "attempts": 0,
+          "matched": 0,
+          "hitRate": 0
+        },
+        {
+          "label": "万舟・穴",
+          "attempts": 0,
+          "matched": 0,
+          "hitRate": 0
+        },
+        {
+          "label": "その他",
+          "attempts": 0,
+          "matched": 0,
+          "hitRate": 0
+        }
+      ],
+      "roleSummary": [
+        {
+          "key": "attack",
+          "label": "攻め・頭",
+          "attempts": 0,
+          "matched": 0,
+          "matchRate": 0,
+          "top3": 0,
+          "top3Rate": 0
+        },
+        {
+          "key": "continuation",
+          "label": "追走・続行",
+          "attempts": 0,
+          "matched": 0,
+          "matchRate": 0,
+          "top3": 0,
+          "top3Rate": 0
+        },
+        {
+          "key": "hold",
+          "label": "残し",
+          "attempts": 0,
+          "matched": 0,
+          "matchRate": 0,
+          "top3": 0,
+          "top3Rate": 0
+        },
+        {
+          "key": "pickup",
+          "label": "拾い",
+          "attempts": 0,
+          "matched": 0,
+          "matchRate": 0,
+          "top3": 0,
+          "top3Rate": 0
+        }
+      ],
+      "rolePerformanceSummary": [],
+      "theoryPerformanceSummary": {
+        "status": "collecting_pre_race_attribution",
+        "rows": [],
+        "omittedCount": 0,
+        "description": "予想時点の理論帰属が保存されたレースから集計します。旧履歴を結果後に推測して補完しません。",
+        "supportCohort": true,
+        "overlappingCohort": true,
+        "notAdditive": true
+      },
+      "markSummary": [
+        {
+          "key": "honmei",
+          "symbol": "◎",
+          "label": "本命",
+          "count": 0,
+          "first": 0,
+          "firstRate": 0,
+          "top3": 0,
+          "top3Rate": 0
+        },
+        {
+          "key": "taikou",
+          "symbol": "○",
+          "label": "対抗",
+          "count": 0,
+          "first": 0,
+          "firstRate": 0,
+          "top3": 0,
+          "top3Rate": 0
+        },
+        {
+          "key": "ana",
+          "symbol": "▲",
+          "label": "穴",
+          "count": 0,
+          "first": 0,
+          "firstRate": 0,
+          "top3": 0,
+          "top3Rate": 0
+        },
+        {
+          "key": "osae",
+          "symbol": "△",
+          "label": "押さえ",
+          "count": 0,
+          "first": 0,
+          "firstRate": 0,
+          "top3": 0,
+          "top3Rate": 0
+        }
+      ],
+      "priorityStageSummary": [
+        {
+          "label": "展開",
+          "count": 0
+        },
+        {
+          "label": "コース",
+          "count": 0
+        },
+        {
+          "label": "ST・スリット",
+          "count": 0
+        },
+        {
+          "label": "展示・足",
+          "count": 0
+        },
+        {
+          "label": "残し・拾い",
+          "count": 0
+        },
+        {
+          "label": "当地・水面",
+          "count": 0
+        },
+        {
+          "label": "技量",
+          "count": 0
+        },
+        {
+          "label": "モーター",
+          "count": 0
+        }
+      ],
+      "scenarioLikelihoodV5Summary": {
+        "comparableCount": 0,
+        "leaderHits": 0,
+        "leaderHitRate": 0,
+        "top2Hits": 0,
+        "top2HitRate": 0,
+        "byAmbiguity": {}
+      },
+      "scenarioLikelihoodV5AbSummary": {
+        "version": "1.0.0",
+        "status": "shadow-only",
+        "overall": {
+          "samples": 0,
+          "changedSamples": 0,
+          "aWins": 0,
+          "bWins": 0,
+          "ties": 0,
+          "aLeaderHitRate": 0,
+          "bLeaderHitRate": 0,
+          "leaderHitImprovement": 0,
+          "aTopTwoHitRate": 0,
+          "bTopTwoHitRate": 0,
+          "degradationRate": 0,
+          "status": "collecting-data",
+          "productionCandidate": false,
+          "usableForPrediction": false,
+          "automaticApplication": false
+        },
+        "byVenue": [],
+        "byActualScenario": [],
+        "safeguards": {
+          "minimumSamples": 100,
+          "minimumChangedSamples": 30,
+          "minimumLeaderHitImprovement": 3,
+          "maximumDegradationRate": 1,
+          "requireTopTwoNonDegradation": true
+        },
+        "usableForPrediction": false,
+        "automaticApplication": false
+      }
+    },
+    "score60To69": {
+      "schemaVersion": 3,
+      "predictionCount": 0,
+      "sourcePredictionCount": 0,
+      "quarantinedCount": 0,
+      "settledCount": 0,
+      "practicalHits": 0,
+      "practicalHitRate": 0,
+      "honmeiFirstCount": 0,
+      "honmeiFirstRate": 0,
+      "scenarioComparableCount": 0,
+      "scenarioHits": 0,
+      "scenarioMatchRate": 0,
+      "structuredScenarioComparableCount": 0,
+      "structuredScenarioHits": 0,
+      "structuredScenarioMatchRate": 0,
+      "simulatedStake": 0,
+      "simulatedReturn": 0,
+      "simulatedProfit": 0,
+      "simulatedRecoveryRate": 0,
+      "categorySummary": [
+        {
+          "label": "本線",
+          "count": 0,
+          "percentage": 0
+        },
+        {
+          "label": "押さえ",
+          "count": 0,
+          "percentage": 0
+        },
+        {
+          "label": "流し",
+          "count": 0,
+          "percentage": 0
+        },
+        {
+          "label": "独立展開",
+          "count": 0,
+          "percentage": 0
+        },
+        {
+          "label": "万舟・穴",
+          "count": 0,
+          "percentage": 0
+        },
+        {
+          "label": "その他",
+          "count": 0,
+          "percentage": 0
+        }
+      ],
+      "ticketCategorySummary": [
+        {
+          "label": "本線",
+          "attempts": 0,
+          "matched": 0,
+          "hitRate": 0
+        },
+        {
+          "label": "押さえ",
+          "attempts": 0,
+          "matched": 0,
+          "hitRate": 0
+        },
+        {
+          "label": "流し",
+          "attempts": 0,
+          "matched": 0,
+          "hitRate": 0
+        },
+        {
+          "label": "独立展開",
+          "attempts": 0,
+          "matched": 0,
+          "hitRate": 0
+        },
+        {
+          "label": "万舟・穴",
+          "attempts": 0,
+          "matched": 0,
+          "hitRate": 0
+        },
+        {
+          "label": "その他",
+          "attempts": 0,
+          "matched": 0,
+          "hitRate": 0
+        }
+      ],
+      "roleSummary": [
+        {
+          "key": "attack",
+          "label": "攻め・頭",
+          "attempts": 0,
+          "matched": 0,
+          "matchRate": 0,
+          "top3": 0,
+          "top3Rate": 0
+        },
+        {
+          "key": "continuation",
+          "label": "追走・続行",
+          "attempts": 0,
+          "matched": 0,
+          "matchRate": 0,
+          "top3": 0,
+          "top3Rate": 0
+        },
+        {
+          "key": "hold",
+          "label": "残し",
+          "attempts": 0,
+          "matched": 0,
+          "matchRate": 0,
+          "top3": 0,
+          "top3Rate": 0
+        },
+        {
+          "key": "pickup",
+          "label": "拾い",
+          "attempts": 0,
+          "matched": 0,
+          "matchRate": 0,
+          "top3": 0,
+          "top3Rate": 0
+        }
+      ],
+      "rolePerformanceSummary": [],
+      "theoryPerformanceSummary": {
+        "status": "collecting_pre_race_attribution",
+        "rows": [],
+        "omittedCount": 0,
+        "description": "予想時点の理論帰属が保存されたレースから集計します。旧履歴を結果後に推測して補完しません。",
+        "supportCohort": true,
+        "overlappingCohort": true,
+        "notAdditive": true
+      },
+      "markSummary": [
+        {
+          "key": "honmei",
+          "symbol": "◎",
+          "label": "本命",
+          "count": 0,
+          "first": 0,
+          "firstRate": 0,
+          "top3": 0,
+          "top3Rate": 0
+        },
+        {
+          "key": "taikou",
+          "symbol": "○",
+          "label": "対抗",
+          "count": 0,
+          "first": 0,
+          "firstRate": 0,
+          "top3": 0,
+          "top3Rate": 0
+        },
+        {
+          "key": "ana",
+          "symbol": "▲",
+          "label": "穴",
+          "count": 0,
+          "first": 0,
+          "firstRate": 0,
+          "top3": 0,
+          "top3Rate": 0
+        },
+        {
+          "key": "osae",
+          "symbol": "△",
+          "label": "押さえ",
+          "count": 0,
+          "first": 0,
+          "firstRate": 0,
+          "top3": 0,
+          "top3Rate": 0
+        }
+      ],
+      "priorityStageSummary": [
+        {
+          "label": "展開",
+          "count": 0
+        },
+        {
+          "label": "コース",
+          "count": 0
+        },
+        {
+          "label": "ST・スリット",
+          "count": 0
+        },
+        {
+          "label": "展示・足",
+          "count": 0
+        },
+        {
+          "label": "残し・拾い",
+          "count": 0
+        },
+        {
+          "label": "当地・水面",
+          "count": 0
+        },
+        {
+          "label": "技量",
+          "count": 0
+        },
+        {
+          "label": "モーター",
+          "count": 0
+        }
+      ],
+      "scenarioLikelihoodV5Summary": {
+        "comparableCount": 0,
+        "leaderHits": 0,
+        "leaderHitRate": 0,
+        "top2Hits": 0,
+        "top2HitRate": 0,
+        "byAmbiguity": {}
+      },
+      "scenarioLikelihoodV5AbSummary": {
+        "version": "1.0.0",
+        "status": "shadow-only",
+        "overall": {
+          "samples": 0,
+          "changedSamples": 0,
+          "aWins": 0,
+          "bWins": 0,
+          "ties": 0,
+          "aLeaderHitRate": 0,
+          "bLeaderHitRate": 0,
+          "leaderHitImprovement": 0,
+          "aTopTwoHitRate": 0,
+          "bTopTwoHitRate": 0,
+          "degradationRate": 0,
+          "status": "collecting-data",
+          "productionCandidate": false,
+          "usableForPrediction": false,
+          "automaticApplication": false
+        },
+        "byVenue": [],
+        "byActualScenario": [],
+        "safeguards": {
+          "minimumSamples": 100,
+          "minimumChangedSamples": 30,
+          "minimumLeaderHitImprovement": 3,
+          "maximumDegradationRate": 1,
+          "requireTopTwoNonDegradation": true
+        },
+        "usableForPrediction": false,
+        "automaticApplication": false
+      }
+    },
+    "readyBelow60": {
+      "schemaVersion": 3,
+      "predictionCount": 0,
+      "sourcePredictionCount": 0,
+      "quarantinedCount": 0,
+      "settledCount": 0,
+      "practicalHits": 0,
+      "practicalHitRate": 0,
+      "honmeiFirstCount": 0,
+      "honmeiFirstRate": 0,
+      "scenarioComparableCount": 0,
+      "scenarioHits": 0,
+      "scenarioMatchRate": 0,
+      "structuredScenarioComparableCount": 0,
+      "structuredScenarioHits": 0,
+      "structuredScenarioMatchRate": 0,
+      "simulatedStake": 0,
+      "simulatedReturn": 0,
+      "simulatedProfit": 0,
+      "simulatedRecoveryRate": 0,
+      "categorySummary": [
+        {
+          "label": "本線",
+          "count": 0,
+          "percentage": 0
+        },
+        {
+          "label": "押さえ",
+          "count": 0,
+          "percentage": 0
+        },
+        {
+          "label": "流し",
+          "count": 0,
+          "percentage": 0
+        },
+        {
+          "label": "独立展開",
+          "count": 0,
+          "percentage": 0
+        },
+        {
+          "label": "万舟・穴",
+          "count": 0,
+          "percentage": 0
+        },
+        {
+          "label": "その他",
+          "count": 0,
+          "percentage": 0
+        }
+      ],
+      "ticketCategorySummary": [
+        {
+          "label": "本線",
+          "attempts": 0,
+          "matched": 0,
+          "hitRate": 0
+        },
+        {
+          "label": "押さえ",
+          "attempts": 0,
+          "matched": 0,
+          "hitRate": 0
+        },
+        {
+          "label": "流し",
+          "attempts": 0,
+          "matched": 0,
+          "hitRate": 0
+        },
+        {
+          "label": "独立展開",
+          "attempts": 0,
+          "matched": 0,
+          "hitRate": 0
+        },
+        {
+          "label": "万舟・穴",
+          "attempts": 0,
+          "matched": 0,
+          "hitRate": 0
+        },
+        {
+          "label": "その他",
+          "attempts": 0,
+          "matched": 0,
+          "hitRate": 0
+        }
+      ],
+      "roleSummary": [
+        {
+          "key": "attack",
+          "label": "攻め・頭",
+          "attempts": 0,
+          "matched": 0,
+          "matchRate": 0,
+          "top3": 0,
+          "top3Rate": 0
+        },
+        {
+          "key": "continuation",
+          "label": "追走・続行",
+          "attempts": 0,
+          "matched": 0,
+          "matchRate": 0,
+          "top3": 0,
+          "top3Rate": 0
+        },
+        {
+          "key": "hold",
+          "label": "残し",
+          "attempts": 0,
+          "matched": 0,
+          "matchRate": 0,
+          "top3": 0,
+          "top3Rate": 0
+        },
+        {
+          "key": "pickup",
+          "label": "拾い",
+          "attempts": 0,
+          "matched": 0,
+          "matchRate": 0,
+          "top3": 0,
+          "top3Rate": 0
+        }
+      ],
+      "rolePerformanceSummary": [],
+      "theoryPerformanceSummary": {
+        "status": "collecting_pre_race_attribution",
+        "rows": [],
+        "omittedCount": 0,
+        "description": "予想時点の理論帰属が保存されたレースから集計します。旧履歴を結果後に推測して補完しません。",
+        "supportCohort": true,
+        "overlappingCohort": true,
+        "notAdditive": true
+      },
+      "markSummary": [
+        {
+          "key": "honmei",
+          "symbol": "◎",
+          "label": "本命",
+          "count": 0,
+          "first": 0,
+          "firstRate": 0,
+          "top3": 0,
+          "top3Rate": 0
+        },
+        {
+          "key": "taikou",
+          "symbol": "○",
+          "label": "対抗",
+          "count": 0,
+          "first": 0,
+          "firstRate": 0,
+          "top3": 0,
+          "top3Rate": 0
+        },
+        {
+          "key": "ana",
+          "symbol": "▲",
+          "label": "穴",
+          "count": 0,
+          "first": 0,
+          "firstRate": 0,
+          "top3": 0,
+          "top3Rate": 0
+        },
+        {
+          "key": "osae",
+          "symbol": "△",
+          "label": "押さえ",
+          "count": 0,
+          "first": 0,
+          "firstRate": 0,
+          "top3": 0,
+          "top3Rate": 0
+        }
+      ],
+      "priorityStageSummary": [
+        {
+          "label": "展開",
+          "count": 0
+        },
+        {
+          "label": "コース",
+          "count": 0
+        },
+        {
+          "label": "ST・スリット",
+          "count": 0
+        },
+        {
+          "label": "展示・足",
+          "count": 0
+        },
+        {
+          "label": "残し・拾い",
+          "count": 0
+        },
+        {
+          "label": "当地・水面",
+          "count": 0
+        },
+        {
+          "label": "技量",
+          "count": 0
+        },
+        {
+          "label": "モーター",
+          "count": 0
+        }
+      ],
+      "scenarioLikelihoodV5Summary": {
+        "comparableCount": 0,
+        "leaderHits": 0,
+        "leaderHitRate": 0,
+        "top2Hits": 0,
+        "top2HitRate": 0,
+        "byAmbiguity": {}
+      },
+      "scenarioLikelihoodV5AbSummary": {
+        "version": "1.0.0",
+        "status": "shadow-only",
+        "overall": {
+          "samples": 0,
+          "changedSamples": 0,
+          "aWins": 0,
+          "bWins": 0,
+          "ties": 0,
+          "aLeaderHitRate": 0,
+          "bLeaderHitRate": 0,
+          "leaderHitImprovement": 0,
+          "aTopTwoHitRate": 0,
+          "bTopTwoHitRate": 0,
+          "degradationRate": 0,
+          "status": "collecting-data",
+          "productionCandidate": false,
+          "usableForPrediction": false,
+          "automaticApplication": false
+        },
+        "byVenue": [],
+        "byActualScenario": [],
+        "safeguards": {
+          "minimumSamples": 100,
+          "minimumChangedSamples": 30,
+          "minimumLeaderHitImprovement": 3,
+          "maximumDegradationRate": 1,
+          "requireTopTwoNonDegradation": true
+        },
+        "usableForPrediction": false,
+        "automaticApplication": false
+      }
+    },
+    "notReady": {
+      "schemaVersion": 3,
+      "predictionCount": 15,
+      "sourcePredictionCount": 15,
+      "quarantinedCount": 0,
+      "settledCount": 1,
+      "practicalHits": 1,
+      "practicalHitRate": 100,
+      "honmeiFirstCount": 1,
+      "honmeiFirstRate": 100,
+      "scenarioComparableCount": 1,
+      "scenarioHits": 1,
+      "scenarioMatchRate": 100,
+      "structuredScenarioComparableCount": 1,
+      "structuredScenarioHits": 1,
+      "structuredScenarioMatchRate": 100,
+      "simulatedStake": 800,
+      "simulatedReturn": 400,
+      "simulatedProfit": -400,
+      "simulatedRecoveryRate": 50,
+      "categorySummary": [
+        {
+          "label": "本線",
+          "count": 1,
+          "percentage": 100
+        },
+        {
+          "label": "押さえ",
+          "count": 0,
+          "percentage": 0
+        },
+        {
+          "label": "流し",
+          "count": 0,
+          "percentage": 0
+        },
+        {
+          "label": "独立展開",
+          "count": 0,
+          "percentage": 0
+        },
+        {
+          "label": "万舟・穴",
+          "count": 0,
+          "percentage": 0
+        },
+        {
+          "label": "その他",
+          "count": 0,
+          "percentage": 0
+        }
+      ],
+      "ticketCategorySummary": [
+        {
+          "label": "本線",
+          "attempts": 1,
+          "matched": 1,
+          "hitRate": 100
+        },
+        {
+          "label": "押さえ",
+          "attempts": 0,
+          "matched": 0,
+          "hitRate": 0
+        },
+        {
+          "label": "流し",
+          "attempts": 1,
+          "matched": 0,
+          "hitRate": 0
+        },
+        {
+          "label": "独立展開",
+          "attempts": 1,
+          "matched": 0,
+          "hitRate": 0
+        },
+        {
+          "label": "万舟・穴",
+          "attempts": 0,
+          "matched": 0,
+          "hitRate": 0
+        },
+        {
+          "label": "その他",
+          "attempts": 1,
+          "matched": 0,
+          "hitRate": 0
+        }
+      ],
+      "roleSummary": [
+        {
+          "key": "attack",
+          "label": "攻め・頭",
+          "attempts": 1,
+          "matched": 1,
+          "matchRate": 100,
+          "top3": 1,
+          "top3Rate": 100
+        },
+        {
+          "key": "continuation",
+          "label": "追走・続行",
+          "attempts": 1,
+          "matched": 1,
+          "matchRate": 100,
+          "top3": 1,
+          "top3Rate": 100
+        },
+        {
+          "key": "hold",
+          "label": "残し",
+          "attempts": 3,
+          "matched": 1,
+          "matchRate": 33.3,
+          "top3": 2,
+          "top3Rate": 66.7
+        },
+        {
+          "key": "pickup",
+          "label": "拾い",
+          "attempts": 4,
+          "matched": 1,
+          "matchRate": 25,
+          "top3": 2,
+          "top3Rate": 50
+        }
+      ],
+      "rolePerformanceSummary": [
+        {
+          "key": "attack",
+          "label": "攻め・頭",
+          "raceCount": 1,
+          "ticketCount": 8,
+          "hitTickets": 1,
+          "stake": 800,
+          "return": 400,
+          "profit": -400,
+          "recoveryRate": 50,
+          "supportCohort": true,
+          "overlappingCohort": true,
+          "notAdditive": true,
+          "supportIdentity": {
+            "roleSchemaVersion": 1,
+            "theorySchemaVersion": 1,
+            "theorySetFingerprint": "structured-ticket-support-v1:flow+holdPickup",
+            "generation": {
+              "logicFingerprint": "evaluated-scenarios-v1",
+              "confidenceDefinitionVersion": "internal-score-v1",
+              "ticketPolicyVersion": "practical-5-7-10-grounded-flow2-candidate90-strongescape-prioritygate-v5-coursefailclosed1|escape-role-partner-v1.3"
+            },
+            "evaluator": "shadow-selection-v2",
+            "evaluatorVersion": "shadow-selection-v2.0.1-boat-identity",
+            "selectorCohortKey": "43bcca47a674719fc464:108b3f77d07bb16d434c:shadow-selection-v2.0.1-boat-identity:56aff9d6:prediction-v1.0.2-course-fail-closed:ai-core-v4.8.8-adjacent-start-rank",
+            "logicFingerprint": "43bcca47a674719fc464",
+            "theoryInputVersion": "theory-input-v1.0.2-st-history-fallback"
+          },
+          "supportIdentityKey": "[1,1,\"structured-ticket-support-v1:flow+holdPickup\",\"evaluated-scenarios-v1\",\"internal-score-v1\",\"practical-5-7-10-grounded-flow2-candidate90-strongescape-prioritygate-v5-coursefailclosed1|escape-role-partner-v1.3\",\"shadow-selection-v2\",\"shadow-selection-v2.0.1-boat-identity\",\"43bcca47a674719fc464:108b3f77d07bb16d434c:shadow-selection-v2.0.1-boat-identity:56aff9d6:prediction-v1.0.2-course-fail-closed:ai-core-v4.8.8-adjacent-start-rank\",\"43bcca47a674719fc464\",\"theory-input-v1.0.2-st-history-fallback\"]",
+          "roleSchemaVersion": 1
+        },
+        {
+          "key": "hold",
+          "label": "残し",
+          "raceCount": 1,
+          "ticketCount": 8,
+          "hitTickets": 1,
+          "stake": 800,
+          "return": 400,
+          "profit": -400,
+          "recoveryRate": 50,
+          "supportCohort": true,
+          "overlappingCohort": true,
+          "notAdditive": true,
+          "supportIdentity": {
+            "roleSchemaVersion": 1,
+            "theorySchemaVersion": 1,
+            "theorySetFingerprint": "structured-ticket-support-v1:flow+holdPickup",
+            "generation": {
+              "logicFingerprint": "evaluated-scenarios-v1",
+              "confidenceDefinitionVersion": "internal-score-v1",
+              "ticketPolicyVersion": "practical-5-7-10-grounded-flow2-candidate90-strongescape-prioritygate-v5-coursefailclosed1|escape-role-partner-v1.3"
+            },
+            "evaluator": "shadow-selection-v2",
+            "evaluatorVersion": "shadow-selection-v2.0.1-boat-identity",
+            "selectorCohortKey": "43bcca47a674719fc464:108b3f77d07bb16d434c:shadow-selection-v2.0.1-boat-identity:56aff9d6:prediction-v1.0.2-course-fail-closed:ai-core-v4.8.8-adjacent-start-rank",
+            "logicFingerprint": "43bcca47a674719fc464",
+            "theoryInputVersion": "theory-input-v1.0.2-st-history-fallback"
+          },
+          "supportIdentityKey": "[1,1,\"structured-ticket-support-v1:flow+holdPickup\",\"evaluated-scenarios-v1\",\"internal-score-v1\",\"practical-5-7-10-grounded-flow2-candidate90-strongescape-prioritygate-v5-coursefailclosed1|escape-role-partner-v1.3\",\"shadow-selection-v2\",\"shadow-selection-v2.0.1-boat-identity\",\"43bcca47a674719fc464:108b3f77d07bb16d434c:shadow-selection-v2.0.1-boat-identity:56aff9d6:prediction-v1.0.2-course-fail-closed:ai-core-v4.8.8-adjacent-start-rank\",\"43bcca47a674719fc464\",\"theory-input-v1.0.2-st-history-fallback\"]",
+          "roleSchemaVersion": 1
+        },
+        {
+          "key": "continuation",
+          "label": "追走・続行",
+          "raceCount": 1,
+          "ticketCount": 3,
+          "hitTickets": 1,
+          "stake": 300,
+          "return": 400,
+          "profit": 100,
+          "recoveryRate": 133.3,
+          "supportCohort": true,
+          "overlappingCohort": true,
+          "notAdditive": true,
+          "supportIdentity": {
+            "roleSchemaVersion": 1,
+            "theorySchemaVersion": 1,
+            "theorySetFingerprint": "structured-ticket-support-v1:flow+holdPickup",
+            "generation": {
+              "logicFingerprint": "evaluated-scenarios-v1",
+              "confidenceDefinitionVersion": "internal-score-v1",
+              "ticketPolicyVersion": "practical-5-7-10-grounded-flow2-candidate90-strongescape-prioritygate-v5-coursefailclosed1|escape-role-partner-v1.3"
+            },
+            "evaluator": "shadow-selection-v2",
+            "evaluatorVersion": "shadow-selection-v2.0.1-boat-identity",
+            "selectorCohortKey": "43bcca47a674719fc464:108b3f77d07bb16d434c:shadow-selection-v2.0.1-boat-identity:56aff9d6:prediction-v1.0.2-course-fail-closed:ai-core-v4.8.8-adjacent-start-rank",
+            "logicFingerprint": "43bcca47a674719fc464",
+            "theoryInputVersion": "theory-input-v1.0.2-st-history-fallback"
+          },
+          "supportIdentityKey": "[1,1,\"structured-ticket-support-v1:flow+holdPickup\",\"evaluated-scenarios-v1\",\"internal-score-v1\",\"practical-5-7-10-grounded-flow2-candidate90-strongescape-prioritygate-v5-coursefailclosed1|escape-role-partner-v1.3\",\"shadow-selection-v2\",\"shadow-selection-v2.0.1-boat-identity\",\"43bcca47a674719fc464:108b3f77d07bb16d434c:shadow-selection-v2.0.1-boat-identity:56aff9d6:prediction-v1.0.2-course-fail-closed:ai-core-v4.8.8-adjacent-start-rank\",\"43bcca47a674719fc464\",\"theory-input-v1.0.2-st-history-fallback\"]",
+          "roleSchemaVersion": 1
+        },
+        {
+          "key": "pickup",
+          "label": "拾い",
+          "raceCount": 1,
+          "ticketCount": 8,
+          "hitTickets": 1,
+          "stake": 800,
+          "return": 400,
+          "profit": -400,
+          "recoveryRate": 50,
+          "supportCohort": true,
+          "overlappingCohort": true,
+          "notAdditive": true,
+          "supportIdentity": {
+            "roleSchemaVersion": 1,
+            "theorySchemaVersion": 1,
+            "theorySetFingerprint": "structured-ticket-support-v1:flow+holdPickup",
+            "generation": {
+              "logicFingerprint": "evaluated-scenarios-v1",
+              "confidenceDefinitionVersion": "internal-score-v1",
+              "ticketPolicyVersion": "practical-5-7-10-grounded-flow2-candidate90-strongescape-prioritygate-v5-coursefailclosed1|escape-role-partner-v1.3"
+            },
+            "evaluator": "shadow-selection-v2",
+            "evaluatorVersion": "shadow-selection-v2.0.1-boat-identity",
+            "selectorCohortKey": "43bcca47a674719fc464:108b3f77d07bb16d434c:shadow-selection-v2.0.1-boat-identity:56aff9d6:prediction-v1.0.2-course-fail-closed:ai-core-v4.8.8-adjacent-start-rank",
+            "logicFingerprint": "43bcca47a674719fc464",
+            "theoryInputVersion": "theory-input-v1.0.2-st-history-fallback"
+          },
+          "supportIdentityKey": "[1,1,\"structured-ticket-support-v1:flow+holdPickup\",\"evaluated-scenarios-v1\",\"internal-score-v1\",\"practical-5-7-10-grounded-flow2-candidate90-strongescape-prioritygate-v5-coursefailclosed1|escape-role-partner-v1.3\",\"shadow-selection-v2\",\"shadow-selection-v2.0.1-boat-identity\",\"43bcca47a674719fc464:108b3f77d07bb16d434c:shadow-selection-v2.0.1-boat-identity:56aff9d6:prediction-v1.0.2-course-fail-closed:ai-core-v4.8.8-adjacent-start-rank\",\"43bcca47a674719fc464\",\"theory-input-v1.0.2-st-history-fallback\"]",
+          "roleSchemaVersion": 1
+        }
+      ],
+      "theoryPerformanceSummary": {
+        "status": "available",
+        "rows": [
+          {
+            "key": "flow",
+            "label": "展開（evaluated-scenarios-v1）",
+            "raceCount": 1,
+            "ticketCount": 8,
+            "hitTickets": 1,
+            "stake": 800,
+            "return": 400,
+            "profit": -400,
+            "recoveryRate": 50,
+            "supportCohort": true,
+            "overlappingCohort": true,
+            "notAdditive": true,
+            "theoryKey": "flow",
+            "version": "evaluated-scenarios-v1",
+            "theoryVersion": "evaluated-scenarios-v1",
+            "source": "structured-purchase-branch",
+            "formal": true,
+            "supportIdentity": {
+              "roleSchemaVersion": 1,
+              "theorySchemaVersion": 1,
+              "theorySetFingerprint": "structured-ticket-support-v1:flow+holdPickup",
+              "generation": {
+                "logicFingerprint": "evaluated-scenarios-v1",
+                "confidenceDefinitionVersion": "internal-score-v1",
+                "ticketPolicyVersion": "practical-5-7-10-grounded-flow2-candidate90-strongescape-prioritygate-v5-coursefailclosed1|escape-role-partner-v1.3"
+              },
+              "evaluator": "shadow-selection-v2",
+              "evaluatorVersion": "shadow-selection-v2.0.1-boat-identity",
+              "selectorCohortKey": "43bcca47a674719fc464:108b3f77d07bb16d434c:shadow-selection-v2.0.1-boat-identity:56aff9d6:prediction-v1.0.2-course-fail-closed:ai-core-v4.8.8-adjacent-start-rank",
+              "logicFingerprint": "43bcca47a674719fc464",
+              "theoryInputVersion": "theory-input-v1.0.2-st-history-fallback"
+            },
+            "supportIdentityKey": "[1,1,\"structured-ticket-support-v1:flow+holdPickup\",\"evaluated-scenarios-v1\",\"internal-score-v1\",\"practical-5-7-10-grounded-flow2-candidate90-strongescape-prioritygate-v5-coursefailclosed1|escape-role-partner-v1.3\",\"shadow-selection-v2\",\"shadow-selection-v2.0.1-boat-identity\",\"43bcca47a674719fc464:108b3f77d07bb16d434c:shadow-selection-v2.0.1-boat-identity:56aff9d6:prediction-v1.0.2-course-fail-closed:ai-core-v4.8.8-adjacent-start-rank\",\"43bcca47a674719fc464\",\"theory-input-v1.0.2-st-history-fallback\"]",
+            "theorySchemaVersion": 1,
+            "theorySetFingerprint": "structured-ticket-support-v1:flow+holdPickup"
+          },
+          {
+            "key": "holdPickup",
+            "label": "残し・拾い（structured-role-evidence-v1）",
+            "raceCount": 1,
+            "ticketCount": 8,
+            "hitTickets": 1,
+            "stake": 800,
+            "return": 400,
+            "profit": -400,
+            "recoveryRate": 50,
+            "supportCohort": true,
+            "overlappingCohort": true,
+            "notAdditive": true,
+            "theoryKey": "holdPickup",
+            "version": "structured-role-evidence-v1",
+            "theoryVersion": "structured-role-evidence-v1",
+            "source": "structured-role-claim",
+            "formal": true,
+            "supportIdentity": {
+              "roleSchemaVersion": 1,
+              "theorySchemaVersion": 1,
+              "theorySetFingerprint": "structured-ticket-support-v1:flow+holdPickup",
+              "generation": {
+                "logicFingerprint": "evaluated-scenarios-v1",
+                "confidenceDefinitionVersion": "internal-score-v1",
+                "ticketPolicyVersion": "practical-5-7-10-grounded-flow2-candidate90-strongescape-prioritygate-v5-coursefailclosed1|escape-role-partner-v1.3"
+              },
+              "evaluator": "shadow-selection-v2",
+              "evaluatorVersion": "shadow-selection-v2.0.1-boat-identity",
+              "selectorCohortKey": "43bcca47a674719fc464:108b3f77d07bb16d434c:shadow-selection-v2.0.1-boat-identity:56aff9d6:prediction-v1.0.2-course-fail-closed:ai-core-v4.8.8-adjacent-start-rank",
+              "logicFingerprint": "43bcca47a674719fc464",
+              "theoryInputVersion": "theory-input-v1.0.2-st-history-fallback"
+            },
+            "supportIdentityKey": "[1,1,\"structured-ticket-support-v1:flow+holdPickup\",\"evaluated-scenarios-v1\",\"internal-score-v1\",\"practical-5-7-10-grounded-flow2-candidate90-strongescape-prioritygate-v5-coursefailclosed1|escape-role-partner-v1.3\",\"shadow-selection-v2\",\"shadow-selection-v2.0.1-boat-identity\",\"43bcca47a674719fc464:108b3f77d07bb16d434c:shadow-selection-v2.0.1-boat-identity:56aff9d6:prediction-v1.0.2-course-fail-closed:ai-core-v4.8.8-adjacent-start-rank\",\"43bcca47a674719fc464\",\"theory-input-v1.0.2-st-history-fallback\"]",
+            "theorySchemaVersion": 1,
+            "theorySetFingerprint": "structured-ticket-support-v1:flow+holdPickup"
+          }
+        ],
+        "omittedCount": 0,
+        "description": "各理論が予想時点で支持した買い目群の実績。行同士は重複し、全体収支へ合算しません。",
+        "supportCohort": true,
+        "overlappingCohort": true,
+        "notAdditive": true
+      },
+      "markSummary": [
+        {
+          "key": "honmei",
+          "symbol": "◎",
+          "label": "本命",
+          "count": 1,
+          "first": 1,
+          "firstRate": 100,
+          "top3": 1,
+          "top3Rate": 100
+        },
+        {
+          "key": "taikou",
+          "symbol": "○",
+          "label": "対抗",
+          "count": 1,
+          "first": 0,
+          "firstRate": 0,
+          "top3": 1,
+          "top3Rate": 100
+        },
+        {
+          "key": "ana",
+          "symbol": "▲",
+          "label": "穴",
+          "count": 1,
+          "first": 0,
+          "firstRate": 0,
+          "top3": 1,
+          "top3Rate": 100
+        },
+        {
+          "key": "osae",
+          "symbol": "△",
+          "label": "押さえ",
+          "count": 1,
+          "first": 0,
+          "firstRate": 0,
+          "top3": 0,
+          "top3Rate": 0
+        }
+      ],
+      "priorityStageSummary": [
+        {
+          "label": "展開",
+          "count": 0
+        },
+        {
+          "label": "コース",
+          "count": 0
+        },
+        {
+          "label": "ST・スリット",
+          "count": 0
+        },
+        {
+          "label": "展示・足",
+          "count": 0
+        },
+        {
+          "label": "残し・拾い",
+          "count": 0
+        },
+        {
+          "label": "当地・水面",
+          "count": 0
+        },
+        {
+          "label": "技量",
+          "count": 0
+        },
+        {
+          "label": "モーター",
+          "count": 0
+        }
+      ],
+      "scenarioLikelihoodV5Summary": {
+        "comparableCount": 1,
+        "leaderHits": 1,
+        "leaderHitRate": 100,
+        "top2Hits": 1,
+        "top2HitRate": 100,
+        "byAmbiguity": {
+          "clear": {
+            "count": 1,
+            "leaderHits": 1,
+            "top2Hits": 1,
+            "leaderHitRate": 100,
+            "top2HitRate": 100
+          }
+        }
+      },
+      "scenarioLikelihoodV5AbSummary": {
+        "version": "1.0.0",
+        "status": "shadow-only",
+        "overall": {
+          "samples": 1,
+          "changedSamples": 1,
+          "aWins": 0,
+          "bWins": 1,
+          "ties": 0,
+          "aLeaderHitRate": 100,
+          "bLeaderHitRate": 100,
+          "leaderHitImprovement": 0,
+          "aTopTwoHitRate": 100,
+          "bTopTwoHitRate": 100,
+          "degradationRate": 0,
+          "status": "collecting-data",
+          "productionCandidate": false,
+          "usableForPrediction": false,
+          "automaticApplication": false
+        },
+        "byVenue": [
+          {
+            "key": "23",
+            "samples": 1,
+            "changedSamples": 1,
+            "aWins": 0,
+            "bWins": 1,
+            "ties": 0,
+            "aLeaderHitRate": 100,
+            "bLeaderHitRate": 100,
+            "leaderHitImprovement": 0,
+            "aTopTwoHitRate": 100,
+            "bTopTwoHitRate": 100,
+            "degradationRate": 0,
+            "status": "collecting-data",
+            "productionCandidate": false,
+            "usableForPrediction": false,
+            "automaticApplication": false
+          }
+        ],
+        "byActualScenario": [
+          {
+            "key": "1逃げ",
+            "samples": 1,
+            "changedSamples": 1,
+            "aWins": 0,
+            "bWins": 1,
+            "ties": 0,
+            "aLeaderHitRate": 100,
+            "bLeaderHitRate": 100,
+            "leaderHitImprovement": 0,
+            "aTopTwoHitRate": 100,
+            "bTopTwoHitRate": 100,
+            "degradationRate": 0,
+            "status": "collecting-data",
+            "productionCandidate": false,
+            "usableForPrediction": false,
+            "automaticApplication": false
+          }
+        ],
+        "safeguards": {
+          "minimumSamples": 100,
+          "minimumChangedSamples": 30,
+          "minimumLeaderHitImprovement": 3,
+          "maximumDegradationRate": 1,
+          "requireTopTwoNonDegradation": true
+        },
+        "usableForPrediction": false,
+        "automaticApplication": false
+      }
+    },
+    "legacy": {
+      "schemaVersion": 3,
+      "predictionCount": 0,
+      "sourcePredictionCount": 0,
+      "quarantinedCount": 0,
+      "settledCount": 0,
+      "practicalHits": 0,
+      "practicalHitRate": 0,
+      "honmeiFirstCount": 0,
+      "honmeiFirstRate": 0,
+      "scenarioComparableCount": 0,
+      "scenarioHits": 0,
+      "scenarioMatchRate": 0,
+      "structuredScenarioComparableCount": 0,
+      "structuredScenarioHits": 0,
+      "structuredScenarioMatchRate": 0,
+      "simulatedStake": 0,
+      "simulatedReturn": 0,
+      "simulatedProfit": 0,
+      "simulatedRecoveryRate": 0,
+      "categorySummary": [
+        {
+          "label": "本線",
+          "count": 0,
+          "percentage": 0
+        },
+        {
+          "label": "押さえ",
+          "count": 0,
+          "percentage": 0
+        },
+        {
+          "label": "流し",
+          "count": 0,
+          "percentage": 0
+        },
+        {
+          "label": "独立展開",
+          "count": 0,
+          "percentage": 0
+        },
+        {
+          "label": "万舟・穴",
+          "count": 0,
+          "percentage": 0
+        },
+        {
+          "label": "その他",
+          "count": 0,
+          "percentage": 0
+        }
+      ],
+      "ticketCategorySummary": [
+        {
+          "label": "本線",
+          "attempts": 0,
+          "matched": 0,
+          "hitRate": 0
+        },
+        {
+          "label": "押さえ",
+          "attempts": 0,
+          "matched": 0,
+          "hitRate": 0
+        },
+        {
+          "label": "流し",
+          "attempts": 0,
+          "matched": 0,
+          "hitRate": 0
+        },
+        {
+          "label": "独立展開",
+          "attempts": 0,
+          "matched": 0,
+          "hitRate": 0
+        },
+        {
+          "label": "万舟・穴",
+          "attempts": 0,
+          "matched": 0,
+          "hitRate": 0
+        },
+        {
+          "label": "その他",
+          "attempts": 0,
+          "matched": 0,
+          "hitRate": 0
+        }
+      ],
+      "roleSummary": [
+        {
+          "key": "attack",
+          "label": "攻め・頭",
+          "attempts": 0,
+          "matched": 0,
+          "matchRate": 0,
+          "top3": 0,
+          "top3Rate": 0
+        },
+        {
+          "key": "continuation",
+          "label": "追走・続行",
+          "attempts": 0,
+          "matched": 0,
+          "matchRate": 0,
+          "top3": 0,
+          "top3Rate": 0
+        },
+        {
+          "key": "hold",
+          "label": "残し",
+          "attempts": 0,
+          "matched": 0,
+          "matchRate": 0,
+          "top3": 0,
+          "top3Rate": 0
+        },
+        {
+          "key": "pickup",
+          "label": "拾い",
+          "attempts": 0,
+          "matched": 0,
+          "matchRate": 0,
+          "top3": 0,
+          "top3Rate": 0
+        }
+      ],
+      "rolePerformanceSummary": [],
+      "theoryPerformanceSummary": {
+        "status": "collecting_pre_race_attribution",
+        "rows": [],
+        "omittedCount": 0,
+        "description": "予想時点の理論帰属が保存されたレースから集計します。旧履歴を結果後に推測して補完しません。",
+        "supportCohort": true,
+        "overlappingCohort": true,
+        "notAdditive": true
+      },
+      "markSummary": [
+        {
+          "key": "honmei",
+          "symbol": "◎",
+          "label": "本命",
+          "count": 0,
+          "first": 0,
+          "firstRate": 0,
+          "top3": 0,
+          "top3Rate": 0
+        },
+        {
+          "key": "taikou",
+          "symbol": "○",
+          "label": "対抗",
+          "count": 0,
+          "first": 0,
+          "firstRate": 0,
+          "top3": 0,
+          "top3Rate": 0
+        },
+        {
+          "key": "ana",
+          "symbol": "▲",
+          "label": "穴",
+          "count": 0,
+          "first": 0,
+          "firstRate": 0,
+          "top3": 0,
+          "top3Rate": 0
+        },
+        {
+          "key": "osae",
+          "symbol": "△",
+          "label": "押さえ",
+          "count": 0,
+          "first": 0,
+          "firstRate": 0,
+          "top3": 0,
+          "top3Rate": 0
+        }
+      ],
+      "priorityStageSummary": [
+        {
+          "label": "展開",
+          "count": 0
+        },
+        {
+          "label": "コース",
+          "count": 0
+        },
+        {
+          "label": "ST・スリット",
+          "count": 0
+        },
+        {
+          "label": "展示・足",
+          "count": 0
+        },
+        {
+          "label": "残し・拾い",
+          "count": 0
+        },
+        {
+          "label": "当地・水面",
+          "count": 0
+        },
+        {
+          "label": "技量",
+          "count": 0
+        },
+        {
+          "label": "モーター",
+          "count": 0
+        }
+      ],
+      "scenarioLikelihoodV5Summary": {
+        "comparableCount": 0,
+        "leaderHits": 0,
+        "leaderHitRate": 0,
+        "top2Hits": 0,
+        "top2HitRate": 0,
+        "byAmbiguity": {}
+      },
+      "scenarioLikelihoodV5AbSummary": {
+        "version": "1.0.0",
+        "status": "shadow-only",
+        "overall": {
+          "samples": 0,
+          "changedSamples": 0,
+          "aWins": 0,
+          "bWins": 0,
+          "ties": 0,
+          "aLeaderHitRate": 0,
+          "bLeaderHitRate": 0,
+          "leaderHitImprovement": 0,
+          "aTopTwoHitRate": 0,
+          "bTopTwoHitRate": 0,
+          "degradationRate": 0,
+          "status": "collecting-data",
+          "productionCandidate": false,
+          "usableForPrediction": false,
+          "automaticApplication": false
+        },
+        "byVenue": [],
+        "byActualScenario": [],
+        "safeguards": {
+          "minimumSamples": 100,
+          "minimumChangedSamples": 30,
+          "minimumLeaderHitImprovement": 3,
+          "maximumDegradationRate": 1,
+          "requireTopTwoNonDegradation": true
+        },
+        "usableForPrediction": false,
+        "automaticApplication": false
+      }
+    },
+    "missingGeneration": {
+      "schemaVersion": 3,
+      "predictionCount": 0,
+      "sourcePredictionCount": 0,
+      "quarantinedCount": 0,
+      "settledCount": 0,
+      "practicalHits": 0,
+      "practicalHitRate": 0,
+      "honmeiFirstCount": 0,
+      "honmeiFirstRate": 0,
+      "scenarioComparableCount": 0,
+      "scenarioHits": 0,
+      "scenarioMatchRate": 0,
+      "structuredScenarioComparableCount": 0,
+      "structuredScenarioHits": 0,
+      "structuredScenarioMatchRate": 0,
+      "simulatedStake": 0,
+      "simulatedReturn": 0,
+      "simulatedProfit": 0,
+      "simulatedRecoveryRate": 0,
+      "categorySummary": [
+        {
+          "label": "本線",
+          "count": 0,
+          "percentage": 0
+        },
+        {
+          "label": "押さえ",
+          "count": 0,
+          "percentage": 0
+        },
+        {
+          "label": "流し",
+          "count": 0,
+          "percentage": 0
+        },
+        {
+          "label": "独立展開",
+          "count": 0,
+          "percentage": 0
+        },
+        {
+          "label": "万舟・穴",
+          "count": 0,
+          "percentage": 0
+        },
+        {
+          "label": "その他",
+          "count": 0,
+          "percentage": 0
+        }
+      ],
+      "ticketCategorySummary": [
+        {
+          "label": "本線",
+          "attempts": 0,
+          "matched": 0,
+          "hitRate": 0
+        },
+        {
+          "label": "押さえ",
+          "attempts": 0,
+          "matched": 0,
+          "hitRate": 0
+        },
+        {
+          "label": "流し",
+          "attempts": 0,
+          "matched": 0,
+          "hitRate": 0
+        },
+        {
+          "label": "独立展開",
+          "attempts": 0,
+          "matched": 0,
+          "hitRate": 0
+        },
+        {
+          "label": "万舟・穴",
+          "attempts": 0,
+          "matched": 0,
+          "hitRate": 0
+        },
+        {
+          "label": "その他",
+          "attempts": 0,
+          "matched": 0,
+          "hitRate": 0
+        }
+      ],
+      "roleSummary": [
+        {
+          "key": "attack",
+          "label": "攻め・頭",
+          "attempts": 0,
+          "matched": 0,
+          "matchRate": 0,
+          "top3": 0,
+          "top3Rate": 0
+        },
+        {
+          "key": "continuation",
+          "label": "追走・続行",
+          "attempts": 0,
+          "matched": 0,
+          "matchRate": 0,
+          "top3": 0,
+          "top3Rate": 0
+        },
+        {
+          "key": "hold",
+          "label": "残し",
+          "attempts": 0,
+          "matched": 0,
+          "matchRate": 0,
+          "top3": 0,
+          "top3Rate": 0
+        },
+        {
+          "key": "pickup",
+          "label": "拾い",
+          "attempts": 0,
+          "matched": 0,
+          "matchRate": 0,
+          "top3": 0,
+          "top3Rate": 0
+        }
+      ],
+      "rolePerformanceSummary": [],
+      "theoryPerformanceSummary": {
+        "status": "collecting_pre_race_attribution",
+        "rows": [],
+        "omittedCount": 0,
+        "description": "予想時点の理論帰属が保存されたレースから集計します。旧履歴を結果後に推測して補完しません。",
+        "supportCohort": true,
+        "overlappingCohort": true,
+        "notAdditive": true
+      },
+      "markSummary": [
+        {
+          "key": "honmei",
+          "symbol": "◎",
+          "label": "本命",
+          "count": 0,
+          "first": 0,
+          "firstRate": 0,
+          "top3": 0,
+          "top3Rate": 0
+        },
+        {
+          "key": "taikou",
+          "symbol": "○",
+          "label": "対抗",
+          "count": 0,
+          "first": 0,
+          "firstRate": 0,
+          "top3": 0,
+          "top3Rate": 0
+        },
+        {
+          "key": "ana",
+          "symbol": "▲",
+          "label": "穴",
+          "count": 0,
+          "first": 0,
+          "firstRate": 0,
+          "top3": 0,
+          "top3Rate": 0
+        },
+        {
+          "key": "osae",
+          "symbol": "△",
+          "label": "押さえ",
+          "count": 0,
+          "first": 0,
+          "firstRate": 0,
+          "top3": 0,
+          "top3Rate": 0
+        }
+      ],
+      "priorityStageSummary": [
+        {
+          "label": "展開",
+          "count": 0
+        },
+        {
+          "label": "コース",
+          "count": 0
+        },
+        {
+          "label": "ST・スリット",
+          "count": 0
+        },
+        {
+          "label": "展示・足",
+          "count": 0
+        },
+        {
+          "label": "残し・拾い",
+          "count": 0
+        },
+        {
+          "label": "当地・水面",
+          "count": 0
+        },
+        {
+          "label": "技量",
+          "count": 0
+        },
+        {
+          "label": "モーター",
+          "count": 0
+        }
+      ],
+      "scenarioLikelihoodV5Summary": {
+        "comparableCount": 0,
+        "leaderHits": 0,
+        "leaderHitRate": 0,
+        "top2Hits": 0,
+        "top2HitRate": 0,
+        "byAmbiguity": {}
+      },
+      "scenarioLikelihoodV5AbSummary": {
+        "version": "1.0.0",
+        "status": "shadow-only",
+        "overall": {
+          "samples": 0,
+          "changedSamples": 0,
+          "aWins": 0,
+          "bWins": 0,
+          "ties": 0,
+          "aLeaderHitRate": 0,
+          "bLeaderHitRate": 0,
+          "leaderHitImprovement": 0,
+          "aTopTwoHitRate": 0,
+          "bTopTwoHitRate": 0,
+          "degradationRate": 0,
+          "status": "collecting-data",
+          "productionCandidate": false,
+          "usableForPrediction": false,
+          "automaticApplication": false
+        },
+        "byVenue": [],
+        "byActualScenario": [],
+        "safeguards": {
+          "minimumSamples": 100,
+          "minimumChangedSamples": 30,
+          "minimumLeaderHitImprovement": 3,
+          "maximumDegradationRate": 1,
+          "requireTopTwoNonDegradation": true
+        },
+        "usableForPrediction": false,
+        "automaticApplication": false
+      }
+    },
+    "otherGeneration": {
+      "schemaVersion": 3,
+      "predictionCount": 0,
+      "sourcePredictionCount": 0,
+      "quarantinedCount": 0,
+      "settledCount": 0,
+      "practicalHits": 0,
+      "practicalHitRate": 0,
+      "honmeiFirstCount": 0,
+      "honmeiFirstRate": 0,
+      "scenarioComparableCount": 0,
+      "scenarioHits": 0,
+      "scenarioMatchRate": 0,
+      "structuredScenarioComparableCount": 0,
+      "structuredScenarioHits": 0,
+      "structuredScenarioMatchRate": 0,
+      "simulatedStake": 0,
+      "simulatedReturn": 0,
+      "simulatedProfit": 0,
+      "simulatedRecoveryRate": 0,
+      "categorySummary": [
+        {
+          "label": "本線",
+          "count": 0,
+          "percentage": 0
+        },
+        {
+          "label": "押さえ",
+          "count": 0,
+          "percentage": 0
+        },
+        {
+          "label": "流し",
+          "count": 0,
+          "percentage": 0
+        },
+        {
+          "label": "独立展開",
+          "count": 0,
+          "percentage": 0
+        },
+        {
+          "label": "万舟・穴",
+          "count": 0,
+          "percentage": 0
+        },
+        {
+          "label": "その他",
+          "count": 0,
+          "percentage": 0
+        }
+      ],
+      "ticketCategorySummary": [
+        {
+          "label": "本線",
+          "attempts": 0,
+          "matched": 0,
+          "hitRate": 0
+        },
+        {
+          "label": "押さえ",
+          "attempts": 0,
+          "matched": 0,
+          "hitRate": 0
+        },
+        {
+          "label": "流し",
+          "attempts": 0,
+          "matched": 0,
+          "hitRate": 0
+        },
+        {
+          "label": "独立展開",
+          "attempts": 0,
+          "matched": 0,
+          "hitRate": 0
+        },
+        {
+          "label": "万舟・穴",
+          "attempts": 0,
+          "matched": 0,
+          "hitRate": 0
+        },
+        {
+          "label": "その他",
+          "attempts": 0,
+          "matched": 0,
+          "hitRate": 0
+        }
+      ],
+      "roleSummary": [
+        {
+          "key": "attack",
+          "label": "攻め・頭",
+          "attempts": 0,
+          "matched": 0,
+          "matchRate": 0,
+          "top3": 0,
+          "top3Rate": 0
+        },
+        {
+          "key": "continuation",
+          "label": "追走・続行",
+          "attempts": 0,
+          "matched": 0,
+          "matchRate": 0,
+          "top3": 0,
+          "top3Rate": 0
+        },
+        {
+          "key": "hold",
+          "label": "残し",
+          "attempts": 0,
+          "matched": 0,
+          "matchRate": 0,
+          "top3": 0,
+          "top3Rate": 0
+        },
+        {
+          "key": "pickup",
+          "label": "拾い",
+          "attempts": 0,
+          "matched": 0,
+          "matchRate": 0,
+          "top3": 0,
+          "top3Rate": 0
+        }
+      ],
+      "rolePerformanceSummary": [],
+      "theoryPerformanceSummary": {
+        "status": "collecting_pre_race_attribution",
+        "rows": [],
+        "omittedCount": 0,
+        "description": "予想時点の理論帰属が保存されたレースから集計します。旧履歴を結果後に推測して補完しません。",
+        "supportCohort": true,
+        "overlappingCohort": true,
+        "notAdditive": true
+      },
+      "markSummary": [
+        {
+          "key": "honmei",
+          "symbol": "◎",
+          "label": "本命",
+          "count": 0,
+          "first": 0,
+          "firstRate": 0,
+          "top3": 0,
+          "top3Rate": 0
+        },
+        {
+          "key": "taikou",
+          "symbol": "○",
+          "label": "対抗",
+          "count": 0,
+          "first": 0,
+          "firstRate": 0,
+          "top3": 0,
+          "top3Rate": 0
+        },
+        {
+          "key": "ana",
+          "symbol": "▲",
+          "label": "穴",
+          "count": 0,
+          "first": 0,
+          "firstRate": 0,
+          "top3": 0,
+          "top3Rate": 0
+        },
+        {
+          "key": "osae",
+          "symbol": "△",
+          "label": "押さえ",
+          "count": 0,
+          "first": 0,
+          "firstRate": 0,
+          "top3": 0,
+          "top3Rate": 0
+        }
+      ],
+      "priorityStageSummary": [
+        {
+          "label": "展開",
+          "count": 0
+        },
+        {
+          "label": "コース",
+          "count": 0
+        },
+        {
+          "label": "ST・スリット",
+          "count": 0
+        },
+        {
+          "label": "展示・足",
+          "count": 0
+        },
+        {
+          "label": "残し・拾い",
+          "count": 0
+        },
+        {
+          "label": "当地・水面",
+          "count": 0
+        },
+        {
+          "label": "技量",
+          "count": 0
+        },
+        {
+          "label": "モーター",
+          "count": 0
+        }
+      ],
+      "scenarioLikelihoodV5Summary": {
+        "comparableCount": 0,
+        "leaderHits": 0,
+        "leaderHitRate": 0,
+        "top2Hits": 0,
+        "top2HitRate": 0,
+        "byAmbiguity": {}
+      },
+      "scenarioLikelihoodV5AbSummary": {
+        "version": "1.0.0",
+        "status": "shadow-only",
+        "overall": {
+          "samples": 0,
+          "changedSamples": 0,
+          "aWins": 0,
+          "bWins": 0,
+          "ties": 0,
+          "aLeaderHitRate": 0,
+          "bLeaderHitRate": 0,
+          "leaderHitImprovement": 0,
+          "aTopTwoHitRate": 0,
+          "bTopTwoHitRate": 0,
+          "degradationRate": 0,
+          "status": "collecting-data",
+          "productionCandidate": false,
+          "usableForPrediction": false,
+          "automaticApplication": false
+        },
+        "byVenue": [],
+        "byActualScenario": [],
+        "safeguards": {
+          "minimumSamples": 100,
+          "minimumChangedSamples": 30,
+          "minimumLeaderHitImprovement": 3,
+          "maximumDegradationRate": 1,
+          "requireTopTwoNonDegradation": true
+        },
+        "usableForPrediction": false,
+        "automaticApplication": false
+      }
+    },
+    "under70": {
+      "schemaVersion": 3,
+      "predictionCount": 0,
+      "sourcePredictionCount": 0,
+      "quarantinedCount": 0,
+      "settledCount": 0,
+      "practicalHits": 0,
+      "practicalHitRate": 0,
+      "honmeiFirstCount": 0,
+      "honmeiFirstRate": 0,
+      "scenarioComparableCount": 0,
+      "scenarioHits": 0,
+      "scenarioMatchRate": 0,
+      "structuredScenarioComparableCount": 0,
+      "structuredScenarioHits": 0,
+      "structuredScenarioMatchRate": 0,
+      "simulatedStake": 0,
+      "simulatedReturn": 0,
+      "simulatedProfit": 0,
+      "simulatedRecoveryRate": 0,
+      "categorySummary": [
+        {
+          "label": "本線",
+          "count": 0,
+          "percentage": 0
+        },
+        {
+          "label": "押さえ",
+          "count": 0,
+          "percentage": 0
+        },
+        {
+          "label": "流し",
+          "count": 0,
+          "percentage": 0
+        },
+        {
+          "label": "独立展開",
+          "count": 0,
+          "percentage": 0
+        },
+        {
+          "label": "万舟・穴",
+          "count": 0,
+          "percentage": 0
+        },
+        {
+          "label": "その他",
+          "count": 0,
+          "percentage": 0
+        }
+      ],
+      "ticketCategorySummary": [
+        {
+          "label": "本線",
+          "attempts": 0,
+          "matched": 0,
+          "hitRate": 0
+        },
+        {
+          "label": "押さえ",
+          "attempts": 0,
+          "matched": 0,
+          "hitRate": 0
+        },
+        {
+          "label": "流し",
+          "attempts": 0,
+          "matched": 0,
+          "hitRate": 0
+        },
+        {
+          "label": "独立展開",
+          "attempts": 0,
+          "matched": 0,
+          "hitRate": 0
+        },
+        {
+          "label": "万舟・穴",
+          "attempts": 0,
+          "matched": 0,
+          "hitRate": 0
+        },
+        {
+          "label": "その他",
+          "attempts": 0,
+          "matched": 0,
+          "hitRate": 0
+        }
+      ],
+      "roleSummary": [
+        {
+          "key": "attack",
+          "label": "攻め・頭",
+          "attempts": 0,
+          "matched": 0,
+          "matchRate": 0,
+          "top3": 0,
+          "top3Rate": 0
+        },
+        {
+          "key": "continuation",
+          "label": "追走・続行",
+          "attempts": 0,
+          "matched": 0,
+          "matchRate": 0,
+          "top3": 0,
+          "top3Rate": 0
+        },
+        {
+          "key": "hold",
+          "label": "残し",
+          "attempts": 0,
+          "matched": 0,
+          "matchRate": 0,
+          "top3": 0,
+          "top3Rate": 0
+        },
+        {
+          "key": "pickup",
+          "label": "拾い",
+          "attempts": 0,
+          "matched": 0,
+          "matchRate": 0,
+          "top3": 0,
+          "top3Rate": 0
+        }
+      ],
+      "rolePerformanceSummary": [],
+      "theoryPerformanceSummary": {
+        "status": "collecting_pre_race_attribution",
+        "rows": [],
+        "omittedCount": 0,
+        "description": "予想時点の理論帰属が保存されたレースから集計します。旧履歴を結果後に推測して補完しません。",
+        "supportCohort": true,
+        "overlappingCohort": true,
+        "notAdditive": true
+      },
+      "markSummary": [
+        {
+          "key": "honmei",
+          "symbol": "◎",
+          "label": "本命",
+          "count": 0,
+          "first": 0,
+          "firstRate": 0,
+          "top3": 0,
+          "top3Rate": 0
+        },
+        {
+          "key": "taikou",
+          "symbol": "○",
+          "label": "対抗",
+          "count": 0,
+          "first": 0,
+          "firstRate": 0,
+          "top3": 0,
+          "top3Rate": 0
+        },
+        {
+          "key": "ana",
+          "symbol": "▲",
+          "label": "穴",
+          "count": 0,
+          "first": 0,
+          "firstRate": 0,
+          "top3": 0,
+          "top3Rate": 0
+        },
+        {
+          "key": "osae",
+          "symbol": "△",
+          "label": "押さえ",
+          "count": 0,
+          "first": 0,
+          "firstRate": 0,
+          "top3": 0,
+          "top3Rate": 0
+        }
+      ],
+      "priorityStageSummary": [
+        {
+          "label": "展開",
+          "count": 0
+        },
+        {
+          "label": "コース",
+          "count": 0
+        },
+        {
+          "label": "ST・スリット",
+          "count": 0
+        },
+        {
+          "label": "展示・足",
+          "count": 0
+        },
+        {
+          "label": "残し・拾い",
+          "count": 0
+        },
+        {
+          "label": "当地・水面",
+          "count": 0
+        },
+        {
+          "label": "技量",
+          "count": 0
+        },
+        {
+          "label": "モーター",
+          "count": 0
+        }
+      ],
+      "scenarioLikelihoodV5Summary": {
+        "comparableCount": 0,
+        "leaderHits": 0,
+        "leaderHitRate": 0,
+        "top2Hits": 0,
+        "top2HitRate": 0,
+        "byAmbiguity": {}
+      },
+      "scenarioLikelihoodV5AbSummary": {
+        "version": "1.0.0",
+        "status": "shadow-only",
+        "overall": {
+          "samples": 0,
+          "changedSamples": 0,
+          "aWins": 0,
+          "bWins": 0,
+          "ties": 0,
+          "aLeaderHitRate": 0,
+          "bLeaderHitRate": 0,
+          "leaderHitImprovement": 0,
+          "aTopTwoHitRate": 0,
+          "bTopTwoHitRate": 0,
+          "degradationRate": 0,
+          "status": "collecting-data",
+          "productionCandidate": false,
+          "usableForPrediction": false,
+          "automaticApplication": false
+        },
+        "byVenue": [],
+        "byActualScenario": [],
+        "safeguards": {
+          "minimumSamples": 100,
+          "minimumChangedSamples": 30,
+          "minimumLeaderHitImprovement": 3,
+          "maximumDegradationRate": 1,
+          "requireTopTwoNonDegradation": true
+        },
+        "usableForPrediction": false,
+        "automaticApplication": false
+      }
+    }
+  },
+  "resultsMatchedAt": "2026-12-25T00:21:28.538Z"
 }
