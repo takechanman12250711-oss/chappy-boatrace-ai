@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "analysisId": "wake-crossing-head-gate-v2",
-  "generatedAt": "2026-12-31T21:20:18.320Z",
+  "generatedAt": "2027-01-01T03:21:19.638Z",
   "productionChanged": false,
   "automaticApplication": false,
   "usableForPrediction": false,
@@ -40,20 +40,20 @@
     "excluded": {
       "reasons": {
         "refund-or-missing-start": 42,
-        "incomplete-result-day": 86
+        "incomplete-result-day": 87
       },
       "incompleteResultDays": [
         "20261123",
         "20261127",
-        "20261231"
+        "20270101"
       ]
     },
     "verdict": {
-      "status": "supports-b",
-      "changedRaces": 252,
+      "status": "does-not-support-b",
+      "changedRaces": 254,
       "checks": {
         "enoughChangedRaces": true,
-        "bBeatsA": true,
+        "bBeatsA": false,
         "demotedWeaker": true
       }
     }
@@ -65,31 +65,31 @@
   },
   "note": "B案は降格艇が頭の実戦厳選券を除外。C案は降格艇を2着へ回した券に置き換え（x-h-y）。いずれも採用には本人承認が必要。",
   "cohort": {
-    "canonicalPredictionCount": 5993,
-    "preDeadlinePredictionCount": 5972,
+    "canonicalPredictionCount": 6003,
+    "preDeadlinePredictionCount": 5982,
     "excludedPredictionCount": 21,
     "excludedReasons": {
       "captured-at-or-after-deadline": 6,
       "source-fetched-at-or-after-deadline": 8,
       "timestamp-missing": 7
     },
-    "officialResultCount": 5878,
-    "settledJoinCount": 5878,
+    "officialResultCount": 5922,
+    "settledJoinCount": 5922,
     "deduplication": "predictions-preferred-over-verificationPredictions",
     "sourceFiles": "data/predictions/YYYYMMDD.json + data/results/YYYYMMDD.json"
   },
   "resultIndex": {
-    "races": 183195
+    "races": 183401
   },
   "counts": {
-    "settled": 5878,
-    "basisValid": 5748,
+    "settled": 5922,
+    "basisValid": 5791,
     "basisInvalid": {
       "practical-tickets-missing": 2
     },
     "refundedOrNoPayout": 0,
     "rolesSource": {
-      "saved": 3280,
+      "saved": 3323,
       "pointInTime": 2468
     },
     "pointInTimeCourseMapping": {
@@ -98,17 +98,17 @@
     }
   },
   "pointInTimeAgreement": {
-    "total": 19680,
+    "total": 19938,
     "sameStatusRate": 99.1,
     "matrix": {
-      "exempt-inside->exempt-inside": 3280,
-      "qualified->qualified": 10951,
-      "demote->demote": 4893,
+      "exempt-inside->exempt-inside": 3323,
+      "qualified->qualified": 11080,
+      "demote->demote": 4967,
       "history-missing->history-missing": 35,
-      "insufficient-samples->insufficient-samples": 353,
-      "history-missing->insufficient-samples": 137,
+      "insufficient-samples->insufficient-samples": 360,
+      "history-missing->insufficient-samples": 140,
       "demote->qualified": 7,
-      "insufficient-samples->demote": 21,
+      "insufficient-samples->demote": 23,
       "qualified->demote": 3
     }
   },
@@ -337,104 +337,104 @@
     },
     "forward": {
       "counts": {
-        "races": 1933,
-        "outerHeadRaces": 1722,
-        "changed": 252
+        "races": 1976,
+        "outerHeadRaces": 1759,
+        "changed": 254
       },
       "ledgers": {
         "allA": {
-          "races": 1933,
-          "tickets": 16975,
-          "stakeYen": 1697500,
-          "hitRaces": 498,
-          "returnYen": 1279560,
+          "races": 1976,
+          "tickets": 17343,
+          "stakeYen": 1734300,
+          "hitRaces": 512,
+          "returnYen": 1397440,
           "skippedRaces": 0,
-          "hitRate": 25.8,
-          "recoveryRate": 75.4
+          "hitRate": 25.9,
+          "recoveryRate": 80.6
         },
         "allB": {
-          "races": 1933,
-          "tickets": 16090,
-          "stakeYen": 1609000,
-          "hitRaces": 492,
-          "returnYen": 1258830,
+          "races": 1976,
+          "tickets": 16450,
+          "stakeYen": 1645000,
+          "hitRaces": 504,
+          "returnYen": 1287950,
           "skippedRaces": 0,
           "hitRate": 25.5,
-          "recoveryRate": 78.2
+          "recoveryRate": 78.3
         },
         "allC": {
-          "races": 1933,
-          "tickets": 16759,
-          "stakeYen": 1675900,
-          "hitRaces": 503,
-          "returnYen": 1289310,
+          "races": 1976,
+          "tickets": 17121,
+          "stakeYen": 1712100,
+          "hitRaces": 515,
+          "returnYen": 1318430,
           "skippedRaces": 0,
-          "hitRate": 26,
-          "recoveryRate": 76.9
+          "hitRate": 26.1,
+          "recoveryRate": 77
         },
         "changedA": {
-          "races": 252,
-          "tickets": 2309,
-          "stakeYen": 230900,
-          "hitRaces": 49,
-          "returnYen": 108510,
+          "races": 254,
+          "tickets": 2329,
+          "stakeYen": 232900,
+          "hitRaces": 51,
+          "returnYen": 197270,
           "skippedRaces": 0,
-          "hitRate": 19.4,
-          "recoveryRate": 47
+          "hitRate": 20.1,
+          "recoveryRate": 84.7
         },
         "changedB": {
-          "races": 252,
-          "tickets": 1424,
-          "stakeYen": 142400,
+          "races": 254,
+          "tickets": 1436,
+          "stakeYen": 143600,
           "hitRaces": 43,
           "returnYen": 87780,
           "skippedRaces": 0,
-          "hitRate": 17.1,
-          "recoveryRate": 61.6
+          "hitRate": 16.9,
+          "recoveryRate": 61.1
         },
         "changedC": {
-          "races": 252,
-          "tickets": 2093,
-          "stakeYen": 209300,
+          "races": 254,
+          "tickets": 2107,
+          "stakeYen": 210700,
           "hitRaces": 54,
           "returnYen": 118260,
           "skippedRaces": 0,
-          "hitRate": 21.4,
-          "recoveryRate": 56.5
+          "hitRate": 21.3,
+          "recoveryRate": 56.1
         }
       },
       "headOutcomes": {
         "exempt-inside": {
-          "count": 1933,
-          "wins": 1032,
-          "seconds": 346,
-          "thirds": 173,
-          "winRate": 53.4,
-          "secondThirdRate": 26.8
+          "count": 1976,
+          "wins": 1058,
+          "seconds": 355,
+          "thirds": 177,
+          "winRate": 53.5,
+          "secondThirdRate": 26.9
         },
         "qualified": {
-          "count": 2081,
-          "wins": 407,
-          "seconds": 489,
-          "thirds": 406,
-          "winRate": 19.6,
-          "secondThirdRate": 43
+          "count": 2123,
+          "wins": 412,
+          "seconds": 500,
+          "thirds": 420,
+          "winRate": 19.4,
+          "secondThirdRate": 43.3
         },
         "demote": {
-          "count": 262,
-          "wins": 22,
+          "count": 265,
+          "wins": 24,
           "seconds": 36,
           "thirds": 51,
-          "winRate": 8.4,
-          "secondThirdRate": 33.2
+          "winRate": 9.1,
+          "secondThirdRate": 32.8
         },
         "insufficient-samples": {
-          "count": 32,
+          "count": 33,
           "wins": 5,
           "seconds": 2,
           "thirds": 4,
-          "winRate": 15.6,
-          "secondThirdRate": 18.8
+          "winRate": 15.2,
+          "secondThirdRate": 18.2
         },
         "history-missing": {
           "count": 8,
@@ -450,18 +450,18 @@
   "historyCoverage": {
     "note": "公式結果原本には丸ごと欠けた日（2025-03など）と一部未取得の日がある。本番の統計も同じ原本から作るため、主集計は予想時にAIが見ていた情報と同じ欠けを含む（保存済み判定との一致率で確認）。",
     "fullWindow": {
-      "races": 5748,
-      "racesWithMissingDays": 5748,
+      "races": 5791,
+      "racesWithMissingDays": 5791,
       "maxMissingDays": 50,
       "minWindowDays": 1095,
-      "averageUnavailableRacesPerWindow": 2546.3
+      "averageUnavailableRacesPerWindow": 2546.4
     },
     "gapFreeWindow": {
-      "races": 5748,
+      "races": 5791,
       "racesWithMissingDays": 0,
       "maxMissingDays": 0,
       "minWindowDays": 2,
-      "averageUnavailableRacesPerWindow": 981.8
+      "averageUnavailableRacesPerWindow": 974.7
     }
   },
   "sensitivity": {
@@ -692,40 +692,40 @@
         },
         "forward": {
           "counts": {
-            "races": 1933,
-            "outerHeadRaces": 1722,
+            "races": 1976,
+            "outerHeadRaces": 1759,
             "changed": 346
           },
           "ledgers": {
             "allA": {
-              "races": 1933,
-              "tickets": 16975,
-              "stakeYen": 1697500,
-              "hitRaces": 498,
-              "returnYen": 1279560,
-              "skippedRaces": 0,
-              "hitRate": 25.8,
-              "recoveryRate": 75.4
-            },
-            "allB": {
-              "races": 1933,
-              "tickets": 15680,
-              "stakeYen": 1568000,
-              "hitRaces": 485,
-              "returnYen": 1221860,
-              "skippedRaces": 0,
-              "hitRate": 25.1,
-              "recoveryRate": 77.9
-            },
-            "allC": {
-              "races": 1933,
-              "tickets": 16560,
-              "stakeYen": 1656000,
-              "hitRaces": 501,
-              "returnYen": 1261250,
+              "races": 1976,
+              "tickets": 17343,
+              "stakeYen": 1734300,
+              "hitRaces": 512,
+              "returnYen": 1397440,
               "skippedRaces": 0,
               "hitRate": 25.9,
-              "recoveryRate": 76.2
+              "recoveryRate": 80.6
+            },
+            "allB": {
+              "races": 1976,
+              "tickets": 16048,
+              "stakeYen": 1604800,
+              "hitRaces": 499,
+              "returnYen": 1339740,
+              "skippedRaces": 0,
+              "hitRate": 25.3,
+              "recoveryRate": 83.5
+            },
+            "allC": {
+              "races": 1976,
+              "tickets": 16928,
+              "stakeYen": 1692800,
+              "hitRaces": 515,
+              "returnYen": 1379130,
+              "skippedRaces": 0,
+              "hitRate": 26.1,
+              "recoveryRate": 81.5
             },
             "changedA": {
               "races": 346,
@@ -760,12 +760,12 @@
           },
           "headOutcomes": {
             "exempt-inside": {
-              "count": 1933,
-              "wins": 1032,
-              "seconds": 346,
-              "thirds": 173,
-              "winRate": 53.4,
-              "secondThirdRate": 26.8
+              "count": 1976,
+              "wins": 1058,
+              "seconds": 355,
+              "thirds": 177,
+              "winRate": 53.5,
+              "secondThirdRate": 26.9
             },
             "qualified": {
               "count": 1311,
@@ -784,12 +784,12 @@
               "secondThirdRate": 36.1
             },
             "insufficient-samples": {
-              "count": 695,
-              "wins": 120,
-              "seconds": 151,
-              "thirds": 127,
-              "winRate": 17.3,
-              "secondThirdRate": 40
+              "count": 741,
+              "wins": 127,
+              "seconds": 162,
+              "thirds": 141,
+              "winRate": 17.1,
+              "secondThirdRate": 40.9
             },
             "history-missing": {
               "count": 0,
@@ -39792,6 +39792,117 @@
       "aHit": true,
       "bHit": true,
       "cHit": true
+    },
+    {
+      "raceKey": "20261231-02-1",
+      "period": "forward",
+      "selectedAt": "2026-12-30T20:09:25.133Z",
+      "actualTicket": "2-1-6",
+      "payout": 8390,
+      "winningMethod": "差し",
+      "demotedHeads": [
+        {
+          "boatNo": 2,
+          "course": 2,
+          "starts": 40,
+          "wins": 2,
+          "wakeCrossingWins": 1,
+          "makuriWins": 1,
+          "ticketCount": 2
+        }
+      ],
+      "aTickets": [
+        "1-2-3",
+        "1-4-3",
+        "1-3-4",
+        "2-1-5",
+        "2-1-6",
+        "1-2-4",
+        "1-2-6",
+        "1-2-5",
+        "1-6-2",
+        "1-6-3"
+      ],
+      "bTickets": [
+        "1-2-3",
+        "1-4-3",
+        "1-3-4",
+        "1-2-4",
+        "1-2-6",
+        "1-2-5",
+        "1-6-2",
+        "1-6-3"
+      ],
+      "cTickets": [
+        "1-2-3",
+        "1-4-3",
+        "1-3-4",
+        "1-2-4",
+        "1-2-6",
+        "1-2-5",
+        "1-6-2",
+        "1-6-3"
+      ],
+      "aHit": true,
+      "bHit": false,
+      "cHit": false
+    },
+    {
+      "raceKey": "20261231-14-8",
+      "period": "forward",
+      "selectedAt": "2026-12-31T02:32:06.441Z",
+      "actualTicket": "6-1-2",
+      "payout": 80370,
+      "winningMethod": "まくり差し",
+      "demotedHeads": [
+        {
+          "boatNo": 3,
+          "course": 3,
+          "starts": 104,
+          "wins": 3,
+          "wakeCrossingWins": 0,
+          "makuriWins": 3,
+          "ticketCount": 5
+        },
+        {
+          "boatNo": 6,
+          "course": 6,
+          "starts": 102,
+          "wins": 1,
+          "wakeCrossingWins": 0,
+          "makuriWins": 0,
+          "ticketCount": 1
+        }
+      ],
+      "aTickets": [
+        "3-1-5",
+        "3-2-5",
+        "3-1-6",
+        "1-2-3",
+        "1-2-4",
+        "3-2-1",
+        "3-2-6",
+        "6-1-2",
+        "1-6-2",
+        "1-3-4"
+      ],
+      "bTickets": [
+        "1-2-3",
+        "1-2-4",
+        "1-6-2",
+        "1-3-4"
+      ],
+      "cTickets": [
+        "1-2-3",
+        "1-2-4",
+        "1-6-2",
+        "1-3-4",
+        "1-3-5",
+        "1-3-6"
+      ],
+      "aHit": true,
+      "bHit": false,
+      "cHit": false
     }
   ]
 }
